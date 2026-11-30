@@ -1,5 +1,7 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import com.khcompany.yorijorirun.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +62,7 @@ fun LeaderboardScreen(
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "전체 순위",
+            text = stringResource(R.string.leaderboard_title),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             modifier = Modifier.padding(bottom = 14.dp),
@@ -69,7 +71,7 @@ fun LeaderboardScreen(
         if (currentEntries == null) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Text(
-                    text = "불러오는 중...",
+                    text = stringResource(R.string.loading),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 )
@@ -78,9 +80,9 @@ fun LeaderboardScreen(
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Text(
                     text = if (loadFailed) {
-                        "순위표를 불러오지 못했어요.\n네트워크 연결을 확인해주세요."
+                        stringResource(R.string.leaderboard_error)
                     } else {
-                        "아직 기록이 없어요.\n첫 번째 기록을 남겨보세요!"
+                        stringResource(R.string.leaderboard_empty)
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
@@ -111,7 +113,7 @@ fun LeaderboardScreen(
                 .padding(top = 12.dp)
                 .height(52.dp),
         ) {
-            Text(text = "홈으로", fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.go_home), fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import com.khcompany.yorijorirun.R
+import androidx.compose.ui.res.stringResource
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -55,7 +57,7 @@ fun CarSelectScreen(
             .padding(16.dp),
     ) {
         Text(
-            text = "캐릭터 선택",
+            text = stringResource(R.string.select_character),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 10.dp),
@@ -81,7 +83,7 @@ fun CarSelectScreen(
                 .padding(top = 12.dp)
                 .height(52.dp),
         ) {
-            Text(text = "게임 시작", fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.start_game), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -125,31 +127,34 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
                 }
             }
         }
+        val name = stringResource(car.nameRes)
         Text(
-            text = car.displayName,
+            text = name,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Text(
-            text = car.englishName,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-        )
+        if (!name.equals(car.englishName, ignoreCase = true)) {
+            Text(
+                text = car.englishName,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            )
+        }
         // Strengths and weaknesses (the engine side is RideTraits.forRide).
         Column(modifier = Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            StatRow("속도", car.stats.speed)
-            StatRow("몸놀림", car.stats.agility)
-            StatRow("체력", car.stats.stamina)
+            StatRow(stringResource(R.string.stat_speed), car.stats.speed)
+            StatRow(stringResource(R.string.stat_agility), car.stats.agility)
+            StatRow(stringResource(R.string.stat_stamina), car.stats.stamina)
         }
         Text(
-            text = "+ " + car.stats.strength,
+            text = "+ " + stringResource(car.stats.strength),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
             color = StrengthColor,
             modifier = Modifier.padding(top = 6.dp),
         )
         Text(
-            text = "− " + car.stats.weakness,
+            text = "− " + stringResource(car.stats.weakness),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
             color = WeaknessColor,
         )

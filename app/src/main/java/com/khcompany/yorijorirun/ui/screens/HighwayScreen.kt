@@ -1,5 +1,7 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import com.khcompany.yorijorirun.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -478,9 +480,9 @@ fun HighwayScreen(
         }
 
         if (engine.status == GameStatus.RUNNING && engine.paused) {
-            HighwayDialog(title = "일시정지") {
+            HighwayDialog(title = stringResource(R.string.pause_title)) {
                 Button(onClick = { engine.resume() }, modifier = Modifier.fillMaxWidth()) {
-                    ButtonLabel(GameIcon.PLAY, "계속하기")
+                    ButtonLabel(GameIcon.PLAY, stringResource(R.string.resume))
                 }
                 Button(
                     onClick = { engine.start(car.id) },
@@ -489,7 +491,7 @@ fun HighwayScreen(
                         .fillMaxWidth()
                         .padding(top = 8.dp),
                 ) {
-                    ButtonLabel(GameIcon.RETRY, "다시 시작", MaterialTheme.colorScheme.onBackground)
+                    ButtonLabel(GameIcon.RETRY, stringResource(R.string.restart), MaterialTheme.colorScheme.onBackground)
                 }
                 Button(
                     onClick = { haptics.toggle(!haptics.enabled) },
@@ -500,7 +502,7 @@ fun HighwayScreen(
                 ) {
                     ButtonLabel(
                         GameIcon.VIBRATE,
-                        if (haptics.enabled) "진동: 켜짐" else "진동: 꺼짐",
+                        if (haptics.enabled) stringResource(R.string.vibration_on) else stringResource(R.string.vibration_off),
                         MaterialTheme.colorScheme.onBackground,
                     )
                 }
@@ -520,7 +522,7 @@ fun HighwayScreen(
             val relatedApps = rememberRelatedApps()
             HighwayDialog(title = "GAME OVER") {
                 Text(
-                    text = if (engine.gameOverReason == GameOverReason.FUEL_EMPTY) "체력 소진" else "부딪혔어요",
+                    text = if (engine.gameOverReason == GameOverReason.FUEL_EMPTY) stringResource(R.string.gameover_stamina) else stringResource(R.string.gameover_bumped),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     modifier = Modifier.padding(bottom = 6.dp),
@@ -538,12 +540,12 @@ fun HighwayScreen(
                 )
                 val statColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                 Text(
-                    text = "생존 ${engine.elapsedSeconds.toInt()}초 · 근접 회피 ${engine.nearMissCount}회 · 생수 ${engine.fuelCollected}병",
+                    text = stringResource(R.string.gameover_stats, engine.elapsedSeconds.toInt(), engine.nearMissCount, engine.fuelCollected),
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
                     color = statColor,
                 )
                 Text(
-                    text = "오늘 ${playsToday}번째 판",
+                    text = stringResource(R.string.plays_today, playsToday),
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
                     color = statColor,
                     modifier = Modifier.padding(bottom = 14.dp),
@@ -561,7 +563,7 @@ fun HighwayScreen(
                             .fillMaxWidth()
                             .padding(bottom = 8.dp),
                     ) {
-                        ButtonLabel(GameIcon.PLAY_CIRCLE, "광고 보고 계속하기")
+                        ButtonLabel(GameIcon.PLAY_CIRCLE, stringResource(R.string.continue_with_ad))
                     }
                 }
                 HighwayRankSection(
@@ -577,16 +579,17 @@ fun HighwayScreen(
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
                 ) {
-                    ButtonLabel(GameIcon.RANKING, "순위표", MaterialTheme.colorScheme.onBackground)
+                    ButtonLabel(GameIcon.RANKING, stringResource(R.string.leaderboard), MaterialTheme.colorScheme.onBackground)
                 }
+                val cityName = stringResource(city.nameRes)
                 Button(
-                    onClick = { shareScore(context, engine.score, maxOf(highScore, engine.score), city.displayName) },
+                    onClick = { shareScore(context, engine.score, maxOf(highScore, engine.score), cityName) },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
                 ) {
-                    ButtonLabel(GameIcon.SHARE, "공유하기", MaterialTheme.colorScheme.onBackground)
+                    ButtonLabel(GameIcon.SHARE, stringResource(R.string.share), MaterialTheme.colorScheme.onBackground)
                 }
                 Button(onClick = { engine.start(car.id) }, modifier = Modifier.fillMaxWidth()) {
                     ButtonLabel(GameIcon.RETRY, "RETRY")
@@ -618,9 +621,9 @@ private fun HighwayControls(onLeft: () -> Unit, onRight: () -> Unit, onPause: ()
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        LaneButton(icon = GameIcon.CARET_LEFT, description = "왼쪽 차선", onClick = onLeft, size = LANE_BUTTON_SIZE)
-        LaneButton(icon = GameIcon.PAUSE, description = "일시정지", onClick = onPause)
-        LaneButton(icon = GameIcon.CARET_RIGHT, description = "오른쪽 차선", onClick = onRight, size = LANE_BUTTON_SIZE)
+        LaneButton(icon = GameIcon.CARET_LEFT, description = stringResource(R.string.lane_left), onClick = onLeft, size = LANE_BUTTON_SIZE)
+        LaneButton(icon = GameIcon.PAUSE, description = stringResource(R.string.pause_title), onClick = onPause)
+        LaneButton(icon = GameIcon.CARET_RIGHT, description = stringResource(R.string.lane_right), onClick = onRight, size = LANE_BUTTON_SIZE)
     }
 }
 
@@ -644,7 +647,7 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
                 if (engine.shieldTimeLeft > 0f) {
                     HudIconText(
                         icon = GameIcon.SHIELD,
-                        text = "방어막 ${ceil(engine.shieldTimeLeft).toInt()}초",
+                        text = stringResource(R.string.shield_seconds, ceil(engine.shieldTimeLeft).toInt()),
                         color = SHIELD_ITEM_COLOR,
                         style = MaterialTheme.typography.bodyLarge,
                         iconSize = 18,
@@ -654,7 +657,7 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
                 if (engine.magnetTimeLeft > 0f) {
                     HudIconText(
                         icon = GameIcon.MAGNET,
-                        text = "자석 ${ceil(engine.magnetTimeLeft).toInt()}초",
+                        text = stringResource(R.string.magnet_seconds, ceil(engine.magnetTimeLeft).toInt()),
                         color = MAGNET_ITEM_COLOR,
                         style = MaterialTheme.typography.bodyLarge,
                         iconSize = 18,
@@ -696,7 +699,7 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
         val sinceLate = engine.elapsedSeconds - HighwayEngine.LATE_START_SECONDS
         if (engine.status == GameStatus.RUNNING && sinceLate in 0f..LEVEL_UP_SECONDS) {
             Text(
-                text = "LEVEL UP!  더 촘촘해져요",
+                text = stringResource(R.string.level_up),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -707,7 +710,7 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
         }
         if (engine.status == GameStatus.RUNNING && engine.elapsedSeconds < 4f) {
             Text(
-                text = "버튼을 눌러 한 차선씩 옮겨요",
+                text = stringResource(R.string.tutorial_hint),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
                 modifier = Modifier
@@ -748,7 +751,7 @@ private fun HighwayRankSection(
 
     pointsToTop?.let {
         Text(
-            text = "TOP 10까지 ${it}점!",
+            text = stringResource(R.string.top10_gap, it),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(bottom = 10.dp),
@@ -757,7 +760,7 @@ private fun HighwayRankSection(
     if (qualifies == true && !submitted) {
         HudIconText(
             icon = GameIcon.TROPHY,
-            text = "TOP 10 진입!",
+            text = stringResource(R.string.top10_in),
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.bodyLarge,
             iconSize = 20,
@@ -767,7 +770,7 @@ private fun HighwayRankSection(
             value = name,
             onValueChange = { if (it.length <= 12) name = it },
             singleLine = true,
-            placeholder = { Text("이름 입력") },
+            placeholder = { Text(stringResource(R.string.name_hint)) },
             colors = TextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -783,7 +786,7 @@ private fun HighwayRankSection(
                 .fillMaxWidth()
                 .padding(top = 8.dp, bottom = 8.dp),
         ) {
-            Text(text = "등록하기", fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.submit), fontWeight = FontWeight.Bold)
         }
     }
 }

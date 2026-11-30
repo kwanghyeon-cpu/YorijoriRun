@@ -69,6 +69,73 @@ Play Console의 **스토어 등록정보** 화면에 그대로 붙여 넣을 수
 ※ 앱 안에 광고가 포함되어 있습니다.
 ```
 
+## 영어 (en-US) 등록정보
+
+Play Console > 스토어 등록정보 > **번역 관리 > 직접 번역 추가 > 영어(미국)**에 붙여 넣습니다. 그래픽은 영어판을 따로 올립니다(아래 그래픽 자료 표).
+
+### App name (30자 이내)
+
+```
+Yorijori Run: Dodge & Dash
+```
+
+("Yorijori"는 우리말 "요리조리", 이리저리 피해 다니는 모양. 앱 안의 이름은 "Yorijori Run"이고, 스토어 제목에만 뜻을 알려 주는 부제를 붙였습니다.)
+
+### Short description (80자 이내)
+
+```
+Weave left and right on city trails, dodging bikes and dogs in a retro runner!
+```
+
+### Full description (4000자 이내)
+
+```
+🏃 Dodge this way and that — and keep on running!
+
+Yorijori Run is a retro portrait runner set on the riverside trails of Seoul, Tokyo, New York and Paris.
+Two buttons move you one lane left or right. Weave past the people and obstacles in your way. ("Yorijori" is Korean for zig-zagging this way and that.)
+
+■ Simple controls, endless challenge
+- Just tap left or right to move one lane at a time.
+- Your speed stays steady, but the longer you last, the more crowded the trail gets.
+- When a row of obstacles leaves only one lane open, find the gap fast!
+
+■ Four characters, each with a twist
+- Jogging: light on its feet, quick side steps, long-lasting stamina — but the slowest.
+- Bicycle: the fastest, so your score climbs quickly — but heavy to steer.
+- Inline Skates: double near-miss bonus — but stamina drains fast.
+- Kickboard: shields and magnets last longer — but water restores less stamina.
+
+■ Neighbors on the trail
+Cyclists, dog walkers, running crews and delivery scooters share the path.
+Watch out for potholes and traffic cones too.
+
+■ Stamina and power-ups
+- Stamina slowly drops as you run. Grab water bottles to refill it.
+- Shield: bump into things for a while without a scratch.
+- Magnet: pulls nearby water bottles to you.
+- Slip past something by a hair for a NEAR MISS bonus and extra stamina.
+
+■ Four cities
+Seoul at sunset, Tokyo in the afternoon, sunny New York and Paris by night — each with its own trail colors.
+
+■ Global leaderboard
+Make the TOP 10 and leave your nickname. Share your score with friends.
+
+■ Perfect for
+- Quick, casual play in short breaks
+- Fans of retro pixel art and chiptune music
+- Anyone who loves beating their own best
+
+More from the same developer: Lane Dash — race through retro pixel-art cities and climb the global ranking.
+
+※ This app contains ads.
+```
+
+### 출시 국가
+
+비공개 테스트가 끝나고 프로덕션을 신청할 때 **프로덕션 > 국가/지역**에서 고릅니다. 영어판이 들어간 버전(versionCode 5 이후)이면 전 세계 국가/지역으로 열어도 됩니다. 콘텐츠 등급(IARC)은 국가마다 자동으로 나오고, 개인정보처리방침은 같은 주소 아래쪽에 영문판이 있습니다.
+
 ## 카테고리·태그 추천
 
 - 카테고리: **게임 > 아케이드**
@@ -82,8 +149,10 @@ Play Console의 **스토어 등록정보** 화면에 그대로 붙여 넣을 수
 | 앱 아이콘 | 512×512 PNG | `design/icon/store_icon_512.png` |
 | 휴대전화 스크린샷 | 1080×1920, 2~8장 | `store-assets/screenshots-1.0/01_gameplay.png` ~ `08_gameover.png` (8장, 2번이 캐릭터 선택 화면, `node tools/store-screenshots/serve.mjs` 후 `http://127.0.0.1:8145/shots.html?save=1`로 다시 만들 수 있음) |
 | 그래픽 이미지(피처 그래픽) | 1024×500 | `design/icon/feature_graphic.png` (타이틀 그림의 하늘·산책로 + 탈것 4종 + 로고. `node design/title-icon/make-feature-graphic.cjs`로 다시 만들 수 있음) |
+| 영어 스크린샷 | 1080×1920, 2~8장 | `store-assets/screenshots-1.0/en_01_gameplay.png` ~ `en_08_gameover.png` (`shots.html?save=1&lang=en`) |
+| 영어 피처 그래픽 | 1024×500 | `design/icon/feature_graphic_en.png` (영문 로고, 같은 스크립트가 함께 만듦) |
 
-올릴 때는 `node tools/make-release-assets.cjs`가 위 파일을 `store-assets/release-<버전>/`에 모으고, 스크린샷의 투명 채널을 없앱니다(Play는 투명 채널이 있는 스크린샷을 받지 않음).
+올릴 때는 `node tools/make-release-assets.cjs`가 위 파일을 `store-assets/release-<버전>/`에 모으고(영어 스크린샷은 `screenshots-en/`), 스크린샷의 투명 채널을 없앱니다(Play는 투명 채널이 있는 스크린샷을 받지 않음).
 
 ## 연락처·개인정보
 

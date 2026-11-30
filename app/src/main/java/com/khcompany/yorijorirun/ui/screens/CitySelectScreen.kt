@@ -1,5 +1,7 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import com.khcompany.yorijorirun.R
+import androidx.compose.ui.res.stringResource
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -49,7 +51,7 @@ fun CitySelectScreen(
             .padding(16.dp),
     ) {
         Text(
-            text = "도시 선택",
+            text = stringResource(R.string.select_city),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 10.dp),
@@ -75,7 +77,7 @@ fun CitySelectScreen(
                 .padding(top = 12.dp)
                 .height(52.dp),
         ) {
-            Text(text = "다음: 캐릭터 선택", fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.next_select_character), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -116,16 +118,19 @@ private fun CityCard(city: CityTheme, selected: Boolean, onClick: () -> Unit) {
                 drawRect(color = city.roadColor, topLeft = Offset(0f, horizonY), size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.18f))
             }
         }
+        val name = stringResource(city.nameRes)
         Text(
-            text = city.displayName,
+            text = name,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Text(
-            text = city.englishName,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-        )
+        if (!name.equals(city.englishName, ignoreCase = true)) {
+            Text(
+                text = city.englishName,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            )
+        }
     }
 }

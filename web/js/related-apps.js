@@ -86,6 +86,7 @@ const RELATED_APPS_FALLBACK = {
     "lanedash": {
       "name": "Lane Dash",
       "tagline": "레트로 픽셀아트 도시를 달리며 전 세계 랭킹에 도전해요.",
+      "tagline_en": "Race through retro pixel-art cities and climb the global ranking.",
       "package": "com.khcompany.lanedash",
       "public": true,
       "web": "https://kwanghyeon-cpu.github.io/LaneDash/web/",
@@ -93,7 +94,9 @@ const RELATED_APPS_FALLBACK = {
     },
     "yorijorirun": {
       "name": "요리조리 런",
+      "name_en": "Yorijori Run",
       "tagline": "도시 산책로를 좌우로 요리조리 달리며 자전거와 강아지를 피해요.",
+      "tagline_en": "Weave along city trails, dodging bikes and dogs.",
       "package": "com.khcompany.yorijorirun",
       "public": false,
       "web": "https://kwanghyeon-cpu.github.io/YorijoriRun/web/",
@@ -291,12 +294,21 @@ function relatedLink(app, className, inner) {
 }
 
 /** One quiet line to the first sibling game on the game-over card (no popup, no reward). */
+/**
+ * An app's name or tagline in the page language: Korean uses the list's own text; English uses
+ * name_en / tagline_en, else the plain name and no tagline (better none than one the reader can't read).
+ */
+function relatedText(app, field) {
+  if (I18N_LANG === 'ko') return app[field] || '';
+  return app[field + '_en'] || (field === 'name' ? app.name : '');
+}
+
 async function renderRelatedGameLink(container) {
   const app = relatedSiblings(await loadRelatedApps())[0];
   container.innerHTML = '';
   if (!app) return;
   const link = relatedLink(app, 'related-game-link', iconSvg('flagCheckered') + '<span></span>');
-  link.querySelector('span').textContent = app.name + '도 달려 보기';
+  link.querySelector('span').textContent = t('related_try', relatedText(app, 'name'));
   container.appendChild(link);
 }
 
@@ -308,7 +320,7 @@ async function renderRelatedAppsSection(container) {
   if (apps.length === 0) return;
   const title = document.createElement('p');
   title.className = 'related-title';
-  title.textContent = '함께 쓰면 좋은 앱';
+  title.textContent = t('related_title');
   container.appendChild(title);
   for (const app of apps) {
     const row = relatedLink(app, 'related-row',
@@ -323,8 +335,8 @@ async function renderRelatedAppsSection(container) {
     } else {
       row.querySelector('.related-icon').innerHTML = iconSvg('flagCheckered');
     }
-    row.querySelector('b').textContent = app.name;
-    row.querySelector('small').textContent = app.tagline || '';
+    row.querySelector('b').textContent = relatedText(app, 'name');
+    row.querySelector('small').textContent = relatedText(app, 'tagline');
     container.appendChild(row);
   }
 }

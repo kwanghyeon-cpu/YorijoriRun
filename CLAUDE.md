@@ -25,7 +25,7 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - 앱 테스트: `JAVA_HOME="C:\Program Files\Android\Android Studio\jbr" ./gradlew.bat :app:testDebugUnitTest`
 - 웹 테스트: `node --test web/test/highway.test.mjs`
 - 난이도 측정: `node tools/difficulty-planner.mjs` (앞을 내다보는 봇으로 생존 시간 측정)
-- 스토어 스크린샷 생성: `node tools/store-screenshots/serve.mjs` 후 `http://127.0.0.1:8145/shots.html?save=1` → `store-assets/screenshots-1.0/`(커밋 안 함). 스토어 문구 초안은 `store-listing.md`. 피처 그래픽(1024×500)은 `node design/title-icon/make-feature-graphic.cjs` → `design/icon/feature_graphic.png`(타이틀 그림·탈것 그림·로고로 조합, 셋 중 하나가 바뀌면 다시 만든다). 기능을 바꾸면 문구와 `privacy-policy.md`도 맞춘다.
+- 스토어 스크린샷 생성: `node tools/store-screenshots/serve.mjs` 후 `http://127.0.0.1:8145/shots.html?save=1` → `store-assets/screenshots-1.0/`(커밋 안 함). 스토어 문구 초안은 `store-listing.md`. 영어 스크린샷은 `shots.html?save=1&lang=en`(`en_` 붙여 저장). 피처 그래픽(1024×500)은 `node design/title-icon/make-feature-graphic.cjs` → `design/icon/feature_graphic.png`·영어 `feature_graphic_en.png`(타이틀 그림·탈것 그림·로고로 조합, 셋 중 하나가 바뀌면 다시 만든다). 기능을 바꾸면 문구와 `privacy-policy.md`도 맞춘다.
 - 출시 자료: `:app:bundleRelease`와 스크린샷 뒤 `node tools/make-release-assets.cjs` → `store-assets/release-<버전>/`(커밋 안 함, 스크린샷은 Play 규격대로 투명 채널 없는 24비트 PNG로 바꿈). Play Console 올리는 순서는 `RELEASE.md`.
 - 배경 가공: `design/city-backdrops/make-backdrops.cjs`, 제미나이 프롬프트 예시 `design/city-backdrops/gemini-prompts.md`
 - 탈것·장애물 그림 가공: `node design/sprites/make-sprites.cjs` (`--dry`는 임시 폴더에만 저장), 프롬프트 `design/sprites/gemini-prompts.md`. 원본은 `design/sprites/gemini-originals/`(커밋 안 함)
@@ -39,7 +39,8 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - 남은 계정 작업과 교체할 그림 목록은 `NEW_GAME_SETUP.md`.
 - 그림(탈것 4종, 장애물, 타이틀 화면, 앱 아이콘)과 소리 7개는 모두 새것으로 교체함. Lane Dash에서 온 것은 도시 배경 그림뿐이다.
 - 홈 화면은 앱·웹 모두 로고·부제·BEST를 위쪽 하늘에, 작은 PLAY 버튼(폭 50%)을 맨 아래 가까운 길 위에 두고, 그 사이는 타이틀 그림의 네 탈것이 보이게 비워 둔다.
-- 제목은 글자가 아니라 디자인한 로고 그림 `title_logo.png`다(앱 `drawable-nodpi`, 웹 `assets/ui`, 화면 읽기용 설명 "요리조리 런"). `design/title-icon/logo.html`의 C3 시안(Black Han Sans, OFL)으로 그린다. 다시 만들 때: `node tools/store-screenshots/serve.mjs <출력 폴더>` → `http://127.0.0.1:8145/design/title-icon/logo.html?c=C3&save=1` → `node design/title-icon/make-logo.cjs <출력 폴더>`.
+- 제목은 글자가 아니라 디자인한 로고 그림 `title_logo.png`다. `design/title-icon/logo.html`의 C3 시안(한국어)과 C3EN(영어, YO·RI·JO·RI + RUN)으로 그린다(Black Han Sans, OFL). 앱은 영어가 `drawable-nodpi`, 한국어가 `drawable-ko-nodpi`, 웹은 `assets/ui/title_logo.png`(한국어)·`title_logo_en.png`. 다시 만들 때: `node tools/store-screenshots/serve.mjs <출력 폴더>` → `logo.html?c=C3&save=1`과 `?c=C3EN&save=1` → `node design/title-icon/make-logo.cjs <출력 폴더>`.
+- 한국어·영어 두 언어다(2026-12-01). 영어가 기본이고 기기·브라우저 언어가 한국어면 한국어. 앱 문구는 `res/values/strings.xml`(영어)·`values-ko/strings.xml`, 웹은 `web/js/i18n.js`(`t()`, `data-i18n`, `?lang=ko|en`로 강제). **문구를 바꾸면 세 곳을 같이 바꾼다.** 영어 이름은 "Yorijori Run"(스토어 제목은 "Yorijori Run: Dodge & Dash"). 함께 쓰면 좋은 앱 목록은 영어일 때 `name_en`·`tagline_en`을 쓰고, 없으면 소개 문구를 숨긴다. 스토어 영어 문구는 `store-listing.md`, 개인정보처리방침은 같은 파일 아래쪽에 영문판.
 - 장애물 종류 이름은 Lane Dash 그대로다: SEDAN=자전거 탄 사람, SUV=강아지 산책, BUS=러닝 크루, TRUCK=배달 오토바이, CONE=라바콘, BARRIER=포트홀. 그림 크기는 종류별 `drawHalfWidth`, 충돌 폭은 모든 장애물이 `OBSTACLE_HALF_WIDTH`(0.15) 하나다. 장애물은 늘 차선 한가운데 있어서 폭은 차선을 옮기는 중에만 의미가 있고, 그림과 상관없게 했다.
 - 내 탈것은 모두 같은 높이 `PLAYER_DRAW_HEIGHT`(0.62)로 그리고, 가로로 넓은 그림은 폭이 `PLAYER_DRAW_MAX_WIDTH`(0.38, 한 차선 안)에서 멈춘다(비율 유지). 충돌은 모든 탈것이 `PLAYER_HALF_WIDTH`로 같다. 3번 탈것은 처음에 리어카였는데 넓은 그림이라 작게 보여서, 세로로 긴 배달 전동 카트로 바꿨다가, 2026-11-20에 인라인스케이트("인라인", id `inline`, 그림 파일은 그대로 `car_rear_3`)로 바꿨다. 인라인은 `SKATE` 움직임(좌우로 크게 기울며 다리 교대).
 - 길에는 차선 점선을 그리지 않는다(산책로라서). 5칸은 게임 규칙에만 있다.

@@ -4,7 +4,8 @@
 //   right       the four rides' rear sprites (car_rear_1..4), same height, with ground shadows
 //   left        the title logo (title_logo.png) on a soft dark wash so it reads on the bright sky
 // Play may overlay its own UI near the center and crops nothing, but keeps the edges busy-free,
-// so the logo and riders stay inside a 40px margin. Writes design/icon/feature_graphic.png.
+// so the logo and riders stay inside a 40px margin. Writes design/icon/feature_graphic.png (Korean logo)
+// and feature_graphic_en.png (English logo, for the en-US store listing).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -12,7 +13,10 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const RES = path.join(ROOT, 'app/src/main/res/drawable-nodpi');
-const OUT = path.join(ROOT, 'design/icon/feature_graphic.png');
+const LOGOS = [
+  { logo: path.join(ROOT, 'app/src/main/res/drawable-ko-nodpi/title_logo.png'), out: path.join(ROOT, 'design/icon/feature_graphic.png') },
+  { logo: path.join(RES, 'title_logo.png'), out: path.join(ROOT, 'design/icon/feature_graphic_en.png') },
+];
 const TMP = path.join(os.tmpdir(), 'yorijorirun-feature');
 fs.mkdirSync(TMP, { recursive: true });
 const magick = (...a) => execFileSync('magick', a, { maxBuffer: 1 << 28 }).toString().trim();
@@ -60,10 +64,13 @@ for (const r of riders) {
   args.push('(', path.join(RES, r.sprite + '.png'), '-resize', `x${RIDER_H}`, ')',
     '-geometry', `+${left}+${top}`, '-composite');
 }
-// Logo, left side.
+// Logo, left side, centered on the same line (y 242) whatever its height.
 const LOGO_W = 470;
-args.push('(', path.join(RES, 'title_logo.png'), '-resize', `${LOGO_W}x`, ')', '-geometry', '+44+150', '-composite');
-args.push('-strip', '-define', 'png:compression-level=9', `PNG24:${OUT}`);
-magick(...args);
+for (const { logo, out } of LOGOS) {
+  const [lw, lh] = magick('identify', '-format', '%w %h', logo).split(' ').map(Number);
+  const top = Math.round(242 - (lh * LOGO_W / lw) / 2);
+  magick(...args, '(', logo, '-resize', `${LOGO_W}x`, ')', '-geometry', `+44+${top}`, '-composite',
+    '-strip', '-define', 'png:compression-level=9', `PNG24:${out}`);
+  console.log(`${path.basename(out)} ${magick('identify', '-format', '%wx%h', out)} -> ${path.relative(ROOT, out)}`);
+}
 fs.rmSync(TMP, { recursive: true, force: true });
-console.log(`feature_graphic.png ${magick('identify', '-format', '%wx%h', OUT)} -> ${path.relative(ROOT, OUT)}`);

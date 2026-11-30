@@ -1,5 +1,6 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -79,12 +80,12 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
             // title readable for screen readers.
             Image(
                 painter = painterResource(R.drawable.title_logo),
-                contentDescription = "요리조리 런",
+                contentDescription = stringResource(R.string.app_name),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                text = "도시 산책로를 달리는 레트로 러너",
+                text = stringResource(R.string.home_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier

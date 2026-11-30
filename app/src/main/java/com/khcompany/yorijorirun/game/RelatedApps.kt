@@ -12,6 +12,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 /**
  * KH Company's other apps, for the "함께 쓰면 좋은 앱" card and the game-over link. The list is a shared
@@ -74,7 +75,11 @@ object RelatedApps {
         else -> RelatedTarget.None
     }
 
-    fun parse(json: String): RelatedAppsCatalog {
+    /**
+     * [korean] picks the list's own Korean name and tagline; otherwise "name_en"/"tagline_en" are used,
+     * falling back to the plain name and no tagline (better none than one the reader can't read).
+     */
+    fun parse(json: String, korean: Boolean = true): RelatedAppsCatalog {
         val root = JSONObject(json)
         val groups = LinkedHashMap<String, List<String>>()
         val groupArray = root.optJSONArray("groups")
@@ -92,8 +97,8 @@ object RelatedApps {
                 val a = appObject.getJSONObject(id)
                 apps[id] = RelatedApp(
                     id = id,
-                    name = a.optString("name", id),
-                    tagline = a.optString("tagline", ""),
+                    name = (if (korean) null else a.optStringOrNull("name_en")) ?: a.optString("name", id),
+                    tagline = if (korean) a.optString("tagline", "") else a.optStringOrNull("tagline_en") ?: "",
                     packageName = a.optStringOrNull("package"),
                     public = a.optBoolean("public", false),
                     web = a.optStringOrNull("web"),
@@ -127,8 +132,9 @@ object RelatedApps {
                 prefs.edit().putLong(KEY_FETCHED_AT, System.currentTimeMillis() - DAY_MS + 60 * 60 * 1000L).apply()
             }
         }
-        runCatching { parse(cache.readText()) }.getOrNull()
-            ?: runCatching { parse(app.assets.open(ASSET).bufferedReader().use { it.readText() }) }.getOrNull()
+        val korean = app.resources.configuration.locales[0].language == Locale.KOREAN.language
+        runCatching { parse(cache.readText(), korean) }.getOrNull()
+            ?: runCatching { parse(app.assets.open(ASSET).bufferedReader().use { it.readText() }, korean) }.getOrNull()
             ?: RelatedAppsCatalog(emptyMap(), emptyMap())
     }
 

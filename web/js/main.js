@@ -5,6 +5,8 @@
 // frame instead of stretching edge-to-edge across the browser window — see #app-frame in
 // style.css. It fills as much of the browser window as it can while keeping FRAME_ASPECT,
 // letterboxing rather than stretching when the window's own ratio differs.
+applyI18n();
+
 const appFrame = document.getElementById('app-frame');
 
 const FRAME_ASPECT = 9 / 16;
@@ -166,8 +168,8 @@ function buildCityGrid() {
     card.className = 'pick-card' + (city.id === state.selectedCityId ? ' selected' : '');
     card.innerHTML = `
       <div class="thumb"><canvas width="300" height="231"></canvas></div>
-      <p class="name">${city.name}</p>
-      <p class="name-en">${city.nameEn}</p>
+      <p class="name">${t('city_' + city.id)}</p>
+      ${I18N_LANG === 'ko' ? `<p class="name-en">${city.nameEn}</p>` : ''}
     `;
     card.addEventListener('click', () => {
       state.selectedCityId = city.id;
@@ -217,11 +219,11 @@ function buildCarGrid() {
     card.className = 'pick-card' + (car.id === state.selectedCarId ? ' selected' : '');
     card.innerHTML = `
       <div class="thumb"><canvas width="300" height="231"></canvas></div>
-      <p class="name">${car.name}</p>
-      <p class="name-en">${car.nameEn}</p>
-      <div class="stats">${statRow('속도', car.stats.speed)}${statRow('몸놀림', car.stats.agility)}${statRow('체력', car.stats.stamina)}</div>
-      <p class="trait plus">+ ${car.stats.strength}</p>
-      <p class="trait minus">− ${car.stats.weakness}</p>
+      <p class="name">${t('ride_' + car.id)}</p>
+      ${I18N_LANG === 'ko' ? `<p class="name-en">${car.nameEn}</p>` : ''}
+      <div class="stats">${statRow(t('stat_speed'), car.stats.speed)}${statRow(t('stat_agility'), car.stats.agility)}${statRow(t('stat_stamina'), car.stats.stamina)}</div>
+      <p class="trait plus">+ ${t('ride_' + car.id + '_strength')}</p>
+      <p class="trait minus">− ${t('ride_' + car.id + '_weakness')}</p>
     `;
     card.addEventListener('click', () => {
       state.selectedCarId = car.id;
@@ -297,7 +299,7 @@ function loop(now) {
 function setPowerupChip(id, timeLeft, label) {
   const el = document.getElementById(id);
   el.classList.toggle('hidden', timeLeft <= 0);
-  if (timeLeft > 0) el.querySelector('.hud-powerup-text').textContent = `${label} ${Math.ceil(timeLeft)}초`;
+  if (timeLeft > 0) el.querySelector('.hud-powerup-text').textContent = t(label, Math.ceil(timeLeft));
 }
 
 function showToast(text) {
@@ -311,8 +313,8 @@ function showToast(text) {
 function updateHud() {
   document.getElementById('hud-speed-text').textContent = `${Math.round(engine.speed * KMH_PER_UNIT)} KM/H`;
   document.querySelector('.controls-hint').style.opacity = engine.elapsedSeconds < 4 ? '1' : '0';
-  setPowerupChip('hud-shield', engine.shieldTimeLeft, '방어막');
-  setPowerupChip('hud-magnet', engine.magnetTimeLeft, '자석');
+  setPowerupChip('hud-shield', engine.shieldTimeLeft, 'shield_seconds');
+  setPowerupChip('hud-magnet', engine.magnetTimeLeft, 'magnet_seconds');
   // The engine's "fuel" is the runner's stamina, shown as 체력.
   const fuelPct = Math.max(0, Math.min(100, engine.fuel));
   const fuelBar = document.getElementById('fuel-bar');
@@ -322,7 +324,7 @@ function updateHud() {
   lastNearMissCount = engine.nearMissCount;
   if (!lateToastShown && engine.late > 0) {
     lateToastShown = true;
-    showToast('LEVEL UP!  더 촘촘해져요');
+    showToast(t('level_up'));
   }
   document.getElementById('btn-pause').classList.toggle('hidden', engine.status !== 'RUNNING' || engine.paused);
   document.getElementById('pause-overlay').classList.toggle('hidden', !(engine.status === 'RUNNING' && engine.paused));
@@ -341,13 +343,13 @@ function showGameOver() {
   justSubmittedName = null;
   reportScore(engine.score);
   document.getElementById('gameover-reason').textContent =
-    engine.gameOverReason === 'FUEL_EMPTY' ? '체력 소진' : '부딪혔어요';
+    engine.gameOverReason === 'FUEL_EMPTY' ? t('gameover_stamina') : t('gameover_bumped');
   document.getElementById('gameover-score').textContent = `SCORE ${engine.score}`;
   document.getElementById('gameover-best').textContent =
     engine.score >= state.highScore ? 'NEW BEST!' : `BEST ${state.highScore}`;
   document.getElementById('gameover-stats').textContent =
-    `생존 ${Math.floor(engine.elapsedSeconds)}초 · 근접 회피 ${engine.nearMissCount}회 · 생수 ${engine.fuelCollected}병`;
-  document.getElementById('gameover-plays').textContent = `오늘 ${recordPlayAndGetToday()}번째 판`;
+    t('gameover_stats', Math.floor(engine.elapsedSeconds), engine.nearMissCount, engine.fuelCollected);
+  document.getElementById('gameover-plays').textContent = t('plays_today', recordPlayAndGetToday());
   document.getElementById('gameover-top').textContent = '';
 
   const qualifyBlock = document.getElementById('gameover-qualify');
@@ -355,7 +357,7 @@ function showGameOver() {
   document.getElementById('score-name-input').value = '';
   const submitBtn = document.getElementById('btn-submit-score');
   submitBtn.disabled = false;
-  submitBtn.textContent = '등록하기';
+  submitBtn.textContent = t('submit');
 
   document.getElementById('gameover-overlay').classList.remove('hidden');
   renderRelatedGameLink(document.getElementById('gameover-related'));
@@ -372,7 +374,7 @@ function showGameOver() {
         audio.play('NEW_BEST');
       } else {
         document.getElementById('gameover-top').textContent =
-          `TOP 10까지 ${top[top.length - 1].score - score + 1}점!`;
+          t('top10_gap', top[top.length - 1].score - score + 1);
       }
     })
     .catch(e => console.error('fetchTopScores failed', e));
@@ -381,8 +383,7 @@ function showGameOver() {
 document.getElementById('btn-share').addEventListener('click', async () => {
   const best = Math.max(state.highScore, lastRunScore);
   const city = cityById(state.selectedCityId);
-  const text = `🏃💨 요리조리 런 — ${city.name}에서 ${lastRunScore}점! (내 최고 ${best}점)\n` +
-    `웹에서 바로 플레이 → ${WEB_PLAY_URL}\nGoogle Play → ${STORE_URL}`;
+  const text = t('share_text', lastRunScore, t('city_' + city.id), best, WEB_PLAY_URL, STORE_URL);
   const btn = document.getElementById('btn-share');
   const label = btn.querySelector('.btn-label');
   try {
@@ -390,8 +391,8 @@ document.getElementById('btn-share').addEventListener('click', async () => {
       await navigator.share({ text });
     } else {
       await navigator.clipboard.writeText(text);
-      label.textContent = '복사됨!';
-      setTimeout(() => { label.textContent = '공유하기'; }, 1500);
+      label.textContent = t('copied');
+      setTimeout(() => { label.textContent = t('share'); }, 1500);
     }
   } catch (e) {
     if (e && e.name !== 'AbortError') console.error('share failed', e);
@@ -403,7 +404,7 @@ document.getElementById('btn-submit-score').addEventListener('click', () => {
   const name = document.getElementById('score-name-input').value;
   const score = lastRunScore;
   submitBtn.disabled = true;
-  submitBtn.textContent = '등록 중...';
+  submitBtn.textContent = t('submitting');
   submitScore(name, score)
     .then(cleanName => { justSubmittedName = cleanName; })
     .catch(e => console.error('submitScore failed', e))
@@ -477,12 +478,12 @@ function showLeaderboardScreen(highlightName, highlightScore) {
   showScreen('screen-leaderboard');
   renderRelatedAppsSection(document.getElementById('leaderboard-related'));
   const list = document.getElementById('leaderboard-list');
-  list.innerHTML = '<div class="leaderboard-status">불러오는 중...</div>';
+  list.innerHTML = '<div class="leaderboard-status">' + t('loading') + '</div>';
 
   fetchTopScores(10)
     .then(entries => {
       if (entries.length === 0) {
-        list.innerHTML = '<div class="leaderboard-status">아직 기록이 없어요.\n첫 번째 기록을 남겨보세요!</div>';
+        list.innerHTML = '<div class="leaderboard-status">' + t('leaderboard_empty') + '</div>';
         return;
       }
       list.innerHTML = '';
@@ -503,7 +504,7 @@ function showLeaderboardScreen(highlightName, highlightScore) {
     })
     .catch(e => {
       console.error('fetchTopScores failed', e);
-      list.innerHTML = '<div class="leaderboard-status">순위표를 불러오지 못했어요.\n네트워크 연결을 확인해주세요.</div>';
+      list.innerHTML = '<div class="leaderboard-status">' + t('leaderboard_error') + '</div>';
     });
 }
 

@@ -1,5 +1,7 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import com.khcompany.yorijorirun.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -36,14 +38,12 @@ private const val WEB_PLAY_URL = "https://kwanghyeon-cpu.github.io/YorijoriRun/w
 private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun"
 
 internal fun shareScore(context: Context, score: Int, best: Int, cityName: String) {
-    val text = "🏃💨 요리조리 런 — ${cityName}에서 ${score}점! (내 최고 ${best}점)\n" +
-        "웹에서 바로 플레이 → $WEB_PLAY_URL\n" +
-        "Google Play → $STORE_URL"
+    val text = context.getString(R.string.share_text, score, cityName, best, WEB_PLAY_URL, STORE_URL)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(send, "점수 공유하기").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.share_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 @Composable
@@ -57,7 +57,7 @@ internal fun StaminaGauge(staminaFraction: () -> Float, modifier: Modifier = Mod
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         HudIconText(
             icon = GameIcon.WATER_BOTTLE,
-            text = "체력",
+            text = stringResource(R.string.hud_stamina),
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
             style = MaterialTheme.typography.bodyLarge,
             iconSize = 16,

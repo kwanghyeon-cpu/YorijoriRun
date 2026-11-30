@@ -15,8 +15,8 @@
     { "id": "journal", "title": "기록 습관", "apps": ["fivelines", "onepagelife"] }
   ],
   "apps": {
-    "lanedash": { "name": "Lane Dash", "tagline": "레트로 픽셀아트 도시를 달리며 전 세계 랭킹에 도전해요.", "package": "com.khcompany.lanedash", "public": true, "web": "https://kwanghyeon-cpu.github.io/LaneDash/web/", "icon": "https://kwanghyeon-cpu.github.io/icons/lanedash.png" },
-    "yorijorirun": { "name": "요리조리 런", "tagline": "도시 산책로를 좌우로 요리조리 달리며 자전거와 강아지를 피해요.", "package": "com.khcompany.yorijorirun", "public": false, "web": "https://kwanghyeon-cpu.github.io/YorijoriRun/web/", "icon": "https://kwanghyeon-cpu.github.io/icons/yorijorirun.png" },
+    "lanedash": { "name": "Lane Dash", "tagline": "레트로 픽셀아트 도시를 달리며 전 세계 랭킹에 도전해요.", "tagline_en": "Race through retro pixel-art cities and climb the global ranking.", "package": "com.khcompany.lanedash", "public": true, "web": "https://kwanghyeon-cpu.github.io/LaneDash/web/", "icon": "https://kwanghyeon-cpu.github.io/icons/lanedash.png" },
+    "yorijorirun": { "name": "요리조리 런", "tagline": "도시 산책로를 좌우로 요리조리 달리며 자전거와 강아지를 피해요.", "name_en": "Yorijori Run", "tagline_en": "Weave along city trails, dodging bikes and dogs.", "package": "com.khcompany.yorijorirun", "public": false, "web": "https://kwanghyeon-cpu.github.io/YorijoriRun/web/", "icon": "https://kwanghyeon-cpu.github.io/icons/yorijorirun.png" },
     "ipscout": { "name": "IP Scout", "tagline": "급상승 원작 IP와 콜라보·굿즈·공시 딜을 매일 아침 한눈에 정리해 줘요.", "package": "com.khcompany.ipscout", "public": false, "web": "https://adaptable-clv3.onrender.com/", "icon": "https://kwanghyeon-cpu.github.io/icons/ipscout.png" },
     "ipspark": { "name": "IP Spark", "tagline": "IP Scout가 찾은 IP로 부가사업 아이디어 카드와 기획서를 만들어 줘요.", "package": null, "public": false, "web": null, "icon": null },
     "sutra": { "name": "경전함", "tagline": "반야심경·천수경·금강경 등 25가지 경전을 읽고, 듣고, 사경해요.", "package": "com.khcompany.sutra", "public": false, "web": "https://kwanghyeon-cpu.github.io/gyeongjeonham/", "icon": "https://kwanghyeon-cpu.github.io/icons/sutra.png" },

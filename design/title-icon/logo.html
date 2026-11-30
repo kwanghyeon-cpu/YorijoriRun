@@ -188,6 +188,48 @@ function conceptC3() {
   return c;
 }
 
+// C3EN: C3 for English — YO·RI·JO·RI zig-zag like the four Korean syllables, RUN takes 런's place.
+// Wider canvas because the Latin chunks run longer; make-logo.cjs trims the margin anyway.
+function conceptC3EN() {
+  const c = document.createElement('canvas'); c.width = 1420; c.height = H;
+  const ctx = c.getContext('2d');
+  const font = '150px "Black Han Sans"';
+  const chunks = ['YO', 'RI', 'JO', 'RI'];
+  const ys = [215, 262, 215, 262];
+  ctx.font = font; ctx.textAlign = 'center';
+  const GAP = 58;
+  const xs = [];
+  let x = 95;
+  for (const [i, s] of chunks.entries()) {
+    const m = ctx.measureText(s);
+    xs.push(x + m.actualBoundingBoxLeft);
+    // The skew pulls the next (high) chunk toward a low one, so leave a little more room after it.
+    x += m.actualBoundingBoxLeft + m.actualBoundingBoxRight + GAP + (i % 2 ? 26 : 0);
+  }
+  const runFont = '200px "Black Han Sans"';
+  ctx.font = runFont;
+  const rm = ctx.measureText('RUN');
+  const runX = x - 230 + rm.actualBoundingBoxLeft; // under the last RI, like 런 in C3
+  const tip = runX - rm.actualBoundingBoxLeft - 25;
+  const sx = (tip - 85) / (800 - 85);
+  const path = [[85, 375], [250, 430], [440, 375], [630, 430], [800, 380]].map(([px, py]) => [85 + (px - 85) * sx, py + 20]);
+  const line = (w, color) => {
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = color;
+    ctx.beginPath(); path.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke();
+    ctx.restore();
+  };
+  const head = (grow, color) => {
+    const [hx, hy] = path[path.length - 1];
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(hx + 45 + grow, hy - 15); ctx.lineTo(hx - 20 - grow, hy - 45 - grow); ctx.lineTo(hx - 5 - grow, hy + 30 + grow); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  line(34, C.ink); head(10, C.ink); line(18, C.white); head(0, C.white);
+  chunks.forEach((s, i) => sticker(ctx, s, xs[i], ys[i], { font, fill: vgrad(ctx, ys[i] - 120, ys[i], C.yellow, C.orange), skew: -0.2, rim: 11, strokeW: 17, angle: i % 2 ? 0.05 : -0.05 }));
+  sticker(ctx, 'RUN', runX, 480, { font: runFont, fill: vgrad(ctx, 335, 480, '#8FD6FF', C.skyDeep), skew: -0.2, rim: 12, strokeW: 18 });
+  return c;
+}
+
 // C4: C in the riders' team colors — sky-blue 요리조리, a red 런 tag, yellow speed lines.
 function conceptC4() {
   const c = canvas(), ctx = c.getContext('2d');
@@ -203,12 +245,12 @@ function conceptC4() {
 
 const concepts = {
   A: ['A 말랑 바운스 (Jua)', conceptA], B: ['B 아케이드 픽셀 (Galmuri11)', conceptB], C: ['C 질주 스티커 (Black Han Sans)', conceptC],
-  C2: ['C2 한 줄 질주', conceptC2], C3: ['C3 지그재그', conceptC3], C4: ['C4 주인공 색', conceptC4],
+  C2: ['C2 한 줄 질주', conceptC2], C3: ['C3 지그재그', conceptC3], C3EN: ['C3 영문판', conceptC3EN], C4: ['C4 주인공 색', conceptC4],
 };
 
 (async () => {
   await document.fonts.load('200px Jua', '요리조리런');
-  await document.fonts.load('200px "Black Han Sans"', '요리조리런');
+  await document.fonts.load('200px "Black Han Sans"', '요리조리런YORIJORUN');
   await document.fonts.load('bold 12px Galmuri11', '요리조리런');
   const only = new URLSearchParams(location.search).get('c');
   for (const [key, [label, make]] of Object.entries(concepts)) {

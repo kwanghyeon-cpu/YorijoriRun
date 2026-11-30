@@ -1,5 +1,7 @@
 package com.khcompany.yorijorirun.game
 
+import com.khcompany.yorijorirun.R
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 
 enum class GameStatus { READY, RUNNING, GAME_OVER }
@@ -14,7 +16,8 @@ enum class ItemType { FUEL, SHIELD, MAGNET }
 
 data class CityTheme(
     val id: String,
-    val displayName: String,
+    /** Localized name (res/values and values-ko strings.xml). */
+    @StringRes val nameRes: Int,
     val englishName: String,
     val skyTop: Color,
     val skyBottom: Color,
@@ -30,14 +33,15 @@ data class CityTheme(
 
 data class CarOption(
     val id: String,
-    val displayName: String,
+    /** Localized name (res/values and values-ko strings.xml). */
+    @StringRes val nameRes: Int,
     val englishName: String,
     val bodyColor: Color,
     val roofColor: Color,
     /** Behind-the-car sprite (drawable name, no extension); empty falls back to a placeholder drawing. */
     val rearSpriteName: String = "",
     /** What the character screen shows; the engine side is RideTraits.forRide(id) in HighwayEngine.kt. */
-    val stats: RideStats = RideStats(3, 3, 3, "", ""),
+    val stats: RideStats = RideStats(3, 3, 3, 0, 0),
 )
 
 /**
@@ -49,8 +53,8 @@ data class RideStats(
     val speed: Int,
     val agility: Int,
     val stamina: Int,
-    val strength: String,
-    val weakness: String,
+    @StringRes val strength: Int,
+    @StringRes val weakness: Int,
 )
 
 object GameCatalog {
@@ -58,7 +62,7 @@ object GameCatalog {
     val cities = listOf(
         CityTheme(
             id = "seoul",
-            displayName = "서울",
+            nameRes = R.string.city_seoul,
             englishName = "SEOUL",
             skyTop = Color(0xFF2E1A47),
             skyBottom = Color(0xFFFF8C69),
@@ -68,7 +72,7 @@ object GameCatalog {
         ),
         CityTheme(
             id = "tokyo",
-            displayName = "도쿄",
+            nameRes = R.string.city_tokyo,
             englishName = "TOKYO",
             skyTop = Color(0xFF05021A),
             skyBottom = Color(0xFF1B0F3D),
@@ -78,7 +82,7 @@ object GameCatalog {
         ),
         CityTheme(
             id = "newyork",
-            displayName = "뉴욕",
+            nameRes = R.string.city_newyork,
             englishName = "NEW YORK",
             skyTop = Color(0xFFFF9A56),
             skyBottom = Color(0xFFFFD56B),
@@ -88,7 +92,7 @@ object GameCatalog {
         ),
         CityTheme(
             id = "paris",
-            displayName = "파리",
+            nameRes = R.string.city_paris,
             englishName = "PARIS",
             skyTop = Color(0xFFBFE3FF),
             skyBottom = Color(0xFFF6E7D8),
@@ -101,39 +105,39 @@ object GameCatalog {
     val cars = listOf(
         CarOption(
             id = "jogging",
-            displayName = "조깅",
+            nameRes = R.string.ride_jogging,
             englishName = "JOGGING",
             bodyColor = Color(0xFFE63946),
             roofColor = Color(0xFF1D1D2C),
             rearSpriteName = "car_rear_1",
-            stats = RideStats(speed = 2, agility = 5, stamina = 4, strength = "좌우로 재빨라요", weakness = "가장 느려요"),
+            stats = RideStats(speed = 2, agility = 5, stamina = 4, strength = R.string.ride_jogging_strength, weakness = R.string.ride_jogging_weakness),
         ),
         CarOption(
             id = "bicycle",
-            displayName = "자전거",
+            nameRes = R.string.ride_bicycle,
             englishName = "BICYCLE",
             bodyColor = Color(0xFFFFA23C),
             roofColor = Color(0xFF2B2B2B),
             rearSpriteName = "car_rear_2",
-            stats = RideStats(speed = 5, agility = 2, stamina = 3, strength = "가장 빨라 점수 쑥쑥", weakness = "좌우 이동이 무거워요"),
+            stats = RideStats(speed = 5, agility = 2, stamina = 3, strength = R.string.ride_bicycle_strength, weakness = R.string.ride_bicycle_weakness),
         ),
         CarOption(
             id = "inline",
-            displayName = "인라인",
+            nameRes = R.string.ride_inline,
             englishName = "INLINE SKATES",
             bodyColor = Color(0xFF3D8BFF),
             roofColor = Color(0xFF1A2340),
             rearSpriteName = "car_rear_3",
-            stats = RideStats(speed = 3, agility = 3, stamina = 2, strength = "아슬아슬 보너스 2배", weakness = "체력이 빨리 줄어요"),
+            stats = RideStats(speed = 3, agility = 3, stamina = 2, strength = R.string.ride_inline_strength, weakness = R.string.ride_inline_weakness),
         ),
         CarOption(
             id = "kickboard",
-            displayName = "킥보드",
+            nameRes = R.string.ride_kickboard,
             englishName = "KICKBOARD",
             bodyColor = Color(0xFF4CAF50),
             roofColor = Color(0xFF22331F),
             rearSpriteName = "car_rear_4",
-            stats = RideStats(speed = 3, agility = 3, stamina = 3, strength = "방어막·자석이 오래가요", weakness = "생수 회복이 적어요"),
+            stats = RideStats(speed = 3, agility = 3, stamina = 3, strength = R.string.ride_kickboard_strength, weakness = R.string.ride_kickboard_weakness),
         ),
     )
 
