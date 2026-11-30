@@ -9,7 +9,7 @@ const RELATED_APPS_KEY = 'yorijori_run_related_apps';
 const RELATED_APPS_DAY_MS = 24 * 60 * 60 * 1000;
 const RELATED_APPS_FALLBACK = {
   "version": 1,
-  "updated": "2026-11-27",
+  "updated": "2026-11-30",
   "about": "KH Company 앱끼리 서로 소개하기 위한 목록. 앱과 웹은 이 파일을 읽어 '함께 쓰면 좋은 앱'을 보여 준다. 관리: kwanghyeon-cpu.github.io 저장소.",
   "developerPage": "https://play.google.com/store/apps/dev?id=5023880941396464177",
   "portfolio": "https://kwanghyeon-cpu.github.io/",
@@ -106,23 +106,23 @@ const RELATED_APPS_FALLBACK = {
       "name": "IP Scout",
       "tagline": "급상승 원작 IP와 콜라보·굿즈·공시 딜을 매일 아침 한눈에 정리해 줘요.",
       "package": "com.khcompany.ipscout",
-      "public": false,
-      "web": "https://adaptable-clv3.onrender.com/",
+      "public": true,
+      "web": "https://ipscout-753254765631.asia-northeast3.run.app/",
       "icon": "https://kwanghyeon-cpu.github.io/icons/ipscout.png"
     },
     "ipspark": {
       "name": "IP Spark",
       "tagline": "IP Scout가 찾은 IP로 부가사업 아이디어 카드와 기획서를 만들어 줘요.",
-      "package": null,
+      "package": "com.khcompany.ipspark",
       "public": false,
-      "web": null,
-      "icon": null
+      "web": "https://ip-spark-848458054369.asia-northeast3.run.app/",
+      "icon": "https://kwanghyeon-cpu.github.io/icons/ipspark.png"
     },
     "sutra": {
       "name": "경전함",
       "tagline": "반야심경·천수경·금강경 등 25가지 경전을 읽고, 듣고, 사경해요.",
       "package": "com.khcompany.sutra",
-      "public": false,
+      "public": true,
       "web": "https://kwanghyeon-cpu.github.io/gyeongjeonham/",
       "icon": "https://kwanghyeon-cpu.github.io/icons/sutra.png"
     },
@@ -143,7 +143,7 @@ const RELATED_APPS_FALLBACK = {
       "icon": "https://kwanghyeon-cpu.github.io/icons/naite.png"
     },
     "jaramalbum": {
-      "name": "자람 앨범",
+      "name": "아이연대기",
       "tagline": "갤러리 사진을 생후 개월별로 정리해 아기 성장 앨범으로 만들어 줘요.",
       "package": "com.khcompany.jaramalbum",
       "public": false,
@@ -154,7 +154,7 @@ const RELATED_APPS_FALLBACK = {
       "name": "인생 한 장",
       "tagline": "한 칸에 한 주씩, 질문에 답하며 내 인생을 한 장에 모아 봐요.",
       "package": "com.khcompany.onepagelife",
-      "public": false,
+      "public": true,
       "web": null,
       "icon": "https://kwanghyeon-cpu.github.io/icons/onepagelife.png"
     },
