@@ -44,6 +44,7 @@ if (fs.statSync(need.aab).mtimeMs < lastAppCommit) {
 }
 
 fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
 fs.copyFileSync(need.aab, path.join(out, `yorijorirun-${version}.aab`));
 fs.copyFileSync(need.mapping, path.join(out, 'mapping.txt'));
 fs.copyFileSync(need.icon, path.join(out, 'icon_512.png'));
@@ -52,8 +53,8 @@ fs.copyFileSync(need.featureEn, path.join(out, 'feature_graphic_en_1024x500.png'
 // Only the numbered shots: the same folder also holds the logo drawings (logo_*.png) saved by logo.html.
 const all = fs.readdirSync(shotsDir).sort();
 const sets = [
-  { dir: 'screenshots', files: all.filter((f) => /^dd_.*.png$/.test(f)), name: (f) => f },
-  { dir: 'screenshots-en', files: all.filter((f) => /^en_dd_.*.png$/.test(f)), name: (f) => f.slice(3) },
+  { dir: 'screenshots', files: all.filter((f) => /^\d\d_.*\.png$/.test(f)), name: (f) => f },
+  { dir: 'screenshots-en', files: all.filter((f) => /^en_\d\d_.*\.png$/.test(f)), name: (f) => f.slice(3) },
 ];
 const shots = sets[0].files;
 for (const set of sets) {
