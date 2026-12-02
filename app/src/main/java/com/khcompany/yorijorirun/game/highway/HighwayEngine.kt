@@ -157,7 +157,7 @@ class HighwayEngine(
     var magnetTimeLeft by mutableFloatStateOf(0f)
         private set
 
-    /** 0 until [LATE_START_SECONDS], then climbs to 1 over [LATE_RAMP_SECONDS]: how deep into the late game the run is. */
+    /** 0 until [LATE_START_SECONDS], then climbs (eased out) to 1 over [LATE_RAMP_SECONDS]: how deep into the late game the run is. */
     var late by mutableFloatStateOf(0f)
         private set
 
@@ -267,7 +267,10 @@ class HighwayEngine(
         val difficulty = (elapsedSeconds / RAMP_SECONDS).coerceIn(0f, 1f)
         val density = (elapsedSeconds / DENSITY_RAMP_SECONDS).coerceIn(0f, 1f)
         // After the ramp the game keeps tightening: gaps, traffic, static obstacles, gates and fuel use.
-        late = ((elapsedSeconds - LATE_START_SECONDS) / LATE_RAMP_SECONDS).coerceIn(0f, 1f)
+        // Eased out (fast at first, leveling off at the top), so the climb shows within the first minute
+        // or two, where most runs end, instead of crawling until the late gates pile up.
+        val lateLinear = ((elapsedSeconds - LATE_START_SECONDS) / LATE_RAMP_SECONDS).coerceIn(0f, 1f)
+        late = 1f - (1f - lateLinear) * (1f - lateLinear)
 
         // Speed stays the ride's cruising speed for the whole run.
         z += speed * dt
@@ -550,7 +553,7 @@ class HighwayEngine(
         const val MAX_SPEED = 33f
 
         /** Gaps between obstacles tighten from easy to hard over RAMP_SECONDS. */
-        const val RAMP_SECONDS = 70f
+        const val RAMP_SECONDS = 45f
 
         /**
          * The lane-chasing spring: ~22 rad/s with a damping ratio of ~0.7, so a lane takes about
@@ -621,11 +624,11 @@ class HighwayEngine(
         // The late game: after RAMP_SECONDS the run keeps getting harder, so a skilled player is never
         // safe forever. `late` climbs 0 -> 1 over LATE_RAMP_SECONDS.
         /** When the late game starts, and how long it takes to reach full strength. */
-        const val LATE_START_SECONDS = 25f
+        const val LATE_START_SECONDS = 15f
         const val LATE_RAMP_SECONDS = 140f
 
         /** Fraction cut from the required gaps between obstacles at late = 1. */
-        const val LATE_GAP_CUT = 0.2f
+        const val LATE_GAP_CUT = 0.35f
 
         /** Fraction cut from the spawn interval at late = 1. */
         const val LATE_INTERVAL_CUT = 0.7f

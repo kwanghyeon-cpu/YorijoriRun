@@ -14,13 +14,13 @@ function loadApi() {
   const src = fs.readFileSync(path.join(jsDir, 'highway-engine.js'), 'utf8');
   const ctx = vm.createContext({ Math, console });
   vm.runInContext(
-    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE };',
+    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE };',
     ctx,
   );
   return ctx.__api;
 }
 
-const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE } = loadApi();
+const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE } = loadApi();
 
 /** The lanes an obstacle blocks (a two-lane pothole sits on the line between two lanes). */
 function lanesOf(c) {
@@ -81,10 +81,35 @@ test('the game keeps getting harder after the ramp at one steady speed: tighter 
     if (tick === 60 * 20) earlyTop = eng.speed;
     lateTop = Math.max(lateTop, eng.speed);
   }
-  assert.ok(Math.abs(eng.late - 1) < 1e-4, 'late is full 165 s in');
+  assert.ok(Math.abs(eng.late - 1) < 1e-4, 'late is full 155 s in');
   assert.equal(earlyTop, HW.CRUISE_SPEED, 'cruising at 60 s');
   assert.equal(lateTop, HW.CRUISE_SPEED, 'and never faster');
   assert.ok(requiredGapSeconds(1, 1, 1) < requiredGapSeconds(1, 1, 0), 'late gaps are tighter');
+});
+
+test('the road visibly fills up minute by minute', () => {
+  // Lanes blocked per second (a pothole counts twice) in three windows of a shielded ghost run.
+  const windows = [[15, 30], [45, 60], [90, 105]];
+  const blocked = windows.map(() => 0);
+  for (let seed = 1; seed <= 6; seed++) {
+    const e = new HighwayEngine(() => {}, mulberry32(seed));
+    e.start();
+    const seen = new Set();
+    for (let tick = 0; tick < 20 * 105; tick++) {
+      if (e.shieldTimeLeft < 1) e.items.push({ id: -2, lx: e.playerX, z: e.z + HW_PLAYER_DZ + e.speed * 0.05, type: 'SHIELD' });
+      if (e.fuel < 50) e.items.push({ id: -1, lx: e.playerX, z: e.z + HW_PLAYER_DZ + e.speed * 0.05, type: 'FUEL' });
+      e.tick(0.05);
+      for (const c of e.traffic) {
+        if (seen.has(c.id)) continue;
+        seen.add(c.id);
+        windows.forEach(([a, b], i) => { if (e.elapsedSeconds >= a && e.elapsedSeconds < b) blocked[i] += c.kind.laneSpan || 1; });
+      }
+    }
+  }
+  const rate = blocked.map((n, i) => n / 6 / (windows[i][1] - windows[i][0]));
+  console.log('DENSITY lanes blocked/s ' + rate.map((r) => r.toFixed(2)).join(' -> '));
+  assert.ok(rate[1] > rate[0] * 1.15, 'denser at 1 min than at 20 s');
+  assert.ok(rate[2] > rate[1] * 1.4, 'much denser at 1.5 min than at 1 min');
 });
 
 test('late in the run: more standing obstacles, and gates that always leave a lane open', () => {
@@ -172,6 +197,15 @@ test('the bottom of the road stays fixed whatever the bend', () => {
   assert.ok(widest > 40, 'the bend still shows at the far end: ' + widest);
 });
 
+test('the far end of a curve never lies flat', () => {
+  for (let z = 0; z < 4000; z += 5) {
+    const s = strips(z);
+    for (let i = 1; i < s.count; i++) {
+      assert.ok(Math.abs(s.centerX[i] - s.centerX[i - 1]) <= HW_BEND_MAX_SLOPE * ROW + 1e-3, 'z=' + z + ' strip ' + i);
+    }
+  }
+});
+
 test('indexForY maps rows to strips and clamps', () => {
   const s = strips();
   assert.equal(s.indexForY(H, H, ROW), 0);
@@ -184,7 +218,7 @@ test('the skyline leans against the bend and never drifts far', () => {
   for (let z = 0; z < 4000; z += 5) {
     const s = strips(z);
     const scroll = skylineScroll(s, W);
-    const farOffset = s.centerX[s.count - 1] - W / 2;
+    const farOffset = s.farCenterX - W / 2;
     if (Math.abs(farOffset) > 40) assert.equal(scroll > 0, farOffset > 0, 'scrolls the way the road bends at z=' + z);
     if (scroll > 10) right = true;
     if (scroll < -10) left = true;

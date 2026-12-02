@@ -9,7 +9,7 @@ const RELATED_APPS_KEY = 'yorijori_run_related_apps';
 const RELATED_APPS_DAY_MS = 24 * 60 * 60 * 1000;
 const RELATED_APPS_FALLBACK = {
   "version": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "about": "KH Company 앱끼리 서로 소개하기 위한 목록. 앱과 웹은 이 파일을 읽어 '함께 쓰면 좋은 앱'을 보여 준다. 관리: kwanghyeon-cpu.github.io 저장소.",
   "developerPage": "https://play.google.com/store/apps/dev?id=5023880941396464177",
   "portfolio": "https://kwanghyeon-cpu.github.io/",
@@ -70,7 +70,8 @@ const RELATED_APPS_FALLBACK = {
         "hanmadi",
         "survivalkit",
         "uselessdamoa",
-        "miyong"
+        "miyong",
+        "wheretomeet"
       ]
     },
     {
@@ -86,7 +87,8 @@ const RELATED_APPS_FALLBACK = {
     "lanedash": {
       "name": "Lane Dash",
       "tagline": "레트로 픽셀아트 도시를 달리며 전 세계 랭킹에 도전해요.",
-      "tagline_en": "Race through retro pixel-art cities and climb the global ranking.",
+      "name_en": "Lane Dash",
+      "tagline_en": "Dodge traffic through retro pixel cities and race for the worldwide top 10.",
       "package": "com.khcompany.lanedash",
       "public": true,
       "web": "https://kwanghyeon-cpu.github.io/LaneDash/web/",
@@ -94,9 +96,9 @@ const RELATED_APPS_FALLBACK = {
     },
     "yorijorirun": {
       "name": "요리조리 런",
-      "name_en": "Yorijori Run",
       "tagline": "도시 산책로를 좌우로 요리조리 달리며 자전거와 강아지를 피해요.",
-      "tagline_en": "Weave along city trails, dodging bikes and dogs.",
+      "name_en": "Yorijori Run",
+      "tagline_en": "Dodge bikes and dogs as you weave down a city trail.",
       "package": "com.khcompany.yorijorirun",
       "public": false,
       "web": "https://kwanghyeon-cpu.github.io/YorijoriRun/web/",
@@ -121,6 +123,8 @@ const RELATED_APPS_FALLBACK = {
     "sutra": {
       "name": "경전함",
       "tagline": "반야심경·천수경·금강경 등 25가지 경전을 읽고, 듣고, 사경해요.",
+      "name_en": "Sutra Box",
+      "tagline_en": "Read, chant and trace 25 Buddhist sutras, from the Heart Sutra to the Dhammapada.",
       "package": "com.khcompany.sutra",
       "public": true,
       "web": "https://kwanghyeon-cpu.github.io/gyeongjeonham/",
@@ -129,6 +133,8 @@ const RELATED_APPS_FALLBACK = {
     "jeolttara": {
       "name": "절따라",
       "tagline": "전국 사찰 1,004곳과 절로 이어지는 걷기 코스를 사진·소개 글과 함께 보여 줘요.",
+      "name_en": "Jeolttara",
+      "tagline_en": "1,004 Korean temples and the walks that lead to them, with distance and time.",
       "package": "com.khcompany.templetrail",
       "public": false,
       "web": "https://kwanghyeon-cpu.github.io/jeolttara-web/",
@@ -169,6 +175,8 @@ const RELATED_APPS_FALLBACK = {
     "trifortune": {
       "name": "교집합 운세",
       "tagline": "점성술·자미두수·사주가 공통으로 가리키는 이야기만 골라 풀이해 줘요.",
+      "name_en": "TriFortune",
+      "tagline_en": "Astrology, Zi Wei Dou Shu and BaZi read together, focused on where all 3 agree.",
       "package": "com.khcompany.trifortune",
       "public": true,
       "web": null,
@@ -177,6 +185,8 @@ const RELATED_APPS_FALLBACK = {
     "footprintmap": {
       "name": "발자국지도",
       "tagline": "걸은 곳만 안개가 걷히는 지도로 우리 동네 탐험률을 보여 줘요.",
+      "name_en": "Footprint Map",
+      "tagline_en": "Fog clears only where you walk, so you can see how much of your town you've explored.",
       "package": "com.khcompany.fogmap",
       "public": true,
       "web": null,
@@ -201,6 +211,8 @@ const RELATED_APPS_FALLBACK = {
     "uselessdamoa": {
       "name": "쓸모없음 다모아",
       "tagline": "돌 키우기처럼 쓸모없지만 자꾸 열게 되는 기능 10가지를 모았어요.",
+      "name_en": "Useless Collection",
+      "tagline_en": "Pet a rock or press a button that does nothing: 10 useless things in one app.",
       "package": "com.khcompany.uselessdamoa",
       "public": true,
       "web": "https://kwanghyeon-cpu.github.io/uselessdamoa/",
@@ -217,6 +229,8 @@ const RELATED_APPS_FALLBACK = {
     "fivelines": {
       "name": "30자기록",
       "tagline": "하루 30자와 사진 한 장으로 인증샷 일기를 남기고, 사진을 AI 스타일로 바꿔 봐요.",
+      "name_en": "THIRTY LOG",
+      "tagline_en": "One line and one photo a day, turned into a card and restyled with AI.",
       "package": "com.khcompany.fivelines",
       "public": false,
       "web": null,
@@ -233,16 +247,27 @@ const RELATED_APPS_FALLBACK = {
     "geonneo": {
       "name": "건너건너",
       "tagline": "연락처만 허용하면 누가 누구와 아는 사이인지 인맥 지도로 그려 줘요.",
+      "name_en": "Geonneo",
+      "tagline_en": "Allow contacts and see who knows whom on a relationship map.",
       "package": "com.khcompany.geonneo",
       "public": false,
       "web": null,
       "icon": "https://kwanghyeon-cpu.github.io/icons/geonneo.png"
+    },
+    "wheretomeet": {
+      "name": "어디서볼까",
+      "tagline": "인원·예산·룸 조건으로 모임 장소를 찾고, 다녀온 곳은 내 평가로 기억해요.",
+      "package": "com.khcompany.wheretomeet",
+      "public": false,
+      "web": null,
+      "icon": "https://kwanghyeon-cpu.github.io/icons/wheretomeet.png"
     }
   },
   "rules": {
     "show": "같은 묶음 안의 다른 앱만 보여 준다(자기 자신 제외). 묶음이 없는 앱은 portfolio 링크 하나만 보여 준다.",
     "link": "public이 true면 Play 스토어(market://details?id=package, 안 되면 https://play.google.com/store/apps/details?id=package). 설치돼 있으면 그 앱을 바로 연다. public이 false면 web이 있을 때만 web으로, 둘 다 없으면 카드에서 뺀다.",
-    "cache": "하루에 한 번만 다시 받고, 실패하면 앱에 넣어 둔 기본 사본을 쓴다."
+    "cache": "하루에 한 번만 다시 받고, 실패하면 앱에 넣어 둔 기본 사본을 쓴다.",
+    "english": "name_en·tagline_en은 영어판이 있는 앱에만 있다. 영어 화면에서는 name_en과 tagline_en이 둘 다 있는 앱만 보여 주고, 나머지는 뺀다. 없어도 앱은 그대로 동작한다."
   }
 };
 

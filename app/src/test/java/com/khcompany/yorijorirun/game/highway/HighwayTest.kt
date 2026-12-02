@@ -48,6 +48,18 @@ class HighwayRoadTest {
     }
 
     @Test
+    fun farEndOfACurve_neverLiesFlat() {
+        var z = 0f
+        while (z < 4000f) {
+            val s = strips(cameraZ = z)
+            for (i in 1 until s.count) {
+                assertTrue("z=" + z + " strip " + i, abs(s.centerX[i] - s.centerX[i - 1]) <= HW_BEND_MAX_SLOPE * 12f + 1e-3f)
+            }
+            z += 5f
+        }
+    }
+
+    @Test
     fun projection_isItsOwnInverseAndPutsTheCarWhereItBelongs() {
         assertEquals(HW_PLAYER_T, tForDz(HW_PLAYER_DZ), 1e-4f)
         for (dz in listOf(1.3f, 3f, 9f, 30f, 60f)) assertEquals(dz, dzForT(tForDz(dz)), 1e-3f)
@@ -123,7 +135,7 @@ class HighwayRoadTest {
         while (z < 4000f) {
             val s = strips(cameraZ = z)
             val scroll = skylineScroll(s, w)
-            val farOffset = s.centerX[s.count - 1] - w / 2f
+            val farOffset = s.farCenterX - w / 2f
             if (abs(farOffset) > 40f) assertTrue("scrolls the way the road bends at z=" + z, (scroll > 0f) == (farOffset > 0f))
             if (scroll > 10f) right = true
             if (scroll < -10f) left = true
@@ -537,11 +549,36 @@ class HighwayEngineTest {
             if (tick == 60 * 20) earlyTop = engine.speed
             lateTop = maxOf(lateTop, engine.speed)
         }
-        assertEquals("late is full 165 s in", 1f, engine.late, 1e-4f)
+        assertEquals("late is full 155 s in", 1f, engine.late, 1e-4f)
         assertEquals("cruising at 60 s", HighwayEngine.CRUISE_SPEED, earlyTop, 0f)
         assertEquals("and never faster", HighwayEngine.CRUISE_SPEED, lateTop, 0f)
         assertTrue("late gaps are tighter", HighwayEngine.requiredGapSeconds(1, 1f, 1f) < HighwayEngine.requiredGapSeconds(1, 1f, 0f))
         assertTrue("late is 0 before the ramp ends", HighwayEngine().also { it.start(); repeat(100) { _ -> it.tick(0.05f) } }.late == 0f)
+    }
+
+    @Test
+    fun theRoadVisiblyFillsUpMinuteByMinute() {
+        // Lanes blocked per second (a pothole counts twice) in three windows of a shielded ghost run.
+        val windows = listOf(15f to 30f, 45f to 60f, 90f to 105f)
+        val blocked = FloatArray(windows.size)
+        for (seed in 1..6) {
+            val e = HighwayEngine(random = Random(seed))
+            e.start()
+            val seen = HashSet<Long>()
+            for (tick in 0 until 20 * 105) {
+                if (e.shieldTimeLeft < 1f) addItem(ItemType.SHIELD, e.playerX, e.speed * 0.05f, e)
+                if (e.fuel < 50f) addItem(ItemType.FUEL, e.playerX, e.speed * 0.05f, e)
+                e.tick(0.05f)
+                for (c in e.traffic) {
+                    if (c.id < 0 || !seen.add(c.id)) continue
+                    windows.forEachIndexed { i, (from, to) -> if (e.elapsedSeconds >= from && e.elapsedSeconds < to) blocked[i] += c.kind.laneSpan.toFloat() }
+                }
+            }
+        }
+        val rate = windows.mapIndexed { i, (from, to) -> blocked[i] / 6f / (to - from) }
+        println("DENSITY lanes blocked/s " + rate.joinToString(" -> "))
+        assertTrue("denser at 1 min than at 20 s ($rate)", rate[1] > rate[0] * 1.15f)
+        assertTrue("much denser at 1.5 min than at 1 min ($rate)", rate[2] > rate[1] * 1.4f)
     }
 
     @Test
