@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">요리조리 런</string>
-    <string name="home_subtitle">도시 산책로를 달리는 레트로 러너</string>
+    <string name="home_subtitle">도시 산책로를 요리조리 달려요</string>
 
     <string name="city_seoul">서울</string>
     <string name="city_tokyo">도쿄</string>

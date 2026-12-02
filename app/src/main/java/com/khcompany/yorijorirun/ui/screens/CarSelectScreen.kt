@@ -102,7 +102,8 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(8.dp),
     ) {
-        val sprite = rememberOptionalSprite(car.rearSpriteName)
+        // The card shows the face (front view) where there is one; the game itself only ever sees backs.
+        val sprite = rememberOptionalSprite(car.frontSpriteName.ifEmpty { car.rearSpriteName })
         Box(
             modifier = Modifier
                 .fillMaxWidth()

@@ -30,12 +30,14 @@ function plan(eng, here, margin) {
     const g0 = c.z - pz;
     const closing = eng.speed + 0.5 - c.speed;
     if (g0 < -HALF_LEN - 1) continue;
-    const l = laneOf(c.lx);
+    // a two-lane pothole (laneSpan 2) sits between two lanes and blocks both
+    const span = c.kind.laneSpan || 1;
+    const lanes = span === 1 ? [laneOf(c.lx)] : [laneOf(c.lx - 1 / LANES), laneOf(c.lx + 1 / LANES)];
     const tIn = (closing > 0.05 ? (g0 - HALF_LEN) / closing : (g0 < HALF_LEN ? 0 : 99)) - margin;
     const tOut = (closing > 0.05 ? (g0 + HALF_LEN) / closing : 99) + margin * 0.5;
     for (let k = 0; k <= STEPS + CROSS; k++) {
       const a = k * STEP, b = (k + 1) * STEP;
-      if (b > tIn && a < tOut) blocked[l][k] = 1;
+      if (b > tIn && a < tOut) for (const l of lanes) blocked[l][k] = 1;
     }
   }
   for (const it of eng.items) {

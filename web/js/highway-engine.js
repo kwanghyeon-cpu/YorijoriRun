@@ -155,20 +155,21 @@ function skylineScroll(strips, screenWidth) {
 /**
  * Kinds of obstacle ahead. Vehicles move with traffic (wider/taller ones slower); cones and
  * barriers stand still on the road (speed 0, so they rush at you at your own speed). Every kind
- * collides with the same half-width (HW.OBSTACLE_HALF_WIDTH): obstacles always sit on a lane
- * center, so the width only matters while the player is between lanes, and it should not depend
- * on the picture. drawHalfWidth sizes the sprite (road half-widths); heightFactor (height / width)
- * matches the sprite.
+ * collides with the same half-width (HW.OBSTACLE_HALF_WIDTH) around each lane it covers: obstacles
+ * sit on a lane center, so the width only matters while the player is between lanes, and it should
+ * not depend on the picture. laneSpan 2 (the pothole) sits on the line between two lanes and
+ * blocks both (obstacleReach). drawHalfWidth sizes the sprite (road half-widths); heightFactor
+ * (height / width) matches the sprite.
  * 요리조리 런 art: SEDAN = cyclist, SUV = dog walker, BUS = running crew, TRUCK = delivery scooter,
  * CONE = traffic cone, BARRIER = pothole (the names stay from Lane Dash).
  */
 const TRAFFIC_KINDS = {
-  SEDAN: { name: 'SEDAN', drawHalfWidth: 0.12, heightFactor: 2.45, minSpeed: 9, maxSpeed: 13, sprite: 'assets/rear/traffic_rear_sedan.png', color: '#8D99AE' },
-  SUV: { name: 'SUV', drawHalfWidth: 0.22, heightFactor: 1.39, minSpeed: 8.5, maxSpeed: 12.5, sprite: 'assets/rear/traffic_rear_suv.png', color: '#5C6478' },
-  BUS: { name: 'BUS', drawHalfWidth: 0.24, heightFactor: 1.06, minSpeed: 7, maxSpeed: 10.5, sprite: 'assets/rear/traffic_rear_bus.png', color: '#A7AFBF' },
-  TRUCK: { name: 'TRUCK', drawHalfWidth: 0.18, heightFactor: 1.62, minSpeed: 6, maxSpeed: 9.5, sprite: 'assets/rear/traffic_rear_truck.png', color: '#7F8CA8' },
-  CONE: { name: 'CONE', drawHalfWidth: 0.09, heightFactor: 1.2, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_cone.png', color: '#FF7A1A' },
-  BARRIER: { name: 'BARRIER', drawHalfWidth: 0.17, heightFactor: 0.43, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_barrier.png', color: '#FFE03A' },
+  SEDAN: { name: 'SEDAN', drawHalfWidth: 0.19, heightFactor: 1.55, minSpeed: 9, maxSpeed: 13, sprite: 'assets/rear/traffic_rear_sedan.png', color: '#8D99AE' },
+  SUV: { name: 'SUV', drawHalfWidth: 0.19, heightFactor: 1.62, minSpeed: 8.5, maxSpeed: 12.5, sprite: 'assets/rear/traffic_rear_suv.png', color: '#5C6478' },
+  BUS: { name: 'BUS', drawHalfWidth: 0.23, heightFactor: 1.11, minSpeed: 7, maxSpeed: 10.5, sprite: 'assets/rear/traffic_rear_bus.png', color: '#A7AFBF' },
+  TRUCK: { name: 'TRUCK', drawHalfWidth: 0.16, heightFactor: 1.81, minSpeed: 6, maxSpeed: 9.5, sprite: 'assets/rear/traffic_rear_truck.png', color: '#7F8CA8' },
+  CONE: { name: 'CONE', drawHalfWidth: 0.09, heightFactor: 1.21, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_cone.png', color: '#FF7A1A' },
+  BARRIER: { name: 'BARRIER', drawHalfWidth: 0.38, heightFactor: 0.42, minSpeed: 0, maxSpeed: 0, laneSpan: 2, sprite: 'assets/rear/hw_barrier.png', color: '#FFE03A' },
 };
 
 const HW = {
@@ -180,7 +181,7 @@ const HW = {
   CRUISE_SPEED: 28,
   MAX_SPEED: 33,
   /** Gaps between obstacles tighten from easy to hard over RAMP_SECONDS. */
-  RAMP_SECONDS: 120,
+  RAMP_SECONDS: 70,
   /** The lane-chasing spring: ~22 rad/s, damping ratio ~0.7 — a lane takes ~0.15 s, a few percent overshoot. */
   LANE_SPRING: 480,
   LANE_DAMPING: 31,
@@ -235,16 +236,18 @@ const HW = {
   // The late game: after RAMP_SECONDS the run keeps getting harder, so a skilled player is never
   // safe forever. `late` climbs 0 -> 1 over LATE_RAMP_SECONDS (and a bit past it).
   /** When the late game starts, and how long it takes to reach full strength. */
-  LATE_START_SECONDS: 45,
-  LATE_RAMP_SECONDS: 200,
+  LATE_START_SECONDS: 25,
+  LATE_RAMP_SECONDS: 140,
   /** Fraction cut from the required gaps between obstacles at late = 1. */
-  LATE_GAP_CUT: 0.1,
+  LATE_GAP_CUT: 0.2,
   /** Fraction cut from the spawn interval at late = 1. */
   LATE_INTERVAL_CUT: 0.7,
   /** Extra fuel drain per second at late = 1. */
   LATE_FUEL_DRAIN: 1.0,
   /** Share of obstacle spawns that become a "gate" (a row of static obstacles with one open lane) at late = 1. */
   GATE_CHANCE: 0.85,
+  /** Chance that two neighboring blocked lanes of a gate become one two-lane pothole. */
+  GATE_POTHOLE_CHANCE: 0.5,
   /** Obstacles that are cones/barriers weigh this much more at late = 1 (moving traffic weighs less). */
   LATE_STATIC_WEIGHT: 4.5,
   LATE_MOVING_WEIGHT: 0.55,
@@ -290,6 +293,22 @@ function requiredGapSeconds(laneDistance, difficulty, late = 0) {
   // obstacles queue up in one lane while the rest of the road stays empty.
   const sameLane = laneDistance === 0 ? HW.SAME_LANE_EXTRA_EASY + (HW.SAME_LANE_EXTRA_HARD - HW.SAME_LANE_EXTRA_EASY) * difficulty : 0;
   return (separation + perLane * laneDistance + sameLane) * (1 - HW.LATE_GAP_CUT * late);
+}
+
+/** How far either side of its center an obstacle collides: one lane's worth, plus the lanes it spans. */
+function obstacleReach(kind) {
+  return HW.OBSTACLE_HALF_WIDTH + ((kind.laneSpan || 1) - 1) * HW_LANE_SPACING / 2;
+}
+
+/** The lanes an obstacle blocks: its own, or both lanes either side of a two-lane pothole. */
+function obstacleLanes(o) {
+  if ((o.kind.laneSpan || 1) === 1) return [laneIndexOf(o.lx)];
+  return [laneIndexOf(o.lx - HW_LANE_SPACING / 2), laneIndexOf(o.lx + HW_LANE_SPACING / 2)];
+}
+
+/** Lanes between `lane` and the nearest lane obstacle `o` blocks. */
+function laneDistanceTo(lane, o) {
+  return Math.min(...obstacleLanes(o).map((l) => Math.abs(lane - l)));
 }
 
 function laneIndexOf(lateral) {
@@ -425,7 +444,8 @@ class HighwayEngine {
       car.z += car.speed * dt;
       const relative = car.z - playerZ;
       const lateral = Math.abs(car.lx - this.playerX);
-      if (Math.abs(relative) < HW.COLLISION_DEPTH && lateral < HW.PLAYER_HALF_WIDTH + HW.OBSTACLE_HALF_WIDTH) {
+      const reach = obstacleReach(car.kind);
+      if (Math.abs(relative) < HW.COLLISION_DEPTH && lateral < HW.PLAYER_HALF_WIDTH + reach) {
         if (this.shieldTimeLeft > 0) {
           // The shield smashes through: the obstacle is gone, the run goes on.
           this.onSfx('SHIELD_HIT');
@@ -438,7 +458,7 @@ class HighwayEngine {
       }
       if (!car.passed && relative < -HW.COLLISION_DEPTH) {
         car.passed = true;
-        if (lateral < HW.PLAYER_HALF_WIDTH + HW.OBSTACLE_HALF_WIDTH + this.traits.nearMissMargin) {
+        if (lateral < HW.PLAYER_HALF_WIDTH + reach + this.traits.nearMissMargin) {
           this.bonusScore += Math.round(HW.NEAR_MISS_SCORE * this.traits.nearMissScoreScale);
           this.fuel = Math.min(HW.MAX_FUEL, this.fuel + HW.NEAR_MISS_FUEL);
           this.nearMissCount++;
@@ -541,7 +561,7 @@ class HighwayEngine {
     const passIn = this._secondsUntilPassing(spawnZ, 0);
     for (const lane of this._shuffledLanes()) {
       const clear =
-        !this.traffic.some((o) => !o.passed && laneIndexOf(o.lx) === lane &&
+        !this.traffic.some((o) => !o.passed && obstacleLanes(o).includes(lane) &&
           Math.abs(this._secondsUntilPassing(o.z, o.speed) - passIn) < HW.ITEM_CLEARANCE_SECONDS) &&
         !this.items.some((o) => laneIndexOf(o.lx) === lane &&
           Math.abs(this._secondsUntilPassing(o.z, 0) - passIn) < HW.ITEM_CLEARANCE_SECONDS);
@@ -571,8 +591,8 @@ class HighwayEngine {
   /**
    * A gate: a row of cones/barriers across all lanes but one, all arriving together. The open lane is
    * near the player (within two lanes) so it can always be reached in time, and it is kept free of other
-   * obstacles around that moment. The row gets wider (fewer open lanes) as `late` grows. Returns whether
-   * a gate was added.
+   * obstacles around that moment. The row gets wider (fewer open lanes) as `late` grows. Two neighboring
+   * blocked lanes may be one two-lane pothole; the others get cones. Returns whether a gate was added.
    */
   _spawnGate(difficulty, late) {
     const lanes = HW_LANE_CENTERS.length;
@@ -581,7 +601,7 @@ class HighwayEngine {
     const spawnZ = this.z + HW_DRAW_DISTANCE - 1;
     const passIn = this._secondsUntilPassing(spawnZ, 0);
     const openClear = !this.traffic.some((other) =>
-      !other.passed && laneIndexOf(other.lx) === open &&
+      !other.passed && obstacleLanes(other).includes(open) &&
       Math.abs(this._secondsUntilPassing(other.z, other.speed) - passIn) < HW.SEPARATION_EASY + 0.4);
     if (!openClear) return false;
     // The blocked lanes: the ones nearest the open lane first, so the gate reads as one wall with a gap.
@@ -590,13 +610,20 @@ class HighwayEngine {
     for (const lane of order) {
       const fair = !this.traffic.some((other) =>
         !other.passed &&
-        Math.abs(this._secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(Math.abs(lane - laneIndexOf(other.lx)), difficulty, late));
+        Math.abs(this._secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(laneDistanceTo(lane, other), difficulty, late));
       if (!fair) return false;
     }
-    order.forEach((lane, i) => {
-      const kind = (i + lane) % 2 === 0 ? TRAFFIC_KINDS.BARRIER : TRAFFIC_KINDS.CONE;
-      this.traffic.push({ id: this.nextId++, lx: HW_LANE_CENTERS[lane], z: spawnZ, speed: 0, kind, passed: false });
-    });
+    const sorted = order.slice().sort((a, b) => a - b);
+    for (let i = 0; i < sorted.length; i++) {
+      const lane = sorted[i];
+      if (sorted[i + 1] === lane + 1 && this.random() < HW.GATE_POTHOLE_CHANCE) {
+        const lx = (HW_LANE_CENTERS[lane] + HW_LANE_CENTERS[lane + 1]) / 2;
+        this.traffic.push({ id: this.nextId++, lx, z: spawnZ, speed: 0, kind: TRAFFIC_KINDS.BARRIER, passed: false });
+        i++;
+      } else {
+        this.traffic.push({ id: this.nextId++, lx: HW_LANE_CENTERS[lane], z: spawnZ, speed: 0, kind: TRAFFIC_KINDS.CONE, passed: false });
+      }
+    }
     return true;
   }
 
@@ -612,13 +639,18 @@ class HighwayEngine {
     const spawnZ = this.z + HW_DRAW_DISTANCE - 1;
     const passIn = this._secondsUntilPassing(spawnZ, carSpeed);
 
-    for (const lane of this._obstacleLaneOrder()) {
-      const fair = !this.traffic.some((other) =>
+    const span = kind.laneSpan || 1;
+    for (const preferred of this._obstacleLaneOrder()) {
+      // A two-lane obstacle takes the preferred lane and the one to its right (or left at the edge).
+      const first = Math.min(preferred, HW_LANE_CENTERS.length - span);
+      const lanes = span === 1 ? [first] : [first, first + 1];
+      const fair = lanes.every((lane) => !this.traffic.some((other) =>
         !other.passed &&
-        Math.abs(this._secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(Math.abs(lane - laneIndexOf(other.lx)), difficulty, late));
+        Math.abs(this._secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(laneDistanceTo(lane, other), difficulty, late)));
       if (!fair) continue;
-      this.laneLastSpawn[lane] = this.elapsedSeconds;
-      this.traffic.push({ id: this.nextId++, lx: HW_LANE_CENTERS[lane], z: spawnZ, speed: carSpeed, kind, passed: false });
+      for (const lane of lanes) this.laneLastSpawn[lane] = this.elapsedSeconds;
+      const lx = lanes.reduce((sum, lane) => sum + HW_LANE_CENTERS[lane], 0) / lanes.length;
+      this.traffic.push({ id: this.nextId++, lx, z: spawnZ, speed: carSpeed, kind, passed: false });
       return true;
     }
     return false;

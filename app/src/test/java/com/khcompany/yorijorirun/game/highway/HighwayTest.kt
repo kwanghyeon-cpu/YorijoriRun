@@ -365,16 +365,38 @@ class HighwayEngineTest {
             if (engine.status != GameStatus.RUNNING) engine.start()
             val difficulty = (engine.elapsedSeconds / HighwayEngine.RAMP_SECONDS).coerceIn(0f, 1f)
             fun passIn(car: TrafficCar) = (car.z - engine.z - HW_PLAYER_DZ) / (engine.speed - car.speed).coerceAtLeast(1f)
-            fun laneOf(car: TrafficCar) = HW_LANE_CENTERS.indices.minBy { abs(HW_LANE_CENTERS[it] - car.lx) }
             for (fresh in engine.traffic.filter { seen.add(it.id) }) {
                 for (other in engine.traffic) {
                     if (other === fresh || other.id > fresh.id || other.passed) continue
-                    val needed = HighwayEngine.requiredGapSeconds(abs(laneOf(fresh) - laneOf(other)), difficulty)
+                    val needed = HighwayEngine.requiredGapSeconds(laneGap(fresh, other), difficulty)
                     assertTrue("cars ${other.id}/${fresh.id} pass too close together", abs(passIn(fresh) - passIn(other)) >= needed - 0.05f)
                 }
             }
         }
         assertTrue(seen.size > 20)
+    }
+
+    /** The lanes an obstacle blocks (a two-lane pothole sits on the line between two lanes). */
+    private fun lanesOf(car: TrafficCar): List<Int> {
+        fun near(x: Float) = HW_LANE_CENTERS.indices.minBy { abs(HW_LANE_CENTERS[it] - x) }
+        return if (car.kind.laneSpan == 1) listOf(near(car.lx))
+        else listOf(near(car.lx - HW_LANE_SPACING / 2f), near(car.lx + HW_LANE_SPACING / 2f))
+    }
+
+    private fun laneGap(a: TrafficCar, b: TrafficCar): Int = lanesOf(a).minOf { x -> lanesOf(b).minOf { y -> abs(x - y) } }
+
+    @Test
+    fun aPotholeSpansTwoLanes_blockingBothAndOnlyThose() {
+        // The player starts in the middle lane (2); a pothole on lanes 1-2 or 2-3 is in the way, 0-1 or 3-4 is not.
+        for ((first, hit) in listOf(0 to false, 1 to true, 2 to true, 3 to false)) {
+            engine.start()
+            val lx = (HW_LANE_CENTERS[first] + HW_LANE_CENTERS[first + 1]) / 2f
+            engine.traffic.add(TrafficCar(nextId++, lx, engine.z + HW_PLAYER_DZ + 0.2f, 0f, TrafficKind.BARRIER))
+            engine.tick(1f / 60f)
+            assertEquals("pothole on lanes $first-${first + 1}", hit, engine.status == GameStatus.GAME_OVER)
+        }
+        assertEquals(2, TrafficKind.BARRIER.laneSpan)
+        assertTrue("drawn about two lanes wide", TrafficKind.BARRIER.drawHalfWidth > HW_LANE_SPACING * 0.9f)
     }
 
     @Test
@@ -515,7 +537,7 @@ class HighwayEngineTest {
             if (tick == 60 * 20) earlyTop = engine.speed
             lateTop = maxOf(lateTop, engine.speed)
         }
-        assertEquals("late is full 245 s in", 1f, engine.late, 1e-4f)
+        assertEquals("late is full 165 s in", 1f, engine.late, 1e-4f)
         assertEquals("cruising at 60 s", HighwayEngine.CRUISE_SPEED, earlyTop, 0f)
         assertEquals("and never faster", HighwayEngine.CRUISE_SPEED, lateTop, 0f)
         assertTrue("late gaps are tighter", HighwayEngine.requiredGapSeconds(1, 1f, 1f) < HighwayEngine.requiredGapSeconds(1, 1f, 0f))
@@ -545,7 +567,7 @@ class HighwayEngineTest {
                     if (late) { lateTotal++; if (c.speed == 0f) lateStatic++ }
                 }
                 // A gate: the newest standing obstacles side by side at the same depth, leaving a lane open.
-                val row = newCars.filter { it.speed == 0f }.map { it.lx }.toSet()
+                val row = newCars.filter { it.speed == 0f }.flatMap { lanesOf(it) }.toSet()
                 if (late && row.size >= 3) {
                     gates++
                     assertTrue("a gate always leaves a lane open (" + row.size + " blocked)", row.size < HW_LANE_COUNT)

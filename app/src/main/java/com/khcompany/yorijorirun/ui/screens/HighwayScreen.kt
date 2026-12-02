@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import com.khcompany.yorijorirun.ui.components.WATER_ITEM_COLOR
@@ -169,11 +170,9 @@ fun HighwayScreen(
     var ready by remember { mutableStateOf(false) }
 
     // Reused every frame: one batched path per color instead of hundreds of separate rects.
-    val darkGrass = remember { Path() }
-    val roadLight = remember { Path() }
-    val roadDark = remember { Path() }
-    val rumbleRed = remember { Path() }
-    val rumbleWhite = remember { Path() }
+    val oddBands = remember { Path() }
+    val roadShape = remember { Path() }
+    val curbShape = remember { Path() }
     val roadside = remember { RoadsideBatch() }
 
     DisposableEffect(Unit) {
@@ -271,26 +270,21 @@ fun HighwayScreen(
             val bandBlur = patternBlur(engine.speed, STRIPE_LENGTH * 2f) * 0.5f
             drawRect(lerp(grassLight, grassDark, bandBlur), Offset(0f, horizonY), Size(w, roadH))
 
-            darkGrass.reset(); roadLight.reset(); roadDark.reset()
-            rumbleRed.reset(); rumbleWhite.reset()
+            // The path and its curbs are smooth polygons through the strip centers (a rectangle per strip
+            // stair-stepped the edges), and the alternating bands are horizontal rectangles clipped to
+            // them. Mirrors the road drawing in web/js/highway-render.js.
+            oddBands.reset(); roadShape.reset(); curbShape.reset()
             for (i in 0 until strips.count) {
-                val top = strips.yTop[i]
-                val bottom = strips.yBottom[i] + 0.5f
-                val cx = strips.centerX[i]
-                val hw = strips.halfWidth[i]
-                val odd = strips.band[i] == 1
-                if (odd) darkGrass.addRect(Rect(0f, top, w, bottom))
-                val rumble = hw * 0.14f
-                val rumblePath = if (odd) rumbleWhite else rumbleRed
-                rumblePath.addRect(Rect(cx - hw - rumble, top, cx - hw, bottom))
-                rumblePath.addRect(Rect(cx + hw, top, cx + hw + rumble, bottom))
-                (if (odd) roadDark else roadLight).addRect(Rect(cx - hw, top, cx + hw, bottom))
+                if (strips.band[i] == 1) oddBands.addRect(Rect(0f, strips.yTop[i], w, strips.yBottom[i] + 0.5f))
             }
-            drawPath(darkGrass, lerp(grassDark, grassLight, bandBlur))
-            drawPath(rumbleRed, lerp(CURB_SHADE, CURB_LIGHT, bandBlur))
-            drawPath(rumbleWhite, lerp(CURB_LIGHT, CURB_SHADE, bandBlur))
-            drawPath(roadLight, lerp(city.roadColor, Color.White, 0.10f - 0.05f * bandBlur))
-            drawPath(roadDark, lerp(city.roadColor, Color.White, 0.05f + 0.05f * bandBlur))
+            roadShape.addRoadBand(strips, -1f, 1f)
+            curbShape.addRoadBand(strips, -1.14f, -1f)
+            curbShape.addRoadBand(strips, 1f, 1.14f)
+            drawPath(oddBands, lerp(grassDark, grassLight, bandBlur))
+            drawPath(curbShape, lerp(CURB_SHADE, CURB_LIGHT, bandBlur))
+            clipPath(curbShape) { drawPath(oddBands, lerp(CURB_LIGHT, CURB_SHADE, bandBlur)) }
+            drawPath(roadShape, lerp(city.roadColor, Color.White, 0.10f - 0.05f * bandBlur))
+            clipPath(roadShape) { drawPath(oddBands, lerp(city.roadColor, Color.White, 0.05f + 0.05f * bandBlur)) }
             drawRoadside(
                 batch = roadside,
                 strips = strips,
@@ -894,4 +888,22 @@ private fun DrawScope.drawRearCar(cx: Float, bottomY: Float, width: Float, heigh
     val tail = Color(0xFFFF3B3B)
     drawRect(tail, Offset(cx - width * 0.44f, bottomY - h * 0.5f), Size(width * 0.2f, h * 0.1f))
     drawRect(tail, Offset(cx + width * 0.24f, bottomY - h * 0.5f), Size(width * 0.2f, h * 0.1f))
+}
+
+/**
+ * Adds the strip between two offsets from the road center (in road half-widths) as one polygon:
+ * up the inner edge through the bottom edge, the middle of every strip and the top of the last one,
+ * then back down the outer edge.
+ */
+private fun Path.addRoadBand(strips: RoadStrips, inner: Float, outer: Float) {
+    val n = strips.count
+    if (n == 0) return
+    fun x(i: Int, k: Float) = strips.centerX[i] + k * strips.halfWidth[i]
+    moveTo(x(0, inner), strips.yBottom[0])
+    for (i in 0 until n) lineTo(x(i, inner), (strips.yTop[i] + strips.yBottom[i]) / 2f)
+    lineTo(x(n - 1, inner), strips.yTop[n - 1])
+    lineTo(x(n - 1, outer), strips.yTop[n - 1])
+    for (i in n - 1 downTo 0) lineTo(x(i, outer), (strips.yTop[i] + strips.yBottom[i]) / 2f)
+    lineTo(x(0, outer), strips.yBottom[0])
+    close()
 }

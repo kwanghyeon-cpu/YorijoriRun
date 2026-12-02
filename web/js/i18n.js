@@ -12,7 +12,7 @@ const I18N_LANG = (() => {
 const I18N_STRINGS = {
   ko: {
     app_name: '요리조리 런',
-    home_subtitle: '도시 산책로를 달리는 레트로 러너',
+    home_subtitle: '도시 산책로를 요리조리 달려요',
     city_seoul: '서울', city_tokyo: '도쿄', city_newyork: '뉴욕', city_paris: '파리',
     select_city: '도시 선택',
     next_select_character: '다음: 캐릭터 선택',
@@ -62,7 +62,7 @@ const I18N_STRINGS = {
   },
   en: {
     app_name: 'Yorijori Run',
-    home_subtitle: 'A retro runner on city trails',
+    home_subtitle: 'Dodge your way along city trails',
     city_seoul: 'Seoul', city_tokyo: 'Tokyo', city_newyork: 'New York', city_paris: 'Paris',
     select_city: 'Choose a City',
     next_select_character: 'Next: Choose a Character',

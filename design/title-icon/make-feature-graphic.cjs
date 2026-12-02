@@ -44,12 +44,12 @@ magick(
   '-compose', 'over', '-composite', bg);
 
 // Riders: jogger, cyclist, kick scooter, inline skater — staggered like the title art.
-const RIDER_H = 330;
+const RIDER_H = 300; // the 3D riders are chunkier than the pixel ones were; 330 clipped a skate at the bottom
 const riders = [
   { sprite: 'car_rear_1', x: 600, bottom: 470 },
   { sprite: 'car_rear_2', x: 700, bottom: 445 },
   { sprite: 'car_rear_4', x: 800, bottom: 455 },
-  { sprite: 'car_rear_3', x: 905, bottom: 480 },
+  { sprite: 'car_rear_3', x: 905, bottom: 472 },
 ];
 const args = [bg];
 for (const r of riders) {

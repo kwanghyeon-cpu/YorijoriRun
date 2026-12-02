@@ -42,7 +42,7 @@ const state = {
 // Bump this whenever an asset file is replaced in place (same filename, new pixels) — the
 // dev server sends no cache-control headers, so browsers otherwise keep serving stale
 // bytes for a path they've already fetched, same issue as the JS/CSS ?v= busters.
-const ASSET_VERSION = 5; // bump whenever a sprite, backdrop or other image under web/assets changes
+const ASSET_VERSION = 6; // bump whenever a sprite, backdrop or other image under web/assets changes
 
 const images = {};
 function preloadImage(path) {
@@ -55,6 +55,7 @@ function preloadImage(path) {
 [
   ...CITIES.map(c => c.sprite),
   ...CARS.map(c => c.rearSprite),
+  ...CARS.filter(c => c.frontSprite).map(c => c.frontSprite), // character card front views
   ...Object.values(TRAFFIC_KINDS).map(k => k.sprite),
   ...Object.values(SPRITE_FRAME_B), // second animation frames (sprite-frames.js)
 ].forEach(preloadImage);
@@ -232,15 +233,16 @@ function buildCarGrid() {
     grid.appendChild(card);
 
     const canvas = card.querySelector('canvas');
+    const cardSprite = car.frontSprite || car.rearSprite;
     const draw = () => {
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
-      // The rear view, bottom-anchored, scaled to fit the card.
-      drawFittedSprite(ctx, images[car.rearSprite], w / 2, h * 0.46, w * 0.8, h * 0.92);
+      // The rear view (or a front view where there is one), bottom-anchored, scaled to fit the card.
+      drawFittedSprite(ctx, images[cardSprite], w / 2, h * 0.46, w * 0.8, h * 0.92);
     };
     draw();
-    images[car.rearSprite].addEventListener('load', draw, { once: true });
+    images[cardSprite].addEventListener('load', draw, { once: true });
   }
 }
 

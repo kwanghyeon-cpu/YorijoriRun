@@ -18,9 +18,10 @@ import kotlin.random.Random
 /**
  * Kinds of obstacle ahead. Vehicles move with traffic (wider/taller ones slower); cones and
  * barriers stand still on the road (speed 0, so they rush at you at your own speed).
- * Every kind collides with the same half-width ([HighwayEngine.OBSTACLE_HALF_WIDTH]): obstacles
- * always sit on a lane center, so the width only matters while the player is between lanes, and it
- * should not depend on the picture. [drawHalfWidth] sizes the sprite (road half-widths);
+ * Every kind collides with the same half-width ([HighwayEngine.OBSTACLE_HALF_WIDTH]) around each lane
+ * it covers: obstacles sit on a lane center, so the width only matters while the player is between
+ * lanes, and it should not depend on the picture. [laneSpan] 2 (the pothole) sits on the line between
+ * two lanes and blocks both ([reach]). [drawHalfWidth] sizes the sprite (road half-widths);
  * [heightFactor] (height / width) matches the sprite named [spriteName].
  * 요리조리 런 art: SEDAN = cyclist, SUV = dog walker, BUS = running crew, TRUCK = delivery scooter,
  * CONE = traffic cone, BARRIER = pothole (the names stay from Lane Dash).
@@ -31,13 +32,18 @@ enum class TrafficKind(
     val minSpeed: Float,
     val maxSpeed: Float,
     val spriteName: String,
+    val laneSpan: Int = 1,
 ) {
-    SEDAN(0.12f, 2.45f, 9f, 13f, "traffic_rear_sedan"),
-    SUV(0.22f, 1.39f, 8.5f, 12.5f, "traffic_rear_suv"),
-    BUS(0.24f, 1.06f, 7f, 10.5f, "traffic_rear_bus"),
-    TRUCK(0.18f, 1.62f, 6f, 9.5f, "traffic_rear_truck"),
-    CONE(0.09f, 1.2f, 0f, 0f, "hw_cone"),
-    BARRIER(0.17f, 0.43f, 0f, 0f, "hw_barrier"),
+    SEDAN(0.19f, 1.55f, 9f, 13f, "traffic_rear_sedan"),
+    SUV(0.19f, 1.62f, 8.5f, 12.5f, "traffic_rear_suv"),
+    BUS(0.23f, 1.11f, 7f, 10.5f, "traffic_rear_bus"),
+    TRUCK(0.16f, 1.81f, 6f, 9.5f, "traffic_rear_truck"),
+    CONE(0.09f, 1.21f, 0f, 0f, "hw_cone"),
+    BARRIER(0.38f, 0.42f, 0f, 0f, "hw_barrier", laneSpan = 2),
+    ;
+
+    /** How far either side of its center the obstacle collides: one lane's worth, plus the lanes it spans. */
+    val reach: Float get() = HighwayEngine.OBSTACLE_HALF_WIDTH + (laneSpan - 1) * HW_LANE_SPACING / 2f
 }
 
 class TrafficCar(
@@ -310,7 +316,7 @@ class HighwayEngine(
             car.z += car.speed * dt
             val relative = car.z - playerZ
             val lateral = abs(car.lx - playerX)
-            if (abs(relative) < COLLISION_DEPTH && lateral < PLAYER_HALF_WIDTH + OBSTACLE_HALF_WIDTH) {
+            if (abs(relative) < COLLISION_DEPTH && lateral < PLAYER_HALF_WIDTH + car.kind.reach) {
                 if (shieldTimeLeft > 0f) {
                     // The shield smashes through: the obstacle is gone, the run goes on.
                     onSfx(SfxEvent.SHIELD_HIT)
@@ -323,7 +329,7 @@ class HighwayEngine(
             }
             if (!car.passed && relative < -COLLISION_DEPTH) {
                 car.passed = true
-                if (lateral < PLAYER_HALF_WIDTH + OBSTACLE_HALF_WIDTH + traits.nearMissMargin) {
+                if (lateral < PLAYER_HALF_WIDTH + car.kind.reach + traits.nearMissMargin) {
                     bonusScore += (NEAR_MISS_SCORE * traits.nearMissScoreScale).roundToInt()
                     fuel = (fuel + NEAR_MISS_FUEL).coerceAtMost(MAX_FUEL)
                     nearMissCount++
@@ -390,6 +396,14 @@ class HighwayEngine(
 
     private fun laneOf(lx: Float): Int = HW_LANE_CENTERS.indices.minBy { abs(HW_LANE_CENTERS[it] - lx) }
 
+    /** The lanes an obstacle blocks: its own, or both lanes either side of a two-lane pothole. */
+    private fun lanesOf(car: TrafficCar): List<Int> =
+        if (car.kind.laneSpan == 1) listOf(laneOf(car.lx))
+        else listOf(laneOf(car.lx - HW_LANE_SPACING / 2f), laneOf(car.lx + HW_LANE_SPACING / 2f))
+
+    /** Lanes between [lane] and the nearest lane [car] blocks. */
+    private fun laneDistanceTo(lane: Int, car: TrafficCar): Int = lanesOf(car).minOf { abs(lane - it) }
+
     /**
      * One spawn event: mostly obstacles, sometimes a fuel can, rarely a
      * shield or magnet. Returns whether anything was added (a fair spot may not exist right now).
@@ -425,7 +439,7 @@ class HighwayEngine(
         val passIn = secondsUntilPassing(spawnZ, 0f)
         for (lane in HW_LANE_CENTERS.indices.shuffled(random)) {
             val clear = traffic.none { other ->
-                !other.passed && laneOf(other.lx) == lane &&
+                !other.passed && lane in lanesOf(other) &&
                     abs(secondsUntilPassing(other.z, other.speed) - passIn) < ITEM_CLEARANCE_SECONDS
             } && items.none { other -> laneOf(other.lx) == lane && abs(secondsUntilPassing(other.z, 0f) - passIn) < ITEM_CLEARANCE_SECONDS }
             if (!clear) continue
@@ -454,8 +468,8 @@ class HighwayEngine(
     /**
      * A gate: a row of cones/barriers across all lanes but one, all arriving together. The open lane is
      * near the player (within two lanes) so it can always be reached in time, and it is kept free of other
-     * obstacles around that moment. The row gets wider (fewer open lanes) as [late] grows. Returns whether
-     * a gate was added.
+     * obstacles around that moment. The row gets wider (fewer open lanes) as [late] grows. Two neighboring
+     * blocked lanes may be one two-lane pothole; the others get cones. Returns whether a gate was added.
      */
     private fun spawnGate(difficulty: Float, late: Float): Boolean {
         val lanes = HW_LANE_CENTERS.size
@@ -464,7 +478,7 @@ class HighwayEngine(
         val spawnZ = z + HW_DRAW_DISTANCE - 1f
         val passIn = secondsUntilPassing(spawnZ, 0f)
         val openClear = traffic.none { other ->
-            !other.passed && laneOf(other.lx) == open &&
+            !other.passed && open in lanesOf(other) &&
                 abs(secondsUntilPassing(other.z, other.speed) - passIn) < SEPARATION_EASY + 0.4f
         }
         if (!openClear) return false
@@ -475,13 +489,22 @@ class HighwayEngine(
         for (lane in order) {
             val fair = traffic.none { other ->
                 !other.passed &&
-                    abs(secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(abs(lane - laneOf(other.lx)), difficulty, late)
+                    abs(secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(laneDistanceTo(lane, other), difficulty, late)
             }
             if (!fair) return false
         }
-        order.forEachIndexed { i, lane ->
-            val kind = if ((i + lane) % 2 == 0) TrafficKind.BARRIER else TrafficKind.CONE
-            traffic.add(TrafficCar(nextId++, HW_LANE_CENTERS[lane], spawnZ, 0f, kind))
+        val sorted = order.sorted()
+        var i = 0
+        while (i < sorted.size) {
+            val lane = sorted[i]
+            if (sorted.getOrNull(i + 1) == lane + 1 && random.nextFloat() < GATE_POTHOLE_CHANCE) {
+                val lx = (HW_LANE_CENTERS[lane] + HW_LANE_CENTERS[lane + 1]) / 2f
+                traffic.add(TrafficCar(nextId++, lx, spawnZ, 0f, TrafficKind.BARRIER))
+                i += 2
+            } else {
+                traffic.add(TrafficCar(nextId++, HW_LANE_CENTERS[lane], spawnZ, 0f, TrafficKind.CONE))
+                i++
+            }
         }
         return true
     }
@@ -498,14 +521,20 @@ class HighwayEngine(
         val spawnZ = z + HW_DRAW_DISTANCE - 1f
         val passIn = secondsUntilPassing(spawnZ, carSpeed)
 
-        for (lane in obstacleLaneOrder()) {
-            val fair = traffic.none { other ->
-                !other.passed &&
-                    abs(secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(abs(lane - laneOf(other.lx)), difficulty, late)
+        for (preferred in obstacleLaneOrder()) {
+            // A two-lane obstacle takes the preferred lane and the one to its right (or left at the edge).
+            val first = minOf(preferred, HW_LANE_CENTERS.size - kind.laneSpan)
+            val lanes = (first until first + kind.laneSpan).toList()
+            val fair = lanes.all { lane ->
+                traffic.none { other ->
+                    !other.passed &&
+                        abs(secondsUntilPassing(other.z, other.speed) - passIn) < requiredGapSeconds(laneDistanceTo(lane, other), difficulty, late)
+                }
             }
             if (!fair) continue
-            laneLastSpawn[lane] = elapsedSeconds
-            traffic.add(TrafficCar(nextId++, HW_LANE_CENTERS[lane], spawnZ, carSpeed, kind))
+            for (lane in lanes) laneLastSpawn[lane] = elapsedSeconds
+            val lx = lanes.sumOf { HW_LANE_CENTERS[it].toDouble() }.toFloat() / lanes.size
+            traffic.add(TrafficCar(nextId++, lx, spawnZ, carSpeed, kind))
             return true
         }
         return false
@@ -521,7 +550,7 @@ class HighwayEngine(
         const val MAX_SPEED = 33f
 
         /** Gaps between obstacles tighten from easy to hard over RAMP_SECONDS. */
-        const val RAMP_SECONDS = 120f
+        const val RAMP_SECONDS = 70f
 
         /**
          * The lane-chasing spring: ~22 rad/s with a damping ratio of ~0.7, so a lane takes about
@@ -592,11 +621,11 @@ class HighwayEngine(
         // The late game: after RAMP_SECONDS the run keeps getting harder, so a skilled player is never
         // safe forever. `late` climbs 0 -> 1 over LATE_RAMP_SECONDS.
         /** When the late game starts, and how long it takes to reach full strength. */
-        const val LATE_START_SECONDS = 45f
-        const val LATE_RAMP_SECONDS = 200f
+        const val LATE_START_SECONDS = 25f
+        const val LATE_RAMP_SECONDS = 140f
 
         /** Fraction cut from the required gaps between obstacles at late = 1. */
-        const val LATE_GAP_CUT = 0.1f
+        const val LATE_GAP_CUT = 0.2f
 
         /** Fraction cut from the spawn interval at late = 1. */
         const val LATE_INTERVAL_CUT = 0.7f
@@ -606,6 +635,9 @@ class HighwayEngine(
 
         /** Share of obstacle spawns that become a "gate" (a row of static obstacles with one open lane) at late = 1. */
         const val GATE_CHANCE = 0.85f
+
+        /** Chance that two neighboring blocked lanes of a gate become one two-lane pothole. */
+        const val GATE_POTHOLE_CHANCE = 0.5f
 
         /** Cones and barriers weigh this much more at late = 1 (moving traffic weighs less). */
         const val LATE_STATIC_WEIGHT = 4.5f

@@ -22,6 +22,13 @@ function loadApi() {
 
 const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE } = loadApi();
 
+/** The lanes an obstacle blocks (a two-lane pothole sits on the line between two lanes). */
+function lanesOf(c) {
+  const near = (x) => HW_LANE_CENTERS.reduce((b, v, i) => (Math.abs(v - x) < Math.abs(HW_LANE_CENTERS[b] - x) ? i : b), 0);
+  return (c.kind.laneSpan || 1) === 1 ? [near(c.lx)] : [near(c.lx - HW_LANE_SPACING / 2), near(c.lx + HW_LANE_SPACING / 2)];
+}
+const laneGap = (a, b) => Math.min(...lanesOf(a).flatMap((x) => lanesOf(b).map((y) => Math.abs(x - y))));
+
 /** Small seeded PRNG so every run is reproducible. */
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -74,7 +81,7 @@ test('the game keeps getting harder after the ramp at one steady speed: tighter 
     if (tick === 60 * 20) earlyTop = eng.speed;
     lateTop = Math.max(lateTop, eng.speed);
   }
-  assert.ok(Math.abs(eng.late - 1) < 1e-4, 'late is full 245 s in');
+  assert.ok(Math.abs(eng.late - 1) < 1e-4, 'late is full 165 s in');
   assert.equal(earlyTop, HW.CRUISE_SPEED, 'cruising at 60 s');
   assert.equal(lateTop, HW.CRUISE_SPEED, 'and never faster');
   assert.ok(requiredGapSeconds(1, 1, 1) < requiredGapSeconds(1, 1, 0), 'late gaps are tighter');
@@ -97,7 +104,7 @@ test('late in the run: more standing obstacles, and gates that always leave a la
         if (early) { earlyTotal++; if (c.speed === 0) earlyStatic++; }
         if (late) { lateTotal++; if (c.speed === 0) lateStatic++; }
       }
-      const row = new Set(fresh.filter((c) => c.speed === 0).map((c) => c.lx));
+      const row = new Set(fresh.filter((c) => c.speed === 0).flatMap(lanesOf));
       if (late && row.size >= 3) {
         gates++;
         assert.ok(row.size < HW_LANE_CENTERS.length, 'a gate always leaves a lane open');
@@ -366,17 +373,33 @@ test('traffic is spawned fairly: never a wall nobody could dodge', () => {
     if (engine.status !== 'RUNNING') engine.start();
     const difficulty = Math.min(1, Math.max(0, engine.elapsedSeconds / HW.RAMP_SECONDS));
     const passIn = (c) => (c.z - engine.z - HW_PLAYER_DZ) / Math.max(1, engine.speed - c.speed);
-    const laneOf = (c) => HW_LANE_CENTERS.reduce((b, v, i) => (Math.abs(v - c.lx) < Math.abs(HW_LANE_CENTERS[b] - c.lx) ? i : b), 0);
     for (const fresh of engine.traffic.filter((c) => !seen.has(c.id))) {
       seen.add(fresh.id);
       for (const other of engine.traffic) {
         if (other === fresh || other.id > fresh.id || other.passed) continue;
-        const needed = requiredGapSeconds(Math.abs(laneOf(fresh) - laneOf(other)), difficulty);
+        const needed = requiredGapSeconds(laneGap(fresh, other), difficulty);
         assert.ok(Math.abs(passIn(fresh) - passIn(other)) >= needed - 0.05, `cars ${other.id}/${fresh.id} pass too close together`);
       }
     }
   }
   assert.ok(seen.size > 20);
+});
+
+test('a pothole spans two lanes: it blocks both, and only those two', () => {
+  const e = new HighwayEngine(() => {}, mulberry32(9));
+  e.start();
+  const lx = (HW_LANE_CENTERS[1] + HW_LANE_CENTERS[2]) / 2;
+  for (const [lane, hit] of [[0, false], [1, true], [2, true], [3, false]]) {
+    e.start();
+    e.laneIndex = lane;
+    e.playerX = HW_LANE_CENTERS[lane];
+    e.traffic = [{ id: 1, lx, z: e.z + HW_PLAYER_DZ + 0.2, speed: 0, kind: TRAFFIC_KINDS.BARRIER, passed: false }];
+    e.items = [];
+    e.tick(1 / 60);
+    assert.equal(e.status === 'GAME_OVER', hit, 'lane ' + lane);
+  }
+  assert.equal(TRAFFIC_KINDS.BARRIER.laneSpan, 2);
+  assert.ok(TRAFFIC_KINDS.BARRIER.drawHalfWidth > HW_LANE_SPACING * 0.9, 'drawn about two lanes wide');
 });
 
 test('five lanes, and every car fits its lane', () => {

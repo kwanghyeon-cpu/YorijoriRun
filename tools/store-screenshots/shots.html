@@ -63,7 +63,14 @@ function run({ seed, seconds, cars = [], items = [], gate = null, shield = 0, ma
   const other = (d) => Math.max(0, Math.min(4, me + d));
   cars.forEach(([rel, dl, kind], i) => engine.traffic.push({ id: 9000 + i, lx: HW_LANE_CENTERS[other(dl)], z: pz + rel, speed: 9, kind: TRAFFIC_KINDS[kind], passed: false }));
   if (gate) { // [rel, openLane]: cones and barriers across every lane but one
-    for (let l = 0; l < 5; l++) if (l !== gate[1]) engine.traffic.push({ id: 9500 + l, lx: HW_LANE_CENTERS[l], z: pz + gate[0], speed: 0, kind: TRAFFIC_KINDS[(l % 2) ? 'BARRIER' : 'CONE'], passed: false });
+    // Like the engine's gates: two neighboring blocked lanes become one two-lane pothole, the rest cones.
+    const blocked = [0, 1, 2, 3, 4].filter((l) => l !== gate[1]);
+    for (let i = 0; i < blocked.length; i++) {
+      const l = blocked[i], pair = blocked[i + 1] === l + 1;
+      const lx = pair ? (HW_LANE_CENTERS[l] + HW_LANE_CENTERS[l + 1]) / 2 : HW_LANE_CENTERS[l];
+      engine.traffic.push({ id: 9500 + l, lx, z: pz + gate[0], speed: 0, kind: TRAFFIC_KINDS[pair ? 'BARRIER' : 'CONE'], passed: false });
+      if (pair) i++;
+    }
   }
   items.forEach(([rel, dl, type], i) => engine.items.push({ id: 9100 + i, lx: HW_LANE_CENTERS[other(dl)], z: pz + rel, type }));
   engine.shieldTimeLeft = shield; engine.magnetTimeLeft = magnet;
@@ -143,7 +150,7 @@ const shots = {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 3, seconds: 26, lane: 3, cars: [[1.8, -1, 'SUV'], [4.4, -3, 'SEDAN'], [8, -2, 'TRUCK']] });
     play(ctx, e, 'seoul', 'jogging');
-    band(ctx, L('도시 산책로를 달리는 레트로 러너', 'A retro runner on city trails'), L('세로 화면으로 즐기는 레트로 러닝 게임', 'One-hand portrait play, two buttons'));
+    band(ctx, L('도시 산책로를 요리조리 달려요', 'Dodge your way along city trails'), L('버튼 두 개로 즐기는 세로 화면 러닝 게임', 'One-hand portrait play, two buttons'));
     return c;
   },
   '02_characters'() {
@@ -161,7 +168,7 @@ const shots = {
       // thumbnail: the rear sprite, bottom-anchored
       const tx = x + 22, ty = y + 22, tw = cw - 44, th = ch - 410;
       rr(ctx, tx, ty, tw, th, 24); ctx.fillStyle = '#120B22'; ctx.fill();
-      const img = images[car.rearSprite];
+      const img = images[car.frontSprite || car.rearSprite]; // the front view (3D art) when there is one
       if (img && img.naturalWidth) {
         const dh = th * 0.86, dw = Math.min(dh * img.naturalWidth / img.naturalHeight, tw * 0.8);
         const dh2 = dw * img.naturalHeight / img.naturalWidth;
@@ -276,7 +283,7 @@ async function main() {
   const log = document.getElementById('log');
   await Promise.all([
     ...['800', '700', '600', '500'].map(w => document.fonts.load(`${w} 40px Pretendard`)),
-    ...CITIES.map(c => load(c.sprite)), ...CARS.map(c => load(c.rearSprite)), ...Object.values(TRAFFIC_KINDS).map(k => load(k.sprite)), ...Object.values(SPRITE_FRAME_B).map(load),
+    ...CITIES.map(c => load(c.sprite)), ...CARS.map(c => load(c.rearSprite)), ...CARS.filter(c => c.frontSprite).map(c => load(c.frontSprite)), ...Object.values(TRAFFIC_KINDS).map(k => load(k.sprite)), ...Object.values(SPRITE_FRAME_B).map(load),
   ]);
   const save = new URLSearchParams(location.search).get('save') === '1';
   for (const name of Object.keys(shots)) {

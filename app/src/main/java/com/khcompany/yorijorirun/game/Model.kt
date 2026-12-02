@@ -40,6 +40,8 @@ data class CarOption(
     val roofColor: Color,
     /** Behind-the-car sprite (drawable name, no extension); empty falls back to a placeholder drawing. */
     val rearSpriteName: String = "",
+    /** Front view for the character card (drawable name); empty falls back to the rear view. */
+    val frontSpriteName: String = "",
     /** What the character screen shows; the engine side is RideTraits.forRide(id) in HighwayEngine.kt. */
     val stats: RideStats = RideStats(3, 3, 3, 0, 0),
 )
@@ -110,6 +112,7 @@ object GameCatalog {
             bodyColor = Color(0xFFE63946),
             roofColor = Color(0xFF1D1D2C),
             rearSpriteName = "car_rear_1",
+            frontSpriteName = "car_front_1",
             stats = RideStats(speed = 2, agility = 5, stamina = 4, strength = R.string.ride_jogging_strength, weakness = R.string.ride_jogging_weakness),
         ),
         CarOption(
@@ -119,6 +122,7 @@ object GameCatalog {
             bodyColor = Color(0xFFFFA23C),
             roofColor = Color(0xFF2B2B2B),
             rearSpriteName = "car_rear_2",
+            frontSpriteName = "car_front_2",
             stats = RideStats(speed = 5, agility = 2, stamina = 3, strength = R.string.ride_bicycle_strength, weakness = R.string.ride_bicycle_weakness),
         ),
         CarOption(
@@ -128,6 +132,7 @@ object GameCatalog {
             bodyColor = Color(0xFF3D8BFF),
             roofColor = Color(0xFF1A2340),
             rearSpriteName = "car_rear_3",
+            frontSpriteName = "car_front_3",
             stats = RideStats(speed = 3, agility = 3, stamina = 2, strength = R.string.ride_inline_strength, weakness = R.string.ride_inline_weakness),
         ),
         CarOption(
@@ -137,6 +142,7 @@ object GameCatalog {
             bodyColor = Color(0xFF4CAF50),
             roofColor = Color(0xFF22331F),
             rearSpriteName = "car_rear_4",
+            frontSpriteName = "car_front_4",
             stats = RideStats(speed = 3, agility = 3, stamina = 3, strength = R.string.ride_kickboard_strength, weakness = R.string.ride_kickboard_weakness),
         ),
     )

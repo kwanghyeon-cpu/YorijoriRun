@@ -14,13 +14,13 @@ Play Console의 **스토어 등록정보** 화면에 그대로 붙여 넣을 수
 요리조리 런: 산책로 러닝 게임
 ```
 ```
-요리조리 런 - 레트로 피하기 러너
+요리조리 런 - 산책로 피하기 러너
 ```
 
 ## 짧은 설명 (80자 이내)
 
 ```
-좌우로 요리조리! 도시 산책로를 달리며 자전거와 강아지를 피하는 레트로 러닝 게임
+좌우로 요리조리! 도시 산책로를 달리며 자전거와 강아지를 피하는 3D 러닝 게임
 ```
 
 ## 자세한 설명 (4000자 이내)
@@ -28,7 +28,7 @@ Play Console의 **스토어 등록정보** 화면에 그대로 붙여 넣을 수
 ```
 🏃 요리조리 피하고, 끝까지 달려라!
 
-서울·도쿄·뉴욕·파리의 강변 산책로를 달리는 세로 화면 레트로 러닝 게임입니다.
+서울·도쿄·뉴욕·파리의 강변 산책로를 달리는 세로 화면 3D 러닝 게임입니다. 애니메이션 영화 같은 귀여운 캐릭터들이 달려요.
 버튼 두 개로 좌우 한 칸씩 옮기며 앞을 막는 사람들과 장애물을 요리조리 피해 보세요.
 
 ■ 쉬운 조작, 끝없는 도전
@@ -61,7 +61,7 @@ Play Console의 **스토어 등록정보** 화면에 그대로 붙여 넣을 수
 
 ■ 이런 분께 추천해요
 - 짧은 시간에 가볍게 즐길 게임을 찾는 분
-- 레트로 픽셀아트와 칩튠 음악을 좋아하는 분
+- 귀여운 3D 캐릭터와 경쾌한 칩튠 음악을 좋아하는 분
 - 내 최고 기록을 넘어서는 재미를 아는 분
 
 함께 쓰면 좋은 앱: Lane Dash — 레트로 픽셀아트 도시를 달리며 전 세계 랭킹에 도전하는 레이싱 게임
@@ -84,7 +84,7 @@ Yorijori Run: Dodge & Dash
 ### Short description (80자 이내)
 
 ```
-Weave left and right on city trails, dodging bikes and dogs in a retro runner!
+Weave left and right on city trails, dodging bikes and dogs in a cute 3D runner!
 ```
 
 ### Full description (4000자 이내)
@@ -92,7 +92,7 @@ Weave left and right on city trails, dodging bikes and dogs in a retro runner!
 ```
 🏃 Dodge this way and that — and keep on running!
 
-Yorijori Run is a retro portrait runner set on the riverside trails of Seoul, Tokyo, New York and Paris.
+Yorijori Run is a cute 3D portrait runner set on the riverside trails of Seoul, Tokyo, New York and Paris, starring a crew of animated-movie-style characters.
 Two buttons move you one lane left or right. Weave past the people and obstacles in your way. ("Yorijori" is Korean for zig-zagging this way and that.)
 
 ■ Simple controls, endless challenge
@@ -124,7 +124,7 @@ Make the TOP 10 and leave your nickname. Share your score with friends.
 
 ■ Perfect for
 - Quick, casual play in short breaks
-- Fans of retro pixel art and chiptune music
+- Fans of cute 3D characters and chiptune music
 - Anyone who loves beating their own best
 
 More from the same developer: Lane Dash — race through retro pixel-art cities and climb the global ranking.
@@ -139,7 +139,7 @@ More from the same developer: Lane Dash — race through retro pixel-art cities 
 ## 카테고리·태그 추천
 
 - 카테고리: **게임 > 아케이드**
-- 태그(콘솔에서 고르는 것): 아케이드, 러너, 캐주얼, 싱글 플레이어, 픽셀 아트
+- 태그(콘솔에서 고르는 것): 아케이드, 러너, 캐주얼, 싱글 플레이어
 - 게임 자체는 인터넷 없이도 되지만 순위표·광고는 인터넷이 필요합니다. "오프라인" 관련 태그를 고를 때 참고하세요.
 
 ## 그래픽 자료

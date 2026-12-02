@@ -228,34 +228,45 @@ function drawHighwayFrame(ctx, w, h, engine, city, car, images) {
   ctx.fillStyle = mixHex(grassLight, grassDark, bandBlur);
   ctx.fillRect(0, horizonY, w, roadH);
 
-  const darkGrass = new Path2D();
-  const roadLight = new Path2D();
-  const roadDark = new Path2D();
-  const rumbleRed = new Path2D();
-  const rumbleWhite = new Path2D();
-  for (let i = 0; i < hwStrips.count; i++) {
-    const top = hwStrips.yTop[i];
-    const height = hwStrips.yBottom[i] + 0.5 - top;
-    const cx = hwStrips.centerX[i];
-    const hw = hwStrips.halfWidth[i];
-    const odd = hwStrips.band[i] === 1;
-    if (odd) darkGrass.rect(0, top, w, height);
-    const rumble = hw * 0.14;
-    const rumblePath = odd ? rumbleWhite : rumbleRed;
-    rumblePath.rect(cx - hw - rumble, top, rumble, height);
-    rumblePath.rect(cx + hw, top, rumble, height);
-    (odd ? roadDark : roadLight).rect(cx - hw, top, hw * 2, height);
+  // The path and its curbs are smooth polygons through the strip centers (a rectangle per strip
+  // stair-stepped the edges), and the alternating bands are horizontal rectangles clipped to them.
+  // Mirrors drawHighwayGround in HighwayScreen.kt.
+  const odd = new Path2D();
+  const road = new Path2D();
+  const curbs = new Path2D();
+  const n = hwStrips.count;
+  if (n > 0) {
+    for (let i = 0; i < n; i++) {
+      if (hwStrips.band[i] === 1) odd.rect(0, hwStrips.yTop[i], w, hwStrips.yBottom[i] + 0.5 - hwStrips.yTop[i]);
+    }
+    // Edge points bottom to top: the bottom edge, each strip's middle, the top edge of the last strip.
+    const ys = [hwStrips.yBottom[0]], cs = [hwStrips.centerX[0]], hs = [hwStrips.halfWidth[0]];
+    for (let i = 0; i < n; i++) {
+      ys.push((hwStrips.yTop[i] + hwStrips.yBottom[i]) / 2); cs.push(hwStrips.centerX[i]); hs.push(hwStrips.halfWidth[i]);
+    }
+    ys.push(hwStrips.yTop[n - 1]); cs.push(hwStrips.centerX[n - 1]); hs.push(hwStrips.halfWidth[n - 1]);
+    const band = (path, inner, outer) => { // a strip between two offsets (in half-widths) from the center
+      for (let k = 0; k < ys.length; k++) path[k ? 'lineTo' : 'moveTo'](cs[k] + inner * hs[k], ys[k]);
+      for (let k = ys.length - 1; k >= 0; k--) path.lineTo(cs[k] + outer * hs[k], ys[k]);
+      path.closePath();
+    };
+    band(road, -1, 1);
+    band(curbs, -1.14, -1);
+    band(curbs, 1, 1.14);
   }
+  const fillBands = (shape, even, oddColor) => {
+    ctx.fillStyle = even;
+    ctx.fill(shape);
+    ctx.save();
+    ctx.clip(shape);
+    ctx.fillStyle = oddColor;
+    ctx.fill(odd);
+    ctx.restore();
+  };
   ctx.fillStyle = mixHex(grassDark, grassLight, bandBlur);
-  ctx.fill(darkGrass);
-  ctx.fillStyle = mixHex(HW_CURB_SHADE, HW_CURB_LIGHT, bandBlur);
-  ctx.fill(rumbleRed);
-  ctx.fillStyle = mixHex(HW_CURB_LIGHT, HW_CURB_SHADE, bandBlur);
-  ctx.fill(rumbleWhite);
-  ctx.fillStyle = mixHex(city.roadColor, '#FFFFFF', 0.10 - 0.05 * bandBlur);
-  ctx.fill(roadLight);
-  ctx.fillStyle = mixHex(city.roadColor, '#FFFFFF', 0.05 + 0.05 * bandBlur);
-  ctx.fill(roadDark);
+  ctx.fill(odd);
+  fillBands(curbs, mixHex(HW_CURB_SHADE, HW_CURB_LIGHT, bandBlur), mixHex(HW_CURB_LIGHT, HW_CURB_SHADE, bandBlur));
+  fillBands(road, mixHex(city.roadColor, '#FFFFFF', 0.10 - 0.05 * bandBlur), mixHex(city.roadColor, '#FFFFFF', 0.05 + 0.05 * bandBlur));
 
   drawHighwayRoadside(ctx, w, h, engine.z, horizonY, rowH, city);
   // No speed-line streaks: at the steady path speed they would fly past the edge of view all run.
