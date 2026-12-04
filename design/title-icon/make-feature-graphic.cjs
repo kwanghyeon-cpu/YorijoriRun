@@ -3,8 +3,9 @@
 //   background  the sunset sky, skyline and horizon band of the title art (home_portrait.png)
 //   right       the four rides' rear sprites (car_rear_1..4), same height, with ground shadows
 //   left        the title logo (title_logo.png) on a soft dark wash so it reads on the bright sky
-// Play may overlay its own UI near the center and crops nothing, but keeps the edges busy-free,
-// so the logo and riders stay inside a 40px margin. Writes design/icon/feature_graphic.png (Korean logo)
+// Play shows it at other ratios too: the developer page fills a 16:9 card (object-fit: cover), which
+// crops ~68px off each side, so the logo and riders stay inside a 100px side margin (only the background
+// runs to the edges). Writes design/icon/feature_graphic.png (Korean logo)
 // and feature_graphic_en.png (English logo, for the en-US store listing).
 const fs = require('fs');
 const os = require('os');
@@ -44,12 +45,12 @@ magick(
   '-compose', 'over', '-composite', bg);
 
 // Riders: jogger, cyclist, kick scooter, inline skater — staggered like the title art.
-const RIDER_H = 300; // the 3D riders are chunkier than the pixel ones were; 330 clipped a skate at the bottom
+const RIDER_H = 290; // the 3D riders are chunkier than the pixel ones were; 330 clipped a skate at the bottom
 const riders = [
-  { sprite: 'car_rear_1', x: 600, bottom: 470 },
-  { sprite: 'car_rear_2', x: 700, bottom: 445 },
-  { sprite: 'car_rear_4', x: 800, bottom: 455 },
-  { sprite: 'car_rear_3', x: 905, bottom: 472 },
+  { sprite: 'car_rear_1', x: 590, bottom: 470 },
+  { sprite: 'car_rear_2', x: 675, bottom: 445 },
+  { sprite: 'car_rear_4', x: 760, bottom: 455 },
+  { sprite: 'car_rear_3', x: 840, bottom: 472 },
 ];
 const args = [bg];
 for (const r of riders) {
@@ -65,11 +66,11 @@ for (const r of riders) {
     '-geometry', `+${left}+${top}`, '-composite');
 }
 // Logo, left side, centered on the same line (y 242) whatever its height.
-const LOGO_W = 470;
+const LOGO_W = 400, LOGO_X = 112;
 for (const { logo, out } of LOGOS) {
   const [lw, lh] = magick('identify', '-format', '%w %h', logo).split(' ').map(Number);
   const top = Math.round(242 - (lh * LOGO_W / lw) / 2);
-  magick(...args, '(', logo, '-resize', `${LOGO_W}x`, ')', '-geometry', `+44+${top}`, '-composite',
+  magick(...args, '(', logo, '-resize', `${LOGO_W}x`, ')', '-geometry', `+${LOGO_X}+${top}`, '-composite',
     '-strip', '-define', 'png:compression-level=9', `PNG24:${out}`);
   console.log(`${path.basename(out)} ${magick('identify', '-format', '%wx%h', out)} -> ${path.relative(ROOT, out)}`);
 }

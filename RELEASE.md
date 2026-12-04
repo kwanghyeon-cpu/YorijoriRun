@@ -324,3 +324,6 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 1. versionCode를 올리고 1번을 다시 합니다.
 2. 같은 트랙에 **Create new release**를 하고 출시 노트를 적습니다.
 3. 데이터 수집이나 광고를 바꿨으면 함께 고칩니다: 3-6 데이터 보안, `privacy-policy.md`, `store-listing.md`.
+
+### 다음 버전 때 함께 할 일
+- [ ] **새 그래픽 이미지 업로드.** 1.1.1 뒤에 로고와 캐릭터를 좌우 100px 여백 안으로 옮겼습니다. 개발자 페이지의 16:9 카드에서 양 끝이 잘려서입니다. 1번 출시 자료를 만들 때 함께 들어갑니다. **기본 스토어 등록정보**에서 한국어 `feature_graphic.png`와 en-US `feature_graphic_en.png`를 바꿉니다.
