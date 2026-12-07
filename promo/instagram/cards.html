@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>instagram cards</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>body{margin:0;background:#222;color:#ddd;font:14px sans-serif}canvas{display:inline-block;margin:8px;width:270px;height:auto}</style>
+</head><body>
+<!-- Instagram card news for 요리조리 런 (1080x1350, 4:5), drawn with the real web engine and art.
+     Run: node promo/instagram/serve.mjs, then open
+       http://127.0.0.1:8147/cards.html?lang=ko&save=1            promo cards  -> promo/instagram/ko/
+       http://127.0.0.1:8147/cards.html?lang=en&save=1            promo cards  -> promo/instagram/en/
+       http://127.0.0.1:8147/cards.html?lang=ko&set=dev&save=1    dev-story cards (dev_*.png), same for en
+     Extra icons: Phosphor (MIT) via Iconify, the same set as the game's own icons. -->
+<div id="log"></div>
+<script src="/web/js/i18n.js"></script>
+<script src="/web/js/catalog.js"></script>
+<script src="/web/js/sprite-frames.js"></script>
+<script src="/web/js/icons.js"></script>
+<script src="/web/js/art.js"></script>
+<script src="/web/js/highway-engine.js"></script>
+<script src="/web/js/highway-render.js"></script>
+<script>
+const W = 1080, H = 1350;
+const L = (ko, en) => (I18N_LANG === 'en' ? en : ko);
+const Y = '#FFC93C', PINK = '#FF3D8B', LAV = '#B7A6FF', INK = '#F4EFFF', CARD = 'rgba(255,255,255,0.07)', GREEN = '#7BD88F', ORANGE = '#FF9F68';
+const images = {};
+function load(path) { return new Promise((res) => { const i = new Image(); i.onload = () => res(); i.onerror = () => res(); i.src = path.startsWith('/') ? path : '/web/' + path; images[path] = i; }); }
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const laneOf = (x) => HW_LANE_CENTERS.reduce((b, c, i) => (Math.abs(c - x) < Math.abs(HW_LANE_CENTERS[b] - x) ? i : b), 0);
+
+// ---- Real runs (same dodging bot and staging as tools/store-screenshots/shots.html) ----
+function drive(engine, seconds) {
+  const dt = 1 / 60; let t = 0, next = 0;
+  const playerZ = () => engine.z + HW_PLAYER_DZ;
+  while (t < seconds && engine.status === 'RUNNING') {
+    if (t >= next) {
+      next = t + 0.12;
+      const danger = new Array(5).fill(Infinity);
+      for (const c of engine.traffic) {
+        const rel = c.z - playerZ(); if (rel < -1.5 || rel > 22) continue;
+        for (const l of obstacleLanes(c)) danger[l] = Math.min(danger[l], Math.max(0, rel) / Math.max(1, engine.speed - c.speed));
+      }
+      let target = engine.laneIndex;
+      if (danger[target] < 2.4) { let best = target, bs = -1; for (let l = 0; l < 5; l++) { const s = Math.min(danger[l], 6) - Math.abs(l - engine.laneIndex) * 0.25; if (s > bs) { bs = s; best = l; } } target = best; }
+      if (target > engine.laneIndex) engine.moveLane(1); else if (target < engine.laneIndex) engine.moveLane(-1);
+    }
+    engine.tick(dt); t += dt;
+  }
+}
+function run({ seed, seconds, ride = null, cars = [], items = [], gate = null, shield = 0, magnet = 0, fuel = 74, lane = null }) {
+  const engine = new HighwayEngine(() => {}, mulberry32(seed));
+  engine.start(ride); drive(engine, seconds);
+  if (lane !== null) { engine.laneIndex = lane; engine.playerX = HW_LANE_CENTERS[lane]; }
+  const pz = engine.z + HW_PLAYER_DZ, me = engine.laneIndex;
+  engine.traffic = engine.traffic.filter(c => c.z - pz < 0 || c.z - pz > 30);
+  engine.items = engine.items.filter(it => it.z - pz < 0 || it.z - pz > 30);
+  const other = (d) => Math.max(0, Math.min(4, me + d));
+  cars.forEach(([rel, dl, kind], i) => engine.traffic.push({ id: 9000 + i, lx: HW_LANE_CENTERS[other(dl)], z: pz + rel, speed: 9, kind: TRAFFIC_KINDS[kind], passed: false }));
+  if (gate) { // [rel, openLane]: like the engine's gates, two neighboring blocked lanes become one two-lane pothole
+    const blocked = [0, 1, 2, 3, 4].filter((l) => l !== gate[1]);
+    for (let i = 0; i < blocked.length; i++) {
+      const l = blocked[i], pair = blocked[i + 1] === l + 1;
+      const lx = pair ? (HW_LANE_CENTERS[l] + HW_LANE_CENTERS[l + 1]) / 2 : HW_LANE_CENTERS[l];
+      engine.traffic.push({ id: 9500 + l, lx, z: pz + gate[0], speed: 0, kind: TRAFFIC_KINDS[pair ? 'BARRIER' : 'CONE'], passed: false });
+      if (pair) i++;
+    }
+  }
+  items.forEach(([rel, dl, type], i) => engine.items.push({ id: 9100 + i, lx: HW_LANE_CENTERS[other(dl)], z: pz + rel, type }));
+  engine.shieldTimeLeft = shield; engine.magnetTimeLeft = magnet;
+  if (fuel > 0) engine.fuel = fuel;
+  return engine;
+}
+function gameFrame(engine, cityId, carId, w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  fxState.low = false;
+  drawHighwayFrame(c.getContext('2d'), w, h, engine, cityById(cityId), carById(carId), images);
+  return c;
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// ---- Extra Phosphor icons from Iconify ----
+const PH = {};
+async function loadPhosphor(names) {
+  const j = await (await fetch(`https://api.iconify.design/ph.json?icons=${names.join(',')}`)).json();
+  for (const n of names) {
+    const body = j.icons[n]?.body;
+    if (!body) throw new Error('icon missing: ' + n);
+    const p = new Path2D();
+    for (const m of body.matchAll(/ d="([^"]+)"/g)) p.addPath(new Path2D(m[1]));
+    PH[n] = p;
+  }
+}
+function ph(ctx, name, cx, cy, size, color) {
+  ctx.save(); ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(size / 256, size / 256); ctx.fillStyle = color; ctx.fill(PH[name]); ctx.restore();
+}
+
+// ---- Card chrome ----
+let TOTAL = 8;
+function base(n) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3A1F72'); g.addColorStop(0.55, '#1E1240'); g.addColorStop(1, '#120B22');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = Y; ctx.fillRect(66, 76, 130, 8);
+  pageNo(ctx, n);
+  brand(ctx);
+  return [c, ctx];
+}
+function pageNo(ctx, n) {
+  ctx.textAlign = 'right'; ctx.fillStyle = LAV; ctx.font = '600 28px Pretendard';
+  ctx.fillText(`${String(n).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`, W - 66, 70); ctx.textAlign = 'left';
+}
+function brand(ctx, color = 'rgba(183,166,255,0.85)') {
+  ctx.textAlign = 'right'; ctx.font = '800 30px Pretendard'; ctx.fillStyle = color;
+  ctx.fillText(L('요리조리 런', 'YORIJORI RUN'), W - 66, H - 52); ctx.textAlign = 'left';
+}
+function fit(ctx, text, weight, size, maxW, min = 20) {
+  let s = size; do { ctx.font = `${weight} ${s}px Pretendard`; } while (ctx.measureText(text).width > maxW && --s > min);
+  return s;
+}
+function title(ctx, lines, { y = 200, size = 88, color = Y, maxW = W - 132 } = {}) {
+  ctx.fillStyle = color; ctx.textAlign = 'left';
+  lines.forEach((l, i) => { fit(ctx, l, 800, size, maxW, 50); ctx.fillText(l, 66, y + i * size * 1.12); });
+}
+function para(ctx, lines, x, y, { size = 40, color = INK, weight = 700, lh = 1.4, maxW = W - 132 } = {}) {
+  ctx.fillStyle = color; ctx.textAlign = 'left';
+  lines.forEach((l, i) => { fit(ctx, l, weight, size, maxW); ctx.fillText(l, x, y + i * size * lh); });
+}
+function pill(ctx, label, x, y, fill = PINK, color = '#fff') {
+  ctx.font = '800 32px Pretendard'; const w = ctx.measureText(label).width + 48;
+  rr(ctx, x, y, w, 58, 29); ctx.fillStyle = fill; ctx.fill();
+  ctx.fillStyle = color; ctx.fillText(label, x + 24, y + 40);
+  return w;
+}
+/** Game frame in a yellow-rimmed phone, with optional HUD bits on top. */
+function phone(ctx, x, y, w, h, frame, { controls = false, toast = null, chips = [] } = {}) {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  rr(ctx, x - 8, y - 8, w + 16, h + 16, 52); ctx.fillStyle = Y; ctx.fill(); ctx.restore();
+  ctx.save(); rr(ctx, x, y, w, h, 44); ctx.clip(); ctx.drawImage(frame, x, y);
+  if (toast) {
+    ctx.textAlign = 'center'; const s = fit(ctx, toast.text, 800, 46, w - 40); ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(29,18,51,0.85)';
+    ctx.strokeText(toast.text, x + w / 2, y + h * 0.3); ctx.fillStyle = toast.color || PINK; ctx.fillText(toast.text, x + w / 2, y + h * 0.3); ctx.textAlign = 'left';
+  }
+  let cy = y + 70;
+  chips.forEach(([glyph, color, label]) => { drawIconGlyph(ctx, glyph, x + 46, cy - 10, 34, color); ctx.fillStyle = color; ctx.font = '700 30px Pretendard'; ctx.fillText(label, x + 74, cy); cy += 46; });
+  if (controls) {
+    const by = y + h - 70;
+    const circle = (cx, r, glyph, size) => { ctx.fillStyle = 'rgba(42,26,74,0.88)'; ctx.beginPath(); ctx.arc(cx, by, r, 0, Math.PI * 2); ctx.fill(); drawIconGlyph(ctx, glyph, cx, by, size, Y); };
+    circle(x + 80, 46, 'caretLeft', 44); circle(x + w / 2, 30, 'pause', 30); circle(x + w - 80, 46, 'caretRight', 44);
+  }
+  ctx.restore();
+}
+/** Feature row: round icon badge + title + one line. */
+function feature(ctx, x, y, w, glyph, color, head, sub, { isPh = false, h = 170 } = {}) {
+  rr(ctx, x, y, w, h, 32); ctx.fillStyle = CARD; ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 90, y + h / 2, 46, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = color; ctx.stroke();
+  if (isPh) ph(ctx, glyph, x + 90, y + h / 2, 50, color); else drawIconGlyph(ctx, glyph, x + 90, y + h / 2, 50, color);
+  const room = w - 166 - 30;
+  fit(ctx, head, 800, 40, room, 24); ctx.fillStyle = INK; ctx.fillText(head, x + 166, y + h / 2 - 9);
+  fit(ctx, sub, 600, 27, room, 18); ctx.fillStyle = color; ctx.fillText(sub, x + 166, y + h / 2 + 37);
+}
+/** An image drawn to fit inside the box (bottom-centered), keeping its ratio. */
+function sprite(ctx, path, cx, bottom, maxW, maxH) {
+  const img = images[path]; if (!img || !img.naturalWidth) return;
+  let w = maxW, h = w * img.naturalHeight / img.naturalWidth;
+  if (h > maxH) { h = maxH; w = h * img.naturalWidth / img.naturalHeight; }
+  ctx.drawImage(img, cx - w / 2, bottom - h, w, h);
+}
+function logo(ctx, x, y, w) {
+  const img = images[L('assets/ui/title_logo.png', 'assets/ui/title_logo_en.png')];
+  const h = w * img.naturalHeight / img.naturalWidth; ctx.drawImage(img, x, y, w, h); return h;
+}
+const PW = 420, PHH = 746; // phone size (9:16)
+
+// ======================= Promo cards =======================
+const promo = {
+  '01_cover'() {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+    const art = images['assets/ui/home_portrait.png'];
+    ctx.drawImage(art, 0, 470, 1080, 1350, 0, 0, W, H); // the four riders on the Seoul riverside path
+    const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(30,18,64,0.75)'); g.addColorStop(1, 'rgba(30,18,64,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 560);
+    logo(ctx, (W - 640) / 2, 70, 640);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '800 50px Pretendard';
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(30,18,64,0.6)';
+    const sub = L('도시 산책로를 요리조리!', 'Weave along city trails!');
+    ctx.strokeText(sub, W / 2, 400); ctx.fillText(sub, W / 2, 400);
+    ctx.font = '800 32px Pretendard'; const label = L('Google Play 정식 출시', 'Out now on Google Play'); const pw = ctx.measureText(label).width + 56;
+    rr(ctx, W / 2 - pw / 2, 436, pw, 62, 31); ctx.fillStyle = PINK; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(label, W / 2, 478);
+    // bottom band
+    const g2 = ctx.createLinearGradient(0, H - 300, 0, H); g2.addColorStop(0, 'rgba(18,11,34,0)'); g2.addColorStop(1, 'rgba(18,11,34,0.85)');
+    ctx.fillStyle = g2; ctx.fillRect(0, H - 300, W, 300);
+    ctx.fillStyle = INK; ctx.font = '700 36px Pretendard';
+    ctx.fillText(L('조깅 · 자전거 · 인라인 · 킥보드', 'Jogging · Bicycle · Inline Skates · Kickboard'), W / 2, H - 120);
+    ctx.fillStyle = Y; ctx.font = '700 30px Pretendard';
+    ctx.fillText(L('밀어서 보기  →', 'Swipe to see more  →'), W / 2, H - 66);
+    ctx.textAlign = 'left';
+    return c;
+  },
+  '02_controls'() {
+    const [c, ctx] = base(2);
+    title(ctx, L(['버튼 두 개로', '한 칸씩 요리조리'], ['Two buttons,', 'one lane at a time']));
+    const e = run({ seed: 3, seconds: 26, ride: 'jogging', lane: 3, cars: [[1.8, -1, 'SUV'], [4.4, -3, 'SEDAN'], [8, -2, 'TRUCK']] });
+    phone(ctx, 66, 400, PW, PHH, gameFrame(e, 'seoul', 'jogging', PW, PHH), { controls: true });
+    const fx = 66 + PW + 50, fw = W - 66 - fx;
+    feature(ctx, fx, 430, fw, 'caretRight', Y, L('왼쪽 · 오른쪽', 'Left or right'), L('5칸 산책로를 한 칸씩', 'Five lanes, one tap each'));
+    feature(ctx, fx, 630, fw, 'gauge', '#6FD6FF', L('속도는 그대로', 'Steady pace'), L('대신 길이 점점 붐벼요', 'but the trail fills up'));
+    feature(ctx, fx, 830, fw, 'pause', LAV, L('언제든 일시정지', 'Pause anytime'), L('이어서 바로 달려요', 'Pick up where you left off'));
+    para(ctx, [L('세로 화면, 한 손으로 즐겨요', 'Portrait, one-handed play')], 66, 1230, { size: 30, weight: 600, color: LAV });
+    return c;
+  },
+  '03_characters'() {
+    const [c, ctx] = base(3);
+    title(ctx, L(['캐릭터마다', '장단점이 달라요'], ['Four characters,', 'four play styles']));
+    const cw = 459, ch = 392, g = 24, x0 = 66, y0 = 372;
+    CARS.forEach((car, i) => {
+      const x = x0 + (i % 2) * (cw + g), y = y0 + Math.floor(i / 2) * (ch + g);
+      rr(ctx, x, y, cw, ch, 32); ctx.fillStyle = CARD; ctx.fill();
+      rr(ctx, x + 18, y + 18, 170, ch - 36, 22); ctx.fillStyle = 'rgba(18,11,34,0.8)'; ctx.fill();
+      sprite(ctx, car.frontSprite, x + 103, y + ch - 36, 150, ch - 70);
+      const tx = x + 212, room = cw - 212 - 22;
+      ctx.fillStyle = INK; fit(ctx, t('ride_' + car.id), 800, 42, room); ctx.fillText(t('ride_' + car.id), tx, y + 76);
+      let cy = y + 124;
+      for (const [label, v] of [[t('stat_speed'), car.stats.speed], [t('stat_agility'), car.stats.agility], [t('stat_stamina'), car.stats.stamina]]) {
+        ctx.fillStyle = 'rgba(244,239,255,0.75)'; fit(ctx, label, 600, 24, 92); ctx.fillText(label, tx, cy);
+        for (let p = 0; p < 5; p++) { rr(ctx, tx + 98 + p * 25, cy - 16, 20, 14, 5); ctx.fillStyle = p < v ? Y : 'rgba(244,239,255,0.15)'; ctx.fill(); }
+        cy += 42;
+      }
+      cy += 16;
+      const wrap = (text, color, prefix) => {
+        ctx.fillStyle = color; fit(ctx, prefix + text, 700, 26, room, 18); ctx.fillText(prefix + text, tx, cy); cy += 44;
+      };
+      const SHORT = { bicycle: 'Fastest, big scores', kickboard: 'Longer shield & magnet' };
+      wrap(I18N_LANG === 'en' && SHORT[car.id] ? SHORT[car.id] : t('ride_' + car.id + '_strength'), GREEN, '+ ');
+      wrap(t('ride_' + car.id + '_weakness'), ORANGE, '− ');
+    });
+    para(ctx, [L('순위표는 하나! 누구로 달려도 공정하게 맞췄어요', 'One leaderboard, balanced for every character')], 66, 1232, { size: 28, weight: 600, color: LAV, maxW: 760 });
+    return c;
+  },
+  '04_near_miss'() {
+    const [c, ctx] = base(4);
+    title(ctx, L(['아슬아슬하게', '피하면 보너스!'], ['Close calls', 'pay off!']));
+    para(ctx, L(['부딪히기 직전에 살짝 비켜 가면', '점수와 체력을 더 받아요'], ['Slip past at the last moment', 'for extra points and stamina']), 66, 440, { size: 38, weight: 700, maxW: 520 });
+    rr(ctx, 66, 590, 440, 160, 30); ctx.fillStyle = CARD; ctx.fill();
+    ctx.fillStyle = PINK; ctx.font = '800 66px Pretendard'; ctx.fillText(`+${HW.NEAR_MISS_SCORE}`, 100, 675);
+    ctx.fillStyle = INK; ctx.font = '600 28px Pretendard'; ctx.fillText(L(`점수  ·  체력 +${HW.NEAR_MISS_FUEL}`, `points  ·  +${HW.NEAR_MISS_FUEL} stamina`), 100, 722);
+    rr(ctx, 66, 780, 440, 150, 30); ctx.fillStyle = 'rgba(255,201,60,0.14)'; ctx.fill();
+    ctx.fillStyle = Y; ctx.font = '800 34px Pretendard'; ctx.fillText(L('인라인은 2배!', 'Inline Skates: x2!'), 100, 846);
+    ctx.fillStyle = INK; fit(ctx, L('판정도 조금 더 넉넉해요', 'with a slightly wider window'), 600, 26, 380); ctx.fillText(L('판정도 조금 더 넉넉해요', 'with a slightly wider window'), 100, 892);
+    const e = run({ seed: 7, seconds: 33, ride: 'inline', cars: [[0.15, 1, 'SEDAN'], [4, -1, 'SUV'], [7.5, 2, 'SEDAN']] });
+    phone(ctx, W - 66 - PW, 380, PW, PHH, gameFrame(e, 'tokyo', 'inline', PW, PHH), { toast: { text: `NEAR MISS!  +${HW.NEAR_MISS_SCORE * 2}` }, controls: true });
+    return c;
+  },
+  '05_items'() {
+    const [c, ctx] = base(5);
+    title(ctx, L(['생수 · 방어막 · 자석을', '챙기며 달려요'], ['Grab water, shields', '& magnets']));
+    const e = run({ seed: 5, seconds: 17, ride: 'kickboard', lane: 1, cars: [[4.5, 3, 'SEDAN']], items: [[1.8, 1, 'SHIELD'], [3.4, 2, 'MAGNET'], [5.2, 0, 'FUEL'], [6.8, 1, 'FUEL']], fuel: 58 });
+    phone(ctx, 66, 400, PW, PHH, gameFrame(e, 'paris', 'kickboard', PW, PHH));
+    const fx = 66 + PW + 50, fw = W - 66 - fx;
+    feature(ctx, fx, 430, fw, 'waterBottle', '#6FD6FF', L('생수병', 'Water bottle'), L(`체력 +${HW.FUEL_REFILL_AMOUNT}`, `Stamina +${HW.FUEL_REFILL_AMOUNT}`));
+    feature(ctx, fx, 630, fw, 'shield', '#4DA3FF', L('방어막', 'Shield'), L(`${HW.SHIELD_DURATION_SECONDS}초 동안 부딪혀도 OK`, `Bump-proof for ${HW.SHIELD_DURATION_SECONDS}s`));
+    feature(ctx, fx, 830, fw, 'magnet', '#E63946', L('자석', 'Magnet'), L(`${HW.MAGNET_DURATION_SECONDS}초 동안 생수를 끌어와요`, `Pulls in water for ${HW.MAGNET_DURATION_SECONDS}s`));
+    para(ctx, [L('달리는 동안 체력이 조금씩 줄어요', 'Your stamina slowly drains as you run')], 66, 1230, { size: 30, weight: 600, color: LAV });
+    return c;
+  },
+  '06_harder'() {
+    const [c, ctx] = base(6);
+    title(ctx, L(['오래 버틸수록', '길이 붐벼요'], ['The longer you run,', 'the busier it gets']));
+    para(ctx, L(['장애물이 점점 촘촘해지고,', '한 칸만 비운 줄이 나타나요'], ['Obstacles pile up, then rows', 'leave just one lane open']), 66, 440, { size: 38, weight: 700, maxW: 520 });
+    para(ctx, L(['빈자리를 제때 찾을 수 있을까요?'], ['Can you find the gap in time?']), 66, 600, { size: 34, weight: 700, color: Y, maxW: 520 });
+    rr(ctx, 66, 680, 460, 230, 30); ctx.fillStyle = CARD; ctx.fill();
+    sprite(ctx, 'assets/rear/hw_barrier.png', 66 + 120, 820, 190, 100);
+    sprite(ctx, 'assets/rear/hw_cone.png', 66 + 330, 830, 120, 120);
+    ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = '700 26px Pretendard';
+    ctx.fillText(L('포트홀 (2칸)', 'Pothole (2 lanes)'), 66 + 120, 875); ctx.fillText(L('라바콘', 'Traffic cone'), 66 + 330, 875); ctx.textAlign = 'left';
+    const e = run({ seed: 9, seconds: 20, ride: 'bicycle', lane: 2, gate: [4.2, 1], fuel: 66 });
+    e.elapsedSeconds = 150;
+    phone(ctx, W - 66 - PW, 380, PW, PHH, gameFrame(e, 'seoul', 'bicycle', PW, PHH), { toast: { text: 'LEVEL UP!', color: Y }, controls: true });
+    return c;
+  },
+  '07_cities'() {
+    const [c, ctx] = base(7);
+    title(ctx, L(['서울 · 도쿄 · 뉴욕 · 파리', '산책로를 달려요'], ['Run the trails of', 'four cities']));
+    const list = [['seoul', 'jogging', 3, 22], ['tokyo', 'bicycle', 7, 28], ['newyork', 'inline', 21, 30], ['paris', 'kickboard', 5, 25]];
+    const cw = 230, ch = 410, gap = 20, x0 = (W - (cw * 4 + gap * 3)) / 2, y0 = 420;
+    list.forEach(([city, car, seed, sec], i) => {
+      const e = run({ seed, seconds: sec, ride: car, cars: [[1.5, i % 2 ? -1 : 1, 'SEDAN'], [4.5, i % 2 ? 1 : -1, 'SUV']] });
+      const x = x0 + i * (cw + gap);
+      ctx.save(); rr(ctx, x, y0, cw, ch, 28); ctx.clip(); ctx.drawImage(gameFrame(e, city, car, cw, ch), x, y0); ctx.restore();
+      rr(ctx, x, y0, cw, ch, 28); ctx.strokeStyle = Y; ctx.lineWidth = 5; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = '800 34px Pretendard'; ctx.fillText(t('city_' + city), x + cw / 2, y0 + ch + 56);
+      ctx.textAlign = 'left';
+    });
+    const notes = L(['노을 지는 서울', '맑은 오후의 도쿄', '화창한 뉴욕', '밤의 파리'], ['Seoul at sunset', 'Tokyo afternoon', 'Sunny New York', 'Paris by night']);
+    notes.forEach((n, i) => { ctx.textAlign = 'center'; ctx.fillStyle = LAV; fit(ctx, n, 600, 24, cw); ctx.fillText(n, x0 + i * (cw + gap) + cw / 2, y0 + ch + 98); ctx.textAlign = 'left'; });
+    rr(ctx, 66, 1010, W - 132, 150, 30); ctx.fillStyle = CARD; ctx.fill();
+    ph(ctx, 'person-simple-run-fill', 140, 1085, 60, Y);
+    para(ctx, L(['자전거 탄 사람, 강아지 산책, 러닝 크루,', '배달 오토바이와 함께 달려요'], ['Share the path with cyclists, dog walkers,', 'running crews and delivery scooters']), 200, 1070, { size: 30, weight: 600, lh: 1.35, maxW: W - 132 - 160 });
+    return c;
+  },
+  '08_play_now'() {
+    const [c, ctx] = base(8);
+    title(ctx, L(['지금 바로', '달려 볼까요?'], ['Ready,', 'set, run!']));
+    const fx = 66, fw = 560;
+    feature(ctx, fx, 420, fw, 'google-play-logo-fill', '#4CAF50', 'Google Play', L("'요리조리 런' 검색", 'Search "Yorijori Run"'), { isPh: true });
+    feature(ctx, fx, 620, fw, 'globe-hemisphere-west-fill', '#6FD6FF', L('웹에서도 플레이', 'Play on the web'), L('프로필 링크에서', 'Link in bio'), { isPh: true });
+    feature(ctx, fx, 820, fw, 'trophy-fill', Y, L('무료 · 전 세계 순위표', 'Free · global leaderboard'), L('TOP 10에 이름을 남겨요', 'Make the TOP 10'), { isPh: true });
+    para(ctx, L(['어떤 캐릭터로 달려 볼래요?', '댓글로 알려 주세요!'], ['Which character will you pick?', 'Tell us in the comments!']), 66, 1110, { size: 34, weight: 700, maxW: 600 });
+    const e = run({ seed: 5, seconds: 25, ride: 'bicycle', lane: 2, cars: [[2.4, 1, 'SUV'], [5.5, -1, 'SEDAN']] });
+    const pw = 340, phh = 604;
+    phone(ctx, W - 66 - pw, 440, pw, phh, gameFrame(e, 'newyork', 'bicycle', pw, phh));
+    return c;
+  },
+};
+
+// ======================= Dev-story cards =======================
+const dev = {
+  'dev_01_cover'() {
+    const [c, ctx] = base(1);
+    ctx.fillStyle = PINK; ctx.font = '800 34px Pretendard'; ctx.fillText(L('개발기', 'DEV STORY'), 66, 160);
+    title(ctx, L(['자동차 게임이', '산책로 러닝 게임이', '되기까지'], ['How a car game', 'became a trail', 'running game']), { y: 270, size: 86 });
+    // Lane Dash -> Yorijori Run
+    const y = 640;
+    rr(ctx, 66, y, 400, 420, 32); ctx.fillStyle = CARD; ctx.fill();
+    rr(ctx, W - 66 - 400, y, 400, 420, 32); ctx.fillStyle = 'rgba(255,201,60,0.12)'; ctx.fill();
+    ctx.textAlign = 'center';
+    ph(ctx, 'car-profile-fill', 66 + 200, y + 170, 170, LAV);
+    ctx.fillStyle = INK; ctx.font = '800 40px Pretendard'; ctx.fillText('Lane Dash', 66 + 200, y + 320);
+    ctx.fillStyle = LAV; ctx.font = '600 26px Pretendard'; ctx.fillText(L('픽셀아트 레이싱', 'pixel-art racer'), 66 + 200, y + 362);
+    sprite(ctx, 'assets/rear/car_rear_1.png', W - 66 - 200, y + 280, 120, 230);
+    ctx.fillStyle = Y; ctx.font = '800 40px Pretendard'; ctx.fillText(L('요리조리 런', 'Yorijori Run'), W - 66 - 200, y + 320);
+    ctx.fillStyle = INK; ctx.font = '600 26px Pretendard'; ctx.fillText(L('3D 산책로 러닝', '3D trail runner'), W - 66 - 200, y + 362);
+    ph(ctx, 'arrow-right-bold', W / 2, y + 210, 70, Y);
+    ctx.textAlign = 'left';
+    para(ctx, [L('혼자 만드는 게임의 기록', 'Notes from a one-person game')], 66, 1200, { size: 30, weight: 600, color: LAV });
+    return c;
+  },
+  'dev_02_clone'() {
+    const [c, ctx] = base(2);
+    title(ctx, L(['시작은', '내 자동차 게임'], ['It started as', 'my car game']));
+    para(ctx, L(['먼저 만든 레이싱 게임 Lane Dash를', '복제해서 출발했어요.', '조작과 엔진은 그대로 두고,', '바꾼 건 "누가, 어디를" 달리느냐였어요.'],
+      ['I cloned Lane Dash, a racer I had', 'already shipped. Same controls,', 'same engine. What changed was', 'who runs, and where.']), 66, 420, { size: 36, weight: 600, lh: 1.45 });
+    const rows = L([['자동차', '조깅 · 자전거 · 인라인 · 킥보드'], ['고속도로', '강변 산책로'], ['연료 · 연료통', '체력 · 생수병'], ['다른 차들', '자전거 · 강아지 산책 · 러닝 크루']],
+      [['Cars', 'Jogger, bike, skates, kickboard'], ['Highway', 'Riverside trail'], ['Fuel & fuel cans', 'Stamina & water bottles'], ['Other cars', 'Cyclists, dog walkers, crews']]);
+    rows.forEach(([a, b], i) => {
+      const y = 720 + i * 112;
+      rr(ctx, 66, y, W - 132, 92, 24); ctx.fillStyle = CARD; ctx.fill();
+      ctx.fillStyle = LAV; fit(ctx, a, 700, 30, 300); ctx.fillText(a, 96, y + 57);
+      ph(ctx, 'arrow-right-bold', 420, y + 46, 34, Y);
+      ctx.fillStyle = INK; fit(ctx, b, 800, 30, W - 132 - 420); ctx.fillText(b, 470, y + 57);
+    });
+    return c;
+  },
+  'dev_03_motion'() {
+    const [c, ctx] = base(3);
+    title(ctx, L(['종이 인형처럼', '미끄러지지 않게'], ['No more sliding', 'paper dolls']));
+    para(ctx, L(['그림 한 장을 옮기기만 하면 납작해 보여요.', '걸음마다 튀어 오르고, 착지하면 눌리고,', '다리는 두 장의 그림을 번갈아 보여 줘요.'],
+      ['A single picture sliding along looks flat.', 'Now every step bounces and squashes,', 'and the legs swap between two frames.']), 66, 420, { size: 34, weight: 600, lh: 1.45 });
+    // The pairs whose two frames differ most (the dog walker has one frame for now).
+    const list = [['assets/rear/car_rear_1.png', 'ride_jogging'], ['assets/rear/car_rear_3.png', 'ride_inline'], ['assets/rear/traffic_rear_bus.png', null]];
+    const bw = (W - 132 - 40) / 3, y = 640, bh = 520;
+    list.forEach(([path, key], i) => {
+      const x = 66 + i * (bw + 20);
+      rr(ctx, x, y, bw, bh, 30); ctx.fillStyle = CARD; ctx.fill();
+      sprite(ctx, path, x + bw * 0.28, y + 400, bw * 0.48, 330);
+      sprite(ctx, SPRITE_FRAME_B[path], x + bw * 0.72, y + 400, bw * 0.48, 330);
+      ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = '800 30px Pretendard';
+      ctx.fillText(key ? t(key) : L('러닝 크루', 'Running crew'), x + bw / 2, y + 460);
+      ctx.fillStyle = LAV; ctx.font = '600 22px Pretendard'; ctx.fillText(L('1프레임 · 2프레임', 'frame 1 · frame 2'), x + bw / 2, y + 496);
+      ctx.textAlign = 'left';
+    });
+    return c;
+  },
+  'dev_04_art'() {
+    const [c, ctx] = base(4);
+    title(ctx, L(['픽셀아트에서', '애니메이션 3D로'], ['From pixel art', 'to animated 3D']));
+    para(ctx, L(['처음엔 Lane Dash처럼 레트로 픽셀아트였어요.', '사람이 주인공인 게임이라 표정이 보이는', '3D 캐릭터로 모든 그림을 다시 그렸어요.'],
+      ['It began in retro pixel art, like Lane Dash.', 'With people as the stars, every picture was', 'redrawn as friendly 3D characters.']), 66, 420, { size: 33, weight: 600, lh: 1.45 });
+    const img = images['/design/art-3d/compare/gameplay_before_after.png'];
+    // Crop off the HUD and buttons so the before/after reads at card size.
+    const sy = 120, sh = 560, iw = W - 132, ih = iw * sh / img.naturalWidth, iy = 590;
+    ctx.save(); rr(ctx, 66, iy, iw, ih, 28); ctx.clip(); ctx.drawImage(img, 0, sy, img.naturalWidth, sh, 66, iy, iw, ih); ctx.restore();
+    rr(ctx, 66, iy, iw, ih, 28); ctx.strokeStyle = Y; ctx.lineWidth = 5; ctx.stroke();
+    const tag = (text, x, fill, color) => { ctx.font = '800 28px Pretendard'; const w = ctx.measureText(text).width + 36; rr(ctx, x, iy + ih - 66, w, 48, 24); ctx.fillStyle = fill; ctx.fill(); ctx.fillStyle = color; ctx.fillText(text, x + 18, iy + ih - 32); };
+    tag(L('이전 · 픽셀아트', 'Before · pixel art'), 66 + 150, 'rgba(29,18,51,0.85)', INK);
+    tag(L('지금 · 3D', 'Now · 3D'), 66 + iw / 2 + 170, Y, '#1D1233');
+    para(ctx, [L('그림은 Gemini로 그리고, 배경 지우기·크기 맞춤은 스크립트로 해요', 'Art drawn with Gemini; a script cleans and sizes every sprite')], 66, 1230, { size: 26, weight: 600, color: LAV });
+    return c;
+  },
+  'dev_05_fair'() {
+    const [c, ctx] = base(5);
+    title(ctx, L(['어렵지만', '억울하지 않게'], ['Hard,', 'but never unfair']));
+    para(ctx, L(['장애물이 나올 때마다 지나갈 틈이 있는지 검사해요.', '포트홀은 두 칸을 막아서 두 칸 모두 확인하고,', '판이 길어질수록 길이 점점 붐비게 했어요.'],
+      ['Every new obstacle is checked for a way through.', 'A pothole blocks two lanes, so both are checked,', 'and the trail keeps filling up as you go.']), 66, 420, { size: 31, weight: 600, lh: 1.45 });
+    // Lanes blocked per second, measured from a shielded ghost run (see the web test "the road visibly fills up minute by minute").
+    rr(ctx, 66, 610, W - 132, 560, 32); ctx.fillStyle = CARD; ctx.fill();
+    ctx.fillStyle = INK; ctx.font = '800 32px Pretendard'; ctx.fillText(L('1초에 막히는 칸 수', 'Lanes blocked per second'), 106, 676);
+    const bars = [[L('20초쯤', '~20 s'), 1.5], [L('1분쯤', '~1 min'), 1.9], [L('1분 30초쯤', '~1.5 min'), 3.6]];
+    const bx = 150, bw = 190, gap = 90, base0 = 1080, scale = 300 / 3.6;
+    bars.forEach(([label, v], i) => {
+      const x = bx + i * (bw + gap), h = v * scale;
+      rr(ctx, x, base0 - h, bw, h, 18); ctx.fillStyle = i === 2 ? PINK : i === 1 ? Y : '#6FD6FF'; ctx.fill();
+      ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = '800 40px Pretendard'; ctx.fillText(v.toFixed(1), x + bw / 2, base0 - h - 18);
+      ctx.fillStyle = LAV; ctx.font = '600 28px Pretendard'; ctx.fillText(label, x + bw / 2, base0 + 44); ctx.textAlign = 'left';
+    });
+    ctx.fillStyle = 'rgba(244,239,255,0.25)'; ctx.fillRect(106, base0, W - 212, 3);
+    para(ctx, [L('스스로 피하는 봇이 얼마나 버티는지 재 가며 숫자를 맞췄어요', 'Tuned by timing how long a dodging bot survives')], 66, 1230, { size: 26, weight: 600, color: LAV });
+    return c;
+  },
+  'dev_06_next'() {
+    const [c, ctx] = base(6);
+    title(ctx, L(['함께 만들어 가요'], ['Help shape what\'s next']));
+    feature(ctx, 66, 330, W - 132, 'translate-bold', '#6FD6FF', L('한국어 · 영어', 'Korean & English'), L('기기 언어에 맞춰 바뀌어요', 'Follows your phone\'s language'), { isPh: true });
+    feature(ctx, 66, 530, W - 132, 'code-bold', LAV, L('AI 도구와 함께 개발', 'Built with AI tools'), L('기획·결정은 직접, 코드는 Claude Code와 함께', 'I plan and decide; Claude Code helps write the code'), { isPh: true });
+    feature(ctx, 66, 730, W - 132, 'chat-circle-dots-fill', PINK, L('의견을 기다려요', 'Tell me what you think'), L('난이도·캐릭터·도시, 무엇이든 댓글로', 'Difficulty, characters, cities: comment below'), { isPh: true });
+    para(ctx, L(['Google Play에서', "'요리조리 런'을 검색해 보세요"], ['Search "Yorijori Run"', 'on Google Play']), 66, 1040, { size: 40, weight: 800, color: Y });
+    para(ctx, [L('웹 버전은 프로필 링크에서', 'Web version: link in bio')], 66, 1180, { size: 28, weight: 600, color: LAV });
+    return c;
+  },
+};
+
+async function main() {
+  const log = document.getElementById('log');
+  const params = new URLSearchParams(location.search);
+  const set = params.get('set') === 'dev' ? dev : promo;
+  TOTAL = Object.keys(set).length;
+  await Promise.all([
+    ...['800', '700', '600', '500'].map(w => document.fonts.load(`${w} 40px Pretendard`)),
+    ...CITIES.map(c => load(c.sprite)), ...CARS.map(c => load(c.rearSprite)), ...CARS.map(c => load(c.frontSprite)),
+    ...Object.values(TRAFFIC_KINDS).map(k => load(k.sprite)), ...Object.values(SPRITE_FRAME_B).map(load),
+    load('assets/ui/home_portrait.png'), load('assets/ui/title_logo.png'), load('assets/ui/title_logo_en.png'),
+    load('/design/art-3d/compare/gameplay_before_after.png'),
+    loadPhosphor(['trophy-fill', 'google-play-logo-fill', 'globe-hemisphere-west-fill', 'person-simple-run-fill', 'car-profile-fill',
+      'arrow-right-bold', 'translate-bold', 'code-bold', 'chat-circle-dots-fill']),
+  ]);
+  const save = params.get('save') === '1';
+  for (const name of Object.keys(set)) {
+    const c = set[name]();
+    document.body.appendChild(c);
+    if (save) {
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      await fetch(`/save?name=${I18N_LANG}/${name}.png`, { method: 'POST', body: blob });
+      log.textContent += ' saved ' + name;
+    }
+  }
+  log.textContent += ' done'; window.__done = true;
+}
+main().catch(e => { document.getElementById('log').textContent = 'ERR ' + e.stack; window.__err = e.stack; });
+</script>
+</body></html>

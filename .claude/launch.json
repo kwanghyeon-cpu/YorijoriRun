@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["tools/store-screenshots/serve.mjs"],
       "port": 8145
+    },
+    {
+      "name": "instagram-cards",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["promo/instagram/serve.mjs"],
+      "port": 8147
     }
   ]
 }
