@@ -41,6 +41,7 @@
     <string name="restart">Restart</string>
     <string name="vibration_on">Vibration: On</string>
     <string name="vibration_off">Vibration: Off</string>
+    <string name="privacy_options">Ad privacy settings</string>
 
     <string name="gameover_stamina">Out of stamina</string>
     <string name="gameover_bumped">Bumped!</string>

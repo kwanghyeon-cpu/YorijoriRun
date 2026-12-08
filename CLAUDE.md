@@ -10,7 +10,7 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - 엔진은 순수 로직이고 앱과 웹이 같은 값을 쓴다: `app/.../game/highway/HighwayEngine.kt`·`HighwayRoad.kt` ↔ `web/js/highway-engine.js`. **숫자를 바꾸면 양쪽을 같이 바꾼다.**
 - 렌더링: `ui/screens/HighwayScreen.kt`·`HighwayFx.kt` ↔ `web/js/highway-render.js`.
 - 체력·생수병·방어막·자석(코드에서는 Lane Dash 이름 그대로 `fuel`/`FUEL`. 화면 문구와 그림만 체력·생수로 바꿨다), 근접 회피 보너스, 후반 난이도 상승(`late`), 게이트(한 차선만 비운 장애물 줄).
-- 광고: 게임오버 전면광고(10판마다) + 보상형 이어하기. 순위표: Firestore `scores_yorijorirun`.
+- 광고: 게임오버 전면광고(10판마다) + 보상형 이어하기 + 유럽·영국·스위스용 동의 화면(UMP, 일시정지 화면의 "광고 개인정보 설정"). 모두 Lane Dash와 같다. 순위표: Firestore `scores_yorijorirun`.
 
 ## 이 프로젝트에서 지켜야 할 것
 

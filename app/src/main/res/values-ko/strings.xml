@@ -40,6 +40,7 @@
     <string name="restart">다시 시작</string>
     <string name="vibration_on">진동: 켜짐</string>
     <string name="vibration_off">진동: 꺼짐</string>
+    <string name="privacy_options">광고 개인정보 설정</string>
 
     <string name="gameover_stamina">체력 소진</string>
     <string name="gameover_bumped">부딪혔어요</string>

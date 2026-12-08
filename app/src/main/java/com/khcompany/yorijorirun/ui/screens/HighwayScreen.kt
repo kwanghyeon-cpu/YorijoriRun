@@ -500,6 +500,18 @@ fun HighwayScreen(
                         MaterialTheme.colorScheme.onBackground,
                     )
                 }
+                // Only where the consent rules apply (EEA, UK…): a way back into the ad consent choices.
+                if (adManager.privacyOptionsRequired && activity != null) {
+                    Button(
+                        onClick = { adManager.showPrivacyOptions(activity) },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                    ) {
+                        ButtonLabel(GameIcon.GEAR, stringResource(R.string.privacy_options), MaterialTheme.colorScheme.onBackground)
+                    }
+                }
                 Button(
                     onClick = onExit,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),

@@ -72,6 +72,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.android.gms:play-services-ads:25.5.0")
+    // Google's consent message (GDPR) for players in the EEA, UK and Switzerland, required before ads there.
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     // play-services-base still pulls in androidx.fragment 1.1.0, which Play flags as outdated.
     implementation("androidx.fragment:fragment:1.8.9")
     implementation(platform(libs.androidx.compose.bom))

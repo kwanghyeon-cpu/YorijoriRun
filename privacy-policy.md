@@ -1,6 +1,6 @@
 # 요리조리 런 개인정보처리방침
 
-**시행일자: 2026-11-20** (최초 시행) · 개정 2026-11-27 (1-5 추가) · 2026-12-01 (영문판 추가)
+**시행일자: 2026-11-20** (최초 시행) · 개정 2026-11-27 (1-5 추가) · 2026-12-01 (영문판 추가) · 2026-12-08 (1-2 광고 동의 화면 추가)
 
 *English version below — [Privacy Policy (English)](#yorijori-run-privacy-policy-english).*
 
@@ -24,6 +24,9 @@
 - 기기 정보(기기 모델, OS 버전 등)
 
 이 정보는 Google의 광고 게재, 성과 측정, 부정 사용 방지 목적으로 수집되어 Google AdMob과 공유되며, Google의 개인정보처리방침에 따라 처리됩니다. 광고 식별자는 기기의 설정(설정 > 개인정보 보호 > 광고)에서 초기화하거나 맞춤 광고를 해제할 수 있습니다.
+
+유럽경제지역(EEA)·영국·스위스의 이용자에게는 Google의 동의 화면(User Messaging Platform)으로 광고용 정보 처리에 대한 동의를 먼저 받고, 선택에 따라 맞춤 광고 또는 비맞춤 광고를 보여 줍니다. 선택은 게임 중 일시정지 화면의 "광고 개인정보 설정"에서 언제든 바꿀 수 있습니다.
+
 → [Google 개인정보처리방침](https://policies.google.com/privacy)
 → [Google 광고 정책](https://policies.google.com/technologies/ads)
 
@@ -74,7 +77,7 @@
 
 # Yorijori Run Privacy Policy (English)
 
-**Effective date: 2026-11-20** · Revised 2026-11-27 (section 1-5) · 2026-12-01 (English version)
+**Effective date: 2026-11-20** · Revised 2026-11-27 (section 1-5) · 2026-12-01 (English version) · 2026-12-08 (ad consent message in section 1-2)
 
 Yorijori Run ("the app") collects only the minimum information described below.
 This policy covers both the Android app and the web version. The web version shows no ads, so section 1-2 applies to the Android app only.
@@ -97,6 +100,9 @@ The app shows ads through **Google AdMob** (Google Mobile Ads SDK), which may co
 - Device information (device model, OS version, etc.)
 
 This information is collected for ad delivery, measurement and fraud prevention, shared with Google AdMob, and handled under Google's privacy policy. You can reset your Advertising ID or opt out of personalized ads in your device settings (Settings > Privacy > Ads).
+
+Players in the European Economic Area, the UK and Switzerland are first asked for consent through Google's consent message (User Messaging Platform), and see personalized or non-personalized ads according to their choice. You can change your choice at any time from "Ad privacy settings" on the in-game pause screen.
+
 → [Google Privacy Policy](https://policies.google.com/privacy)
 → [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/ads)
 
