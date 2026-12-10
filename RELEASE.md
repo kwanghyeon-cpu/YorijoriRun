@@ -21,8 +21,8 @@
 | 서버에 보내는 것 | 순위표에 올릴 때만, 사용자가 직접 입력한 닉네임(최대 12자)과 점수 → Firebase Firestore. 순위표에 공개됨 |
 | 기기에만 두는 것 | 최고 점수, 플레이 횟수, 진동·음량 설정 |
 | 권한 | 인터넷, 진동. 광고 SDK가 광고 ID·네트워크 상태 등 권한을 자동으로 추가함 |
-| 개인정보처리방침 | https://kwanghyeon-cpu.github.io/YorijoriRun/privacy-policy |
-| 웹 게임 | https://kwanghyeon-cpu.github.io/YorijoriRun/web/ |
+| 개인정보처리방침 | https://khcompany.app/YorijoriRun/privacy-policy |
+| 웹 게임 | https://khcompany.app/YorijoriRun/web/ |
 | 문의 이메일 | 개인정보처리방침 6번의 주소 (스토어 연락처도 같은 주소로) |
 
 ---
@@ -84,7 +84,7 @@
 대시보드의 "Set up your app" 목록에서 각 항목을 눌러도 같은 화면으로 갑니다. 항목마다 답을 고르고 **Save**를 눌러야 저장됩니다.
 
 ### 3-1. Privacy policy (개인정보처리방침)
-- URL에 `https://kwanghyeon-cpu.github.io/YorijoriRun/privacy-policy`를 넣습니다.
+- URL에 `https://khcompany.app/YorijoriRun/privacy-policy`를 넣습니다.
 - 브라우저에서 이 주소가 열리는지 먼저 확인하세요.
 
 ### 3-2. App access (앱 액세스 권한)
@@ -177,7 +177,7 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 | Tags | 최대 5개. 추천: 아케이드, 러너(Runner), 캐주얼, 싱글 플레이어, 픽셀 아트 (목록에 있는 것만 고를 수 있음) |
 | Email address | 문의 이메일 (스토어에 공개됨) |
 | Phone number | 비워 둬도 됨 |
-| Website | `https://kwanghyeon-cpu.github.io/YorijoriRun/web/` 또는 비워 둠 (아래 7-2의 app-ads.txt 참고) |
+| Website | `https://khcompany.app/YorijoriRun/web/` 또는 비워 둠 (아래 7-2의 app-ads.txt 참고) |
 
 ---
 
@@ -305,15 +305,21 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
    - AdMob 요리조리 런을 Play 스토어 앱(`com.khcompany.yorijorirun`)과 연결함. PC용(Google Play 게임즈) 항목은 고르지 않음.
    - 앱 인증이 "Play 등록정보에 개발자 웹사이트 없음"으로 실패해서, Play Console `스토어 설정 > 스토어 등록정보 연락처 세부정보`의 웹사이트를 Lane Dash와 같은 `https://kwanghyeon-cpu.github.io`로 넣고 게시함(app-ads.txt가 그 맨 위에 있음).
    - 남은 일: Play에 웹사이트가 반영된 뒤(보통 1시간 안) AdMob `앱 > 요리조리 런`에서 앱 인증 **업데이트 확인**을 다시 누르고, 상태가 "준비됨"이 되는지 봅니다.
+
+   **다음 출시 때 Play Console 주소 바꾸기 (2026-12-10 도메인 이전)**
+   - 개발자 사이트가 `https://khcompany.app`으로 옮겨 갔습니다. 옛 `kwanghyeon-cpu.github.io` 주소는 301로 새 주소에 이어져서 지금은 그대로 동작합니다.
+   - 다음 버전을 올릴 때 함께 바꿉니다(심사 중인 버전이 있을 때는 건드리지 않음):
+     - `앱 콘텐츠 > 개인정보처리방침`: `https://khcompany.app/YorijoriRun/privacy-policy`
+     - `스토어 설정 > 스토어 등록정보 연락처 세부정보 > 웹사이트`: `https://khcompany.app`
+   - 웹사이트를 바꾼 뒤 AdMob 앱 인증에서 **업데이트 확인**을 한 번 더 누릅니다.
 1. **AdMob 스토어 연결**
    - AdMob에서 `Apps > 요리조리 런 > App settings`로 갑니다.
    - **Add store**로 Play 스토어의 앱을 찾아 연결합니다.
    - 연결 전에는 광고 채우기가 제한될 수 있습니다.
 2. **app-ads.txt**
    - AdMob은 스토어 등록정보의 **Website** 칸에 적은 도메인의 **맨 위 경로**(`https://<도메인>/app-ads.txt`)에서 이 파일을 찾습니다.
-   - `kwanghyeon-cpu.github.io/YorijoriRun/...`처럼 GitHub Pages 프로젝트 주소를 적었다면, 파일은 `https://kwanghyeon-cpu.github.io/app-ads.txt`에 있어야 합니다.
-     - 이 위치에 파일을 두려면 `kwanghyeon-cpu.github.io`라는 이름의 저장소가 필요합니다.
-     - Lane Dash 때 만든 개발자 사이트가 있으면 그 사이트를 Website로 적고, 거기 있는 app-ads.txt를 그대로 쓰면 됩니다. 같은 게시자 ID라 한 줄이면 됩니다.
+   - 2026-12-10부터 개발자 사이트(`kwanghyeon-cpu.github.io` 저장소)는 회사 도메인 `https://khcompany.app`으로 나가고, 파일은 `https://khcompany.app/app-ads.txt`에 있습니다(옛 github.io 주소는 301로 이리 옵니다).
+     - Website 칸에는 `https://khcompany.app`을 적습니다. 같은 게시자 ID라 Lane Dash와 같은 파일 한 줄로 됩니다.
    - 없어도 광고는 나오지만, AdMob에 경고가 뜨고 수익이 줄 수 있습니다.
 3. **사전 출시 보고서**
    - `Test and release > Testing > Pre-launch report`에서 Google 테스트 기기의 비정상 종료·접근성 경고를 확인합니다.

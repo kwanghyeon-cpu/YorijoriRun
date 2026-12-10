@@ -16,7 +16,7 @@ import java.util.Locale
 
 /**
  * KH Company's other apps, for the "함께 쓰면 좋은 앱" card and the game-over link. The list is a shared
- * file (https://kwanghyeon-cpu.github.io/related-apps.json, kept in the kwanghyeon-cpu.github.io repo);
+ * file (https://khcompany.app/related-apps.json, kept in the kwanghyeon-cpu.github.io repo);
  * a copy ships in assets/related-apps.json for offline use and for when the download fails.
  */
 data class RelatedApp(
@@ -46,7 +46,7 @@ sealed interface RelatedTarget {
 
 object RelatedApps {
     const val SELF_ID = "yorijorirun"
-    const val LIST_URL = "https://kwanghyeon-cpu.github.io/related-apps.json"
+    const val LIST_URL = "https://khcompany.app/related-apps.json"
     private const val ASSET = "related-apps.json"
     private const val CACHE_FILE = "related-apps.json"
     private const val PREFS = "related_apps"

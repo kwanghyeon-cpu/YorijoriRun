@@ -115,4 +115,4 @@ The biggest help from building with AI was not setting numbers by gut feeling. E
 Difficulty, new characters, new cities: I'd love to hear what you want.
 
 - 📲 Search "Yorijori Run" on Google Play
-- 🌐 Web: https://kwanghyeon-cpu.github.io/YorijoriRun/web/
+- 🌐 Web: https://khcompany.app/YorijoriRun/web/

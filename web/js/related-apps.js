@@ -1,10 +1,10 @@
 // KH Company's other apps, for the game-over link and the "함께 쓰면 좋은 앱" section under the leaderboard.
-// The list is a shared file (https://kwanghyeon-cpu.github.io/related-apps.json, kept in the
+// The list is a shared file (https://khcompany.app/related-apps.json, kept in the
 // kwanghyeon-cpu.github.io repo). It is fetched at most once a day; the copy below is used offline or when
 // the fetch fails. Mirrors game/RelatedApps.kt. To refresh the copy, paste the current file over it.
 
 const RELATED_APPS_SELF = 'yorijorirun';
-const RELATED_APPS_URL = 'https://kwanghyeon-cpu.github.io/related-apps.json';
+const RELATED_APPS_URL = 'https://khcompany.app/related-apps.json';
 const RELATED_APPS_KEY = 'yorijori_run_related_apps';
 const RELATED_APPS_DAY_MS = 24 * 60 * 60 * 1000;
 const RELATED_APPS_FALLBACK = {
@@ -12,7 +12,7 @@ const RELATED_APPS_FALLBACK = {
   "updated": "2026-12-01",
   "about": "KH Company 앱끼리 서로 소개하기 위한 목록. 앱과 웹은 이 파일을 읽어 '함께 쓰면 좋은 앱'을 보여 준다. 관리: kwanghyeon-cpu.github.io 저장소.",
   "developerPage": "https://play.google.com/store/apps/dev?id=5023880941396464177",
-  "portfolio": "https://kwanghyeon-cpu.github.io/",
+  "portfolio": "https://khcompany.app/",
   "groups": [
     {
       "id": "racing",
@@ -91,8 +91,8 @@ const RELATED_APPS_FALLBACK = {
       "tagline_en": "Dodge traffic through retro pixel cities and race for the worldwide top 10.",
       "package": "com.khcompany.lanedash",
       "public": true,
-      "web": "https://kwanghyeon-cpu.github.io/LaneDash/web/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/lanedash.png"
+      "web": "https://khcompany.app/LaneDash/web/",
+      "icon": "https://khcompany.app/icons/lanedash.png"
     },
     "yorijorirun": {
       "name": "요리조리 런",
@@ -101,8 +101,8 @@ const RELATED_APPS_FALLBACK = {
       "tagline_en": "Dodge bikes and dogs as you weave down a city trail.",
       "package": "com.khcompany.yorijorirun",
       "public": false,
-      "web": "https://kwanghyeon-cpu.github.io/YorijoriRun/web/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/yorijorirun.png"
+      "web": "https://khcompany.app/YorijoriRun/web/",
+      "icon": "https://khcompany.app/icons/yorijorirun.png"
     },
     "ipscout": {
       "name": "IP Scout",
@@ -110,7 +110,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.ipscout",
       "public": true,
       "web": "https://ipscout-753254765631.asia-northeast3.run.app/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/ipscout.png"
+      "icon": "https://khcompany.app/icons/ipscout.png"
     },
     "ipspark": {
       "name": "IP Spark",
@@ -118,7 +118,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.ipspark",
       "public": false,
       "web": "https://ip-spark-848458054369.asia-northeast3.run.app/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/ipspark.png"
+      "icon": "https://khcompany.app/icons/ipspark.png"
     },
     "sutra": {
       "name": "경전함",
@@ -127,8 +127,8 @@ const RELATED_APPS_FALLBACK = {
       "tagline_en": "Read, chant and trace 25 Buddhist sutras, from the Heart Sutra to the Dhammapada.",
       "package": "com.khcompany.sutra",
       "public": true,
-      "web": "https://kwanghyeon-cpu.github.io/gyeongjeonham/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/sutra.png"
+      "web": "https://khcompany.app/gyeongjeonham/",
+      "icon": "https://khcompany.app/icons/sutra.png"
     },
     "jeolttara": {
       "name": "절따라",
@@ -137,8 +137,8 @@ const RELATED_APPS_FALLBACK = {
       "tagline_en": "1,004 Korean temples and the walks that lead to them, with distance and time.",
       "package": "com.khcompany.templetrail",
       "public": false,
-      "web": "https://kwanghyeon-cpu.github.io/jeolttara-web/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/jeolttara.png"
+      "web": "https://khcompany.app/jeolttara-web/",
+      "icon": "https://khcompany.app/icons/jeolttara.png"
     },
     "naite": {
       "name": "나이테",
@@ -146,7 +146,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.naite",
       "public": false,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/naite.png"
+      "icon": "https://khcompany.app/icons/naite.png"
     },
     "jaramalbum": {
       "name": "아이연대기",
@@ -154,7 +154,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.jaramalbum",
       "public": false,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/jaramalbum.png"
+      "icon": "https://khcompany.app/icons/jaramalbum.png"
     },
     "onepagelife": {
       "name": "인생 한 장",
@@ -162,15 +162,15 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.onepagelife",
       "public": true,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/onepagelife.png"
+      "icon": "https://khcompany.app/icons/onepagelife.png"
     },
     "birthdaytwin": {
       "name": "날짜도감",
       "tagline": "같은 날 태어난 사람과 그날 일어난 일을 도감처럼 모아 보여 줘요.",
       "package": "com.khcompany.birthdaytwin",
       "public": true,
-      "web": "https://kwanghyeon-cpu.github.io/datebook/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/birthdaytwin.png"
+      "web": "https://khcompany.app/datebook/",
+      "icon": "https://khcompany.app/icons/birthdaytwin.png"
     },
     "trifortune": {
       "name": "교집합 운세",
@@ -180,7 +180,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.trifortune",
       "public": true,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/trifortune.png"
+      "icon": "https://khcompany.app/icons/trifortune.png"
     },
     "footprintmap": {
       "name": "발자국지도",
@@ -190,7 +190,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.fogmap",
       "public": true,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/footprintmap.png"
+      "icon": "https://khcompany.app/icons/footprintmap.png"
     },
     "hanmadi": {
       "name": "오늘의 한마디",
@@ -198,7 +198,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.hanmadi",
       "public": true,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/hanmadi.png"
+      "icon": "https://khcompany.app/icons/hanmadi.png"
     },
     "survivalkit": {
       "name": "생존키트",
@@ -206,7 +206,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.survivalkit",
       "public": true,
       "web": "https://survivalkit-f00fa.web.app/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/survivalkit.png"
+      "icon": "https://khcompany.app/icons/survivalkit.png"
     },
     "uselessdamoa": {
       "name": "쓸모없음 다모아",
@@ -215,8 +215,8 @@ const RELATED_APPS_FALLBACK = {
       "tagline_en": "Pet a rock or press a button that does nothing: 10 useless things in one app.",
       "package": "com.khcompany.uselessdamoa",
       "public": true,
-      "web": "https://kwanghyeon-cpu.github.io/uselessdamoa/",
-      "icon": "https://kwanghyeon-cpu.github.io/icons/uselessdamoa.png"
+      "web": "https://khcompany.app/uselessdamoa/",
+      "icon": "https://khcompany.app/icons/uselessdamoa.png"
     },
     "miyong": {
       "name": "그만 삐지고 화해하기",
@@ -224,7 +224,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.miyong",
       "public": true,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/miyong-icon.png"
+      "icon": "https://khcompany.app/miyong-icon.png"
     },
     "fivelines": {
       "name": "30자기록",
@@ -234,7 +234,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.fivelines",
       "public": false,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/fivelines.png"
+      "icon": "https://khcompany.app/icons/fivelines.png"
     },
     "bookfinder": {
       "name": "책길",
@@ -242,7 +242,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.bookfinder",
       "public": true,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/bookfinder.png"
+      "icon": "https://khcompany.app/icons/bookfinder.png"
     },
     "geonneo": {
       "name": "건너건너",
@@ -252,7 +252,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.geonneo",
       "public": false,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/geonneo.png"
+      "icon": "https://khcompany.app/icons/geonneo.png"
     },
     "wheretomeet": {
       "name": "어디서볼까",
@@ -260,7 +260,7 @@ const RELATED_APPS_FALLBACK = {
       "package": "com.khcompany.wheretomeet",
       "public": false,
       "web": null,
-      "icon": "https://kwanghyeon-cpu.github.io/icons/wheretomeet.png"
+      "icon": "https://khcompany.app/icons/wheretomeet.png"
     }
   },
   "rules": {

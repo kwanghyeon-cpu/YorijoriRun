@@ -157,7 +157,7 @@ More from the same developer: Lane Dash — race through retro pixel-art cities 
 ## 연락처·개인정보
 
 - 개인정보처리방침: `privacy-policy.md` 내용을 인터넷 주소로 올려야 합니다(예: GitHub Pages).
-  주소: https://kwanghyeon-cpu.github.io/YorijoriRun/privacy-policy (GitHub Pages, 2026-11-20 공개).
+  주소: https://khcompany.app/YorijoriRun/privacy-policy (GitHub Pages, 2026-11-20 공개).
 - 이메일: 방침의 문의처와 같은 주소를 쓰면 됩니다.
 
 ## 콘텐츠 등급·데이터 보안·광고 ID 등 정책 답변

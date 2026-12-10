@@ -115,4 +115,4 @@ AI와 함께 만들면서 가장 도움이 된 건 "숫자를 감으로 정하�
 난이도, 새 캐릭터, 새 도시, 무엇이든 의견을 기다려요.
 
 - 📲 Google Play에서 '요리조리 런' 검색
-- 🌐 웹: https://kwanghyeon-cpu.github.io/YorijoriRun/web/
+- 🌐 웹: https://khcompany.app/YorijoriRun/web/

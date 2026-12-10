@@ -76,7 +76,7 @@ function vibrateFor(event) {
 }
 
 // Share links — keep in sync with GameUi.kt.
-const WEB_PLAY_URL = 'https://kwanghyeon-cpu.github.io/YorijoriRun/web/';
+const WEB_PLAY_URL = 'https://khcompany.app/YorijoriRun/web/';
 const STORE_URL = 'https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun';
 
 // Completed runs today (resets at local midnight), shown on the game-over card.

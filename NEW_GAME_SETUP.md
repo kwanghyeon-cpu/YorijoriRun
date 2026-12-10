@@ -41,7 +41,7 @@ node tools/rename-project.cjs YorijoriRun 새이름 "요리조리 런" "새 이�
 5. **서명** (끝남, 2026-11-20): 이 게임 전용 새 업로드 키 `keystore/yorijorirun-release.jks`(별칭 `yorijorirun`, CN=KH Company)와
    `keystore.properties`. 둘 다 커밋 안 되니 따로 백업하세요.
 6. **GitHub / 웹** (끝남, 2026-11-20): 공개 저장소 https://github.com/kwanghyeon-cpu/YorijoriRun 에 master를 올리고 Pages를 켰습니다.
-   웹 게임 https://kwanghyeon-cpu.github.io/YorijoriRun/web/ (앱 공유 문구의 `WEB_PLAY_URL`), 개인정보처리방침 https://kwanghyeon-cpu.github.io/YorijoriRun/privacy-policy .
+   웹 게임 https://khcompany.app/YorijoriRun/web/ (앱 공유 문구의 `WEB_PLAY_URL`), 개인정보처리방침 https://khcompany.app/YorijoriRun/privacy-policy .
    웹 순위표는 Firebase에 **웹 앱도 등록**해서 `web/js/leaderboard.js`의 `REPLACE_ME`(apiKey, appId 등)를 채워야 동작합니다.
 
 ## 교체할 그림·소리

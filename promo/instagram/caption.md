@@ -6,7 +6,7 @@
 
 게시 전 확인:
 - Google Play 심사가 끝나 스토어에 실제로 보이는지 먼저 확인한다(2026-12-07 프로덕션 제출).
-- "프로필 링크"는 웹 게임 주소 https://kwanghyeon-cpu.github.io/YorijoriRun/web/ 로 걸어 둔다.
+- "프로필 링크"는 웹 게임 주소 https://khcompany.app/YorijoriRun/web/ 로 걸어 둔다.
   Play 스토어 주소: https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun
 - 게시물 1(홍보)을 먼저 올리고, 며칠 뒤 게시물 2(개발기)를 올리면 좋다.
 - ✍️ 표시는 직접 겪은 이야기로 채우거나 지우는 자리다.

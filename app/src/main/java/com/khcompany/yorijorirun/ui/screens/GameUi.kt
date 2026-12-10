@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.khcompany.yorijorirun.ui.components.GameIcon
 import com.khcompany.yorijorirun.ui.components.vector
 
-private const val WEB_PLAY_URL = "https://kwanghyeon-cpu.github.io/YorijoriRun/web/"
+private const val WEB_PLAY_URL = "https://khcompany.app/YorijoriRun/web/"
 private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun"
 
 internal fun shareScore(context: Context, score: Int, best: Int, cityName: String) {
