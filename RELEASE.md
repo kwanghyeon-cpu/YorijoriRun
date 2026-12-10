@@ -304,7 +304,7 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 0. **진행 기록 (2026-12-08)**
    - AdMob 요리조리 런을 Play 스토어 앱(`com.khcompany.yorijorirun`)과 연결함. PC용(Google Play 게임즈) 항목은 고르지 않음.
    - 앱 인증이 "Play 등록정보에 개발자 웹사이트 없음"으로 실패해서, Play Console `스토어 설정 > 스토어 등록정보 연락처 세부정보`의 웹사이트를 Lane Dash와 같은 `https://kwanghyeon-cpu.github.io`로 넣고 게시함(app-ads.txt가 그 맨 위에 있음).
-   - 남은 일: Play에 웹사이트가 반영된 뒤(보통 1시간 안) AdMob `앱 > 요리조리 런`에서 앱 인증 **업데이트 확인**을 다시 누르고, 상태가 "준비됨"이 되는지 봅니다.
+   - 2026-12-10 확인: AdMob 앱 설정에서 앱 인증 "확인됨", 승인 상태 "준비됨". 광고 게재 제한이 풀렸습니다.
 
    **다음 출시 때 Play Console 주소 바꾸기 (2026-12-10 도메인 이전)**
    - 개발자 사이트가 `https://khcompany.app`으로 옮겨 갔습니다. 옛 `kwanghyeon-cpu.github.io` 주소는 301로 새 주소에 이어져서 지금은 그대로 동작합니다.
