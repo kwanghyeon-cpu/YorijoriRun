@@ -9,7 +9,7 @@ const RELATED_APPS_KEY = 'yorijori_run_related_apps';
 const RELATED_APPS_DAY_MS = 24 * 60 * 60 * 1000;
 const RELATED_APPS_FALLBACK = {
   "version": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-10",
   "about": "KH Company 앱끼리 서로 소개하기 위한 목록. 앱과 웹은 이 파일을 읽어 '함께 쓰면 좋은 앱'을 보여 준다. 관리: kwanghyeon-cpu.github.io 저장소.",
   "developerPage": "https://play.google.com/store/apps/dev?id=5023880941396464177",
   "portfolio": "https://khcompany.app/",
@@ -52,7 +52,8 @@ const RELATED_APPS_FALLBACK = {
       "title": "날짜·운세",
       "apps": [
         "birthdaytwin",
-        "trifortune"
+        "trifortune",
+        "dreamtarot"
       ]
     },
     {
@@ -81,6 +82,14 @@ const RELATED_APPS_FALLBACK = {
         "fivelines",
         "onepagelife"
       ]
+    },
+    {
+      "id": "relation",
+      "title": "직장인·관계",
+      "apps": [
+        "geonneo",
+        "gyeongjo"
+      ]
     }
   ],
   "apps": {
@@ -100,7 +109,7 @@ const RELATED_APPS_FALLBACK = {
       "name_en": "Yorijori Run",
       "tagline_en": "Dodge bikes and dogs as you weave down a city trail.",
       "package": "com.khcompany.yorijorirun",
-      "public": false,
+      "public": true,
       "web": "https://khcompany.app/YorijoriRun/web/",
       "icon": "https://khcompany.app/icons/yorijorirun.png"
     },
@@ -136,7 +145,7 @@ const RELATED_APPS_FALLBACK = {
       "name_en": "Jeolttara",
       "tagline_en": "1,004 Korean temples and the walks that lead to them, with distance and time.",
       "package": "com.khcompany.templetrail",
-      "public": false,
+      "public": true,
       "web": "https://khcompany.app/jeolttara-web/",
       "icon": "https://khcompany.app/icons/jeolttara.png"
     },
@@ -167,6 +176,8 @@ const RELATED_APPS_FALLBACK = {
     "birthdaytwin": {
       "name": "날짜도감",
       "tagline": "같은 날 태어난 사람과 그날 일어난 일을 도감처럼 모아 보여 줘요.",
+      "name_en": "DateBook",
+      "tagline_en": "Who was born on your birthday, what happened that day, and the weather.",
       "package": "com.khcompany.birthdaytwin",
       "public": true,
       "web": "https://khcompany.app/datebook/",
@@ -203,6 +214,8 @@ const RELATED_APPS_FALLBACK = {
     "survivalkit": {
       "name": "생존키트",
       "tagline": "아내·팀장님·애인에게 쓸 그럴듯한 변명과 핑계를 AI가 써 주고 생존 확률까지 계산해 줘요.",
+      "name_en": "K-Excuse",
+      "tagline_en": "Korean-style AI excuses with approval stamps, apology letters and survival odds.",
       "package": "com.khcompany.survivalkit",
       "public": true,
       "web": "https://survivalkit-f00fa.web.app/",
@@ -232,7 +245,7 @@ const RELATED_APPS_FALLBACK = {
       "name_en": "THIRTY LOG",
       "tagline_en": "One line and one photo a day, turned into a card and restyled with AI.",
       "package": "com.khcompany.fivelines",
-      "public": false,
+      "public": true,
       "web": null,
       "icon": "https://khcompany.app/icons/fivelines.png"
     },
@@ -253,6 +266,24 @@ const RELATED_APPS_FALLBACK = {
       "public": false,
       "web": null,
       "icon": "https://khcompany.app/icons/geonneo.png"
+    },
+    "gyeongjo": {
+      "name": "경조사 장부",
+      "tagline": "축의금·조의금, 누구에게 얼마 받고 보냈는지 바로 찾아 주는 경조사 기록장이에요.",
+      "package": "com.khcompany.gyeongjo",
+      "public": false,
+      "web": null,
+      "icon": "https://khcompany.app/icons/gyeongjo.png"
+    },
+    "dreamtarot": {
+      "name": "꿈결 타로",
+      "tagline": "타로 카드를 뽑거나 간밤의 꿈을 적으면 AI가 다정하게 풀이해 줘요.",
+      "name_en": "Dream Tarot",
+      "tagline_en": "Draw tarot cards and explore your dreams with warm, easy-to-read AI readings.",
+      "package": "com.khcompany.dreamtarot",
+      "public": false,
+      "web": null,
+      "icon": "https://khcompany.app/icons/dreamtarot.png"
     },
     "wheretomeet": {
       "name": "어디서볼까",
