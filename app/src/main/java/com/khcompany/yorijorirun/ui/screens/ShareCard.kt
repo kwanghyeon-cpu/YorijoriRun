@@ -102,8 +102,8 @@ private fun drawCard(context: Context, info: ShareCardInfo): Bitmap {
     }
     paint.shader = LinearGradient(
         0f, 0f, 0f, CARD_H.toFloat(),
-        intArrayOf(0xCC120B22.toInt(), 0x66120B22, 0xE6120B22.toInt()),
-        floatArrayOf(0f, 0.45f, 1f),
+        intArrayOf(0xCC120B22.toInt(), 0x66120B22, 0xCC120B22.toInt(), 0xE6120B22.toInt()),
+        floatArrayOf(0f, 0.45f, 0.7f, 1f),
         Shader.TileMode.CLAMP,
     )
     canvas.drawRect(0f, 0f, CARD_W.toFloat(), CARD_H.toFloat(), paint)

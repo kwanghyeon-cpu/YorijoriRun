@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://khcompany.app/YorijoriRun/web/assets/pwa/og_image.jpg" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.css" />
-<link rel="stylesheet" href="style.css?v=27" />
+<link rel="stylesheet" href="style.css?v=28" />
 </head>
 <body>
 
@@ -46,6 +46,11 @@
         <p class="subtitle" data-i18n="home_subtitle">도시 산책로를 요리조리 달려요</p>
         <p id="home-best" class="best-text"></p>
         <button id="btn-play" class="btn btn-primary btn-big">PLAY</button>
+        <!-- Today's challenge: same city, character and road for everybody (daily.js). -->
+        <button id="btn-daily" class="btn daily-btn">
+          <span class="daily-btn-title"><span data-icon="calendar"></span><span data-i18n="daily_challenge">오늘의 도전</span></span>
+          <span id="daily-detail" class="daily-btn-detail"></span>
+        </button>
       </div>
     </section>
 
@@ -94,6 +99,18 @@
         <button id="btn-lane-right" class="lane-btn hw-btn" aria-label="오른쪽 차선" data-i18n-attr="aria-label:lane_right"><span data-icon="caretRight"></span></button>
       </div>
       <button id="btn-pause" class="lane-btn pause-btn" aria-label="일시정지" data-i18n-attr="aria-label:pause_title"><span data-icon="pause"></span></button>
+      <!-- Shown once, before the very first run (mirrors TutorialOverlay in GameUi.kt). -->
+      <div id="tutorial-overlay" class="overlay hidden">
+        <div class="pause-card tutorial-card">
+          <h2 class="pause-title" data-i18n="tutorial_title">이렇게 달려요</h2>
+          <p class="tutorial-tip"><span data-icon="handTap" class="tip-move"></span><span data-i18n="tutorial_move"></span></p>
+          <p class="tutorial-tip"><span data-icon="waterBottle" class="tip-water"></span><span data-i18n="tutorial_stamina"></span></p>
+          <p class="tutorial-tip"><span data-icon="trophy" class="tip-near"></span><span data-i18n="tutorial_near"></span></p>
+          <p class="tutorial-tip"><span data-icon="shield" class="tip-shield"></span><span data-i18n="tutorial_items"></span></p>
+          <button id="btn-tutorial-start" class="btn btn-primary overlay-btn"><span data-icon="play"></span><span data-i18n="tutorial_start">출발!</span></button>
+        </div>
+      </div>
+
       <p class="controls-hint" data-i18n="controls_hint">← / → 키나 버튼으로 한 차선씩 이동, P 키로 일시정지</p>
 
       <div id="pause-overlay" class="overlay hidden">
@@ -110,6 +127,7 @@
       <div id="gameover-overlay" class="overlay hidden">
         <div class="overlay-card">
           <div class="overlay-col overlay-col-info">
+            <p id="gameover-daily" class="gameover-daily hidden"><span data-icon="calendar"></span><span data-i18n="daily_challenge">오늘의 도전</span></p>
             <h2 class="gameover-title">GAME OVER</h2>
             <p id="gameover-reason" class="gameover-reason"></p>
             <p id="gameover-score" class="gameover-score"></p>
@@ -120,7 +138,7 @@
           </div>
           <div class="overlay-col overlay-col-actions">
             <div id="gameover-qualify" class="qualify-block hidden">
-              <p class="qualify-badge"><span data-icon="trophy"></span><span data-i18n="top10_in">TOP 10 진입!</span></p>
+              <p class="qualify-badge"><span data-icon="trophy"></span><span id="qualify-text" data-i18n="top10_in">TOP 10 진입!</span></p>
               <input id="score-name-input" class="name-input" type="text" maxlength="12" placeholder="이름 입력" data-i18n-attr="placeholder:name_hint" />
               <button id="btn-submit-score" class="btn btn-primary overlay-btn" data-i18n="submit">등록하기</button>
             </div>
@@ -142,7 +160,12 @@
     <section id="screen-leaderboard" class="screen">
       <div class="select-header">
         <h2>TOP 10</h2>
-        <p class="leaderboard-subtitle" data-i18n="leaderboard_title">전체 순위</p>
+        <div class="board-tabs" role="tablist">
+          <button class="board-tab" role="tab" data-board="ALL_TIME" data-i18n="tab_all_time">전체</button>
+          <button class="board-tab" role="tab" data-board="WEEKLY" data-i18n="tab_weekly">이번 주</button>
+          <button class="board-tab" role="tab" data-board="DAILY" data-i18n="daily_challenge">오늘의 도전</button>
+        </div>
+        <p id="leaderboard-subtitle" class="leaderboard-subtitle" data-i18n="leaderboard_title">전체 순위</p>
       </div>
       <div id="leaderboard-list" class="leaderboard-list"></div>
       <div id="leaderboard-related" class="related-section hidden"></div>
@@ -175,20 +198,22 @@
 
   </div>
 
-  <script src="js/i18n.js?v=2"></script>
+  <script src="js/i18n.js?v=3"></script>
   <script src="js/catalog.js?v=22"></script>
+  <script src="js/daily.js?v=1"></script>
   <script src="js/sprite-frames.js?v=3"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/related-apps.js?v=6"></script>
   <!-- Same Firebase project as the Android app (yorijori-run), so scores set here land
        in the same shared "scores_yorijorirun" collection / leaderboard. -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="js/leaderboard.js?v=5"></script>
+  <script src="js/leaderboard.js?v=6"></script>
   <script src="js/audio.js?v=10"></script>
   <script src="js/art.js?v=2"></script>
-  <script src="js/highway-engine.js?v=26"></script>
+  <script src="js/highway-engine.js?v=27"></script>
   <script src="js/highway-render.js?v=23"></script>
-  <script src="js/main.js?v=32"></script>
+  <script src="js/share-card.js?v=1"></script>
+  <script src="js/main.js?v=33"></script>
 </body>
 </html>

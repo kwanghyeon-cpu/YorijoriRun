@@ -426,3 +426,61 @@ html, body {
 #screen-game .pause-btn { left: 50%; transform: translateX(-50%); bottom: 32px; }
 /* The hint sits under the HUD (not on the car) and fades out a few seconds into the run. */
 #screen-game .controls-hint { left: 0; right: 0; top: 176px; bottom: auto; text-align: center; transition: opacity 0.6s; }
+
+/* ---------- DAILY CHALLENGE (home button, game-over badge) ---------- */
+.daily-btn {
+  margin-top: 12px;
+  width: 72%;
+  padding: 8px 12px;
+  background: rgba(18,11,34,0.62);
+  color: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.daily-btn-title { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }
+.daily-btn-title .ico { width: 18px; height: 18px; }
+.daily-btn-detail { font-size: 12px; font-weight: normal; letter-spacing: 0; color: rgba(255,255,255,0.85); }
+.daily-btn-detail:empty { display: none; }
+#btn-play { margin-top: auto; }
+#screen-home .best-text { margin-bottom: auto; }
+.gameover-daily { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: bold; margin: 0 0 4px; font-size: 14px; }
+.gameover-daily.hidden { display: none; }
+.gameover-daily .ico { width: 16px; height: 16px; }
+
+/* ---------- LEADERBOARD TABS AND CHARACTER FACES ---------- */
+.board-tabs { display: flex; gap: 6px; margin-top: 10px; }
+.board-tab {
+  flex: 1;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 8px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(244,239,255,0.25);
+  background: transparent;
+  color: rgba(244,239,255,0.7);
+  cursor: pointer;
+}
+.board-tab[aria-selected="true"] { background: var(--primary); color: #1D1233; border-color: var(--primary); }
+.leaderboard-subtitle { margin-top: 8px; font-size: 13px; }
+.leaderboard-list { height: calc(100% - 290px); }
+#screen-leaderboard:has(#leaderboard-related:not(.hidden)) .leaderboard-list { height: calc(100% - 390px); }
+.leaderboard-face {
+  width: 34px; height: 34px; flex: none;
+  border-radius: 50%;
+  margin-right: 10px;
+  background: var(--bg) no-repeat center top / 100% auto;
+}
+
+/* ---------- FIRST-RUN TUTORIAL ---------- */
+.tutorial-card { text-align: left; width: min(360px, 88%); }
+.tutorial-card .pause-title { text-align: center; }
+.tutorial-tip { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 15px; color: var(--on-bg); }
+.tutorial-tip > [data-icon] { flex: none; }
+.tutorial-tip .ico { width: 26px; height: 26px; }
+.tip-move { color: var(--primary); }
+.tip-water { color: #4FC3F7; }
+.tip-near { color: var(--secondary); }
+.tip-shield { color: #7FDBFF; }

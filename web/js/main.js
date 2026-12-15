@@ -37,7 +37,37 @@ const state = {
   selectedCityId: CITIES[0].id,
   selectedCarId: CARS[0].id,
   highScore: Number(localStorage.getItem(HIGH_SCORE_KEY) || 0),
+  // Today's challenge while one is being played (fixed city, character and dice), else null.
+  daily: null,
 };
+
+// The city and character of the current run: the daily challenge's, or the ones picked on the select screens.
+function currentCityId() { return state.daily ? state.daily.cityId : state.selectedCityId; }
+function currentRideId() { return state.daily ? state.daily.rideId : state.selectedCarId; }
+
+// ---------- DAILY CHALLENGE ----------
+// Best score in today's challenge on this device; mirrors KEY_DAILY_DAY / KEY_DAILY_BEST in GameSessionViewModel.kt.
+const DAILY_DAY_KEY = 'yorijori_run_daily_day';
+const DAILY_BEST_KEY = 'yorijori_run_daily_best';
+function todaysChallenge() { return dailyChallenge(utcDayKey(Date.now())); }
+function dailyBest(dayKey) {
+  return localStorage.getItem(DAILY_DAY_KEY) === dayKey ? Number(localStorage.getItem(DAILY_BEST_KEY) || 0) : 0;
+}
+
+// The current run's server id (leaderboard.js startRun); weekly and daily boards need it.
+let currentRunId = null;
+let runStartPromise = Promise.resolve(null);
+function registerRun() {
+  currentRunId = null;
+  const ride = currentRideId();
+  const day = state.daily ? state.daily.dayKey : null;
+  const promise = startRun(ride, day);
+  runStartPromise = promise;
+  promise.then((id) => { if (runStartPromise === promise) currentRunId = id; });
+}
+
+// First-run tutorial (mirrors FirstRunTutorial in GameUi.kt).
+const TUTORIAL_KEY = 'yorijori_run_tutorial_seen';
 
 // Bump this whenever an asset file is replaced in place (same filename, new pixels) — the
 // dev server sends no cache-control headers, so browsers otherwise keep serving stale
@@ -102,6 +132,13 @@ function showScreen(id) {
 }
 
 function reportScore(score) {
+  if (state.daily) {
+    if (score > dailyBest(state.daily.dayKey)) {
+      localStorage.setItem(DAILY_DAY_KEY, state.daily.dayKey);
+      localStorage.setItem(DAILY_BEST_KEY, String(score));
+    }
+    return;
+  }
   if (score > state.highScore) {
     state.highScore = score;
     localStorage.setItem(HIGH_SCORE_KEY, String(score));
@@ -153,11 +190,22 @@ sfxVolumeInput.addEventListener('input', () => {
 // ---------- HOME ----------
 function refreshHomeBest() {
   document.getElementById('home-best').textContent = state.highScore > 0 ? `BEST  ${state.highScore}` : '';
+  const today = todaysChallenge();
+  const best = dailyBest(today.dayKey);
+  document.getElementById('daily-detail').textContent =
+    `${t('city_' + today.cityId)} · ${t('ride_' + today.rideId)}` + (best > 0 ? '  ·  ' + t('daily_best', best) : '');
 }
 
 document.getElementById('btn-play').addEventListener('click', () => {
   audio.unlock();
+  state.daily = null;
   showScreen('screen-city');
+});
+
+document.getElementById('btn-daily').addEventListener('click', () => {
+  audio.unlock();
+  state.daily = todaysChallenge();
+  startGame();
 });
 
 // ---------- CITY SELECT ----------
@@ -269,15 +317,22 @@ function startGame() {
     audio.play(event);
     vibrateFor(event);
   });
-  engine.start(state.selectedCarId);
-  lastNearMissCount = 0;
-  lateToastShown = false;
   audio.startBgm();
-
-  lastFrameTime = performance.now();
-  if (rafId) cancelAnimationFrame(rafId);
-  rafId = requestAnimationFrame(loop);
+  if (!localStorage.getItem(TUTORIAL_KEY)) {
+    // First run ever: the road waits behind the tutorial card until the player starts.
+    document.getElementById('tutorial-overlay').classList.remove('hidden');
+    if (rafId) cancelAnimationFrame(rafId);
+    drawHighwayFrame(ctx, canvas.width, canvas.height, engine, cityById(currentCityId()), carById(currentRideId()), images);
+    return;
+  }
+  restartRun();
 }
+
+document.getElementById('btn-tutorial-start').addEventListener('click', () => {
+  localStorage.setItem(TUTORIAL_KEY, '1');
+  document.getElementById('tutorial-overlay').classList.add('hidden');
+  restartRun();
+});
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
@@ -288,7 +343,7 @@ function loop(now) {
     if (!engine.paused) updateFxQuality(dt, engine.elapsedSeconds);
   }
 
-  drawHighwayFrame(ctx, canvas.width, canvas.height, engine, cityById(state.selectedCityId), carById(state.selectedCarId), images);
+  drawHighwayFrame(ctx, canvas.width, canvas.height, engine, cityById(currentCityId()), carById(currentRideId()), images);
   updateHud();
 
   if (engine.status === 'GAME_OVER') {
@@ -331,7 +386,7 @@ function updateHud() {
   document.getElementById('btn-pause').classList.toggle('hidden', engine.status !== 'RUNNING' || engine.paused);
   document.getElementById('pause-overlay').classList.toggle('hidden', !(engine.status === 'RUNNING' && engine.paused));
   document.getElementById('hud-score').textContent = `SCORE ${engine.score}`;
-  document.getElementById('hud-best').textContent = `BEST ${state.highScore}`;
+  document.getElementById('hud-best').textContent = `BEST ${bestToBeat()}`;
 }
 
 // Score from the run that just ended, plus what (if anything) got submitted for it — lets
@@ -340,15 +395,25 @@ function updateHud() {
 let lastRunScore = 0;
 let justSubmittedName = null;
 
+/** The best to beat on screen: the high score, or today's best in the daily challenge. */
+function bestToBeat() { return state.daily ? dailyBest(state.daily.dayKey) : state.highScore; }
+
+/** The boards a finished run is ranked on (mirrors boardsForCurrentRun in GameSessionViewModel.kt). */
+function boardsForCurrentRun() {
+  return state.daily ? [dailyBoard(state.daily.dayKey)] : [BOARD_ALL_TIME, weeklyBoard()];
+}
+
 function showGameOver() {
   lastRunScore = engine.score;
   justSubmittedName = null;
+  const bestBefore = bestToBeat();
   reportScore(engine.score);
+  document.getElementById('gameover-daily').classList.toggle('hidden', !state.daily);
   document.getElementById('gameover-reason').textContent =
     engine.gameOverReason === 'FUEL_EMPTY' ? t('gameover_stamina') : t('gameover_bumped');
   document.getElementById('gameover-score').textContent = `SCORE ${engine.score}`;
   document.getElementById('gameover-best').textContent =
-    engine.score >= state.highScore ? 'NEW BEST!' : `BEST ${state.highScore}`;
+    engine.score >= bestBefore ? 'NEW BEST!' : `BEST ${bestBefore}`;
   document.getElementById('gameover-stats').textContent =
     t('gameover_stats', Math.floor(engine.elapsedSeconds), engine.nearMissCount, engine.fuelCollected);
   document.getElementById('gameover-plays').textContent = t('plays_today', recordPlayAndGetToday());
@@ -365,39 +430,51 @@ function showGameOver() {
   renderRelatedGameLink(document.getElementById('gameover-related'));
 
   const score = engine.score;
-  // Same rule as qualifiesForTop in leaderboard.js, but keeping the list lets us also say
-  // how far a non-qualifying run was from the TOP 10 cutoff.
-  fetchTopScores(10)
-    .then(top => {
+  const boards = boardsForCurrentRun();
+  // Each board's TOP 10; weekly and daily entries need the run registered on the server.
+  Promise.all(boards.map(b => fetchTopScores(b).catch(e => { console.error('fetchTopScores failed', e); return null; })))
+    .then(async tops => {
+      await runStartPromise;
       if (score !== lastRunScore) return; // a retry/new run started while this was in flight
-      const qualifies = top.length < 10 || score > top[top.length - 1].score;
-      if (qualifies) {
+      const made = boards
+        .filter((b, i) => tops[i] && qualifiesForTop(tops[i], score) && (currentRunId || b.kind === 'ALL_TIME'))
+        .map(b => b.kind);
+      if (made.length > 0) {
+        document.getElementById('qualify-text').textContent =
+          t(made.includes('DAILY') ? 'daily_top10_in' : made.includes('ALL_TIME') ? 'top10_in' : 'weekly_top10_in');
         qualifyBlock.classList.remove('hidden');
         audio.play('NEW_BEST');
-      } else {
-        document.getElementById('gameover-top').textContent =
-          t('top10_gap', top[top.length - 1].score - score + 1);
+      } else if (tops[0]) {
+        const gap = pointsToTop(tops[0], score);
+        if (gap !== null) document.getElementById('gameover-top').textContent = t(state.daily ? 'daily_top10_gap' : 'top10_gap', gap);
       }
-    })
-    .catch(e => console.error('fetchTopScores failed', e));
+    });
 }
 
 document.getElementById('btn-share').addEventListener('click', async () => {
   const best = Math.max(state.highScore, lastRunScore);
-  const city = cityById(state.selectedCityId);
-  const text = t('share_text', lastRunScore, t('city_' + city.id), best, WEB_PLAY_URL, STORE_URL);
-  const btn = document.getElementById('btn-share');
-  const label = btn.querySelector('.btn-label');
+  const car = carById(currentRideId());
+  const cityName = t('city_' + currentCityId());
+  const text = state.daily
+    ? t('share_text_daily', lastRunScore, cityName, WEB_PLAY_URL, STORE_URL)
+    : t('share_text', lastRunScore, cityName, best, WEB_PLAY_URL, STORE_URL);
+  const label = document.getElementById('btn-share').querySelector('.btn-label');
   try {
-    if (navigator.share) {
-      await navigator.share({ text });
-    } else {
-      await navigator.clipboard.writeText(text);
+    const result = await shareScoreCard({
+      score: lastRunScore,
+      cityName,
+      rideName: t('ride_' + car.id),
+      daily: !!state.daily,
+      riderSrc: (car.frontSprite || car.rearSprite) + '?v=' + ASSET_VERSION,
+      logoSrc: I18N_LANG === 'en' ? 'assets/ui/title_logo_en.png?v=1' : 'assets/ui/title_logo.png?v=1',
+      sceneSrc: 'assets/ui/home_portrait.png?v=6',
+    }, text);
+    if (result === 'copied') {
       label.textContent = t('copied');
       setTimeout(() => { label.textContent = t('share'); }, 1500);
     }
   } catch (e) {
-    if (e && e.name !== 'AbortError') console.error('share failed', e);
+    console.error('share failed', e);
   }
 });
 
@@ -407,8 +484,10 @@ document.getElementById('btn-submit-score').addEventListener('click', () => {
   const score = lastRunScore;
   submitBtn.disabled = true;
   submitBtn.textContent = t('submitting');
-  submitScore(name, score)
-    .then(cleanName => { justSubmittedName = cleanName; })
+  const boards = boardsForCurrentRun();
+  justSubmittedName = cleanScoreName(name); // highlighted even if one board refused it
+  runStartPromise
+    .then(() => submitScore(name, score, currentRideId(), currentRunId, boards))
     .catch(e => console.error('submitScore failed', e))
     .finally(() => {
       document.getElementById('gameover-overlay').classList.add('hidden');
@@ -428,7 +507,8 @@ document.getElementById('btn-retry').addEventListener('click', () => {
 });
 
 function restartRun() {
-  engine.start(state.selectedCarId);
+  engine.start(currentRideId(), state.daily ? state.daily.seed : null);
+  registerRun();
   lastNearMissCount = 0;
   lateToastShown = false;
   lastFrameTime = performance.now();
@@ -476,39 +556,72 @@ function goHome() {
 }
 
 // ---------- LEADERBOARD ----------
+// Three tabs (all time, this week, today's challenge); rows show the character's face. Mirrors LeaderboardScreen.kt.
+let leaderboardKind = 'ALL_TIME';
+let leaderboardHighlight = { name: null, score: null, kind: null };
+
 function showLeaderboardScreen(highlightName, highlightScore) {
   showScreen('screen-leaderboard');
   renderRelatedAppsSection(document.getElementById('leaderboard-related'));
+  const kind = state.daily ? 'DAILY' : 'ALL_TIME';
+  leaderboardHighlight = { name: highlightName, score: highlightScore, kind };
+  renderLeaderboard(kind);
+}
+
+function renderLeaderboard(kind) {
+  leaderboardKind = kind;
+  document.querySelectorAll('.board-tab').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.board === kind)));
+  const today = todaysChallenge();
+  document.getElementById('leaderboard-subtitle').textContent =
+    kind === 'WEEKLY' ? t('weekly_subtitle')
+      : kind === 'DAILY' ? t('daily_board_subtitle', t('city_' + today.cityId), t('ride_' + today.rideId))
+        : t('leaderboard_title');
+  const board = kind === 'WEEKLY' ? weeklyBoard() : kind === 'DAILY' ? dailyBoard(today.dayKey) : BOARD_ALL_TIME;
   const list = document.getElementById('leaderboard-list');
   list.innerHTML = '<div class="leaderboard-status">' + t('loading') + '</div>';
 
-  fetchTopScores(10)
+  fetchTopScores(board)
     .then(entries => {
+      if (leaderboardKind !== kind) return; // another tab was picked meanwhile
       if (entries.length === 0) {
         list.innerHTML = '<div class="leaderboard-status">' + t('leaderboard_empty') + '</div>';
         return;
       }
       list.innerHTML = '';
+      const h = leaderboardHighlight;
       entries.forEach((entry, index) => {
         const rank = index + 1;
         const row = document.createElement('div');
-        const highlighted = highlightName != null && entry.name === highlightName && entry.score === highlightScore;
+        const highlighted = h.kind === kind && h.name != null && entry.name === h.name && entry.score === h.score;
         row.className = 'leaderboard-row' + (highlighted ? ' highlighted' : '');
         row.innerHTML = `
           <span class="leaderboard-rank${rank <= 3 ? ' rank-' + rank : ''}">#${rank}</span>
+          <span class="leaderboard-face"></span>
           <span class="leaderboard-name"></span>
           <span class="leaderboard-score"></span>
         `;
+        const car = entry.ride ? CARS.find(c => c.id === entry.ride) : null;
+        const face = row.querySelector('.leaderboard-face');
+        if (car) {
+          face.style.backgroundImage = `url('${car.frontSprite || car.rearSprite}?v=${ASSET_VERSION}')`;
+          face.setAttribute('role', 'img');
+          face.setAttribute('aria-label', t('ride_' + car.id));
+        }
         row.querySelector('.leaderboard-name').textContent = entry.name;
         row.querySelector('.leaderboard-score').textContent = entry.score;
         list.appendChild(row);
       });
     })
     .catch(e => {
+      if (leaderboardKind !== kind) return;
       console.error('fetchTopScores failed', e);
       list.innerHTML = '<div class="leaderboard-status">' + t('leaderboard_error') + '</div>';
     });
 }
+
+document.querySelectorAll('.board-tab').forEach(tab => {
+  tab.addEventListener('click', () => renderLeaderboard(tab.dataset.board));
+});
 
 document.getElementById('btn-leaderboard-home').addEventListener('click', () => {
   refreshHomeBest();
