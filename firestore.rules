@@ -2,24 +2,103 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // A leaderboard entry is just {name, score}; entries are never edited or deleted.
-    function validEntry() {
-      return request.resource.data.keys().hasOnly(['name', 'score'])
-          && request.resource.data.name is string
-          && request.resource.data.name.size() >= 1
-          && request.resource.data.name.size() <= 12
-          && request.resource.data.score is int
-          && request.resource.data.score >= 0
-          && request.resource.data.score <= 1000000;
+    // ---- Shared checks ----
+
+    // The four characters (GameCatalog.cars in Model.kt, CARS in web/js/catalog.js).
+    function validRide(ride) {
+      return ride in ['jogging', 'bicycle', 'inline', 'kickboard'];
     }
 
-    // Global leaderboard (also used by the web version). The app only ever (a) reads the top N scores
-    // and (b) adds a new {name, score} entry.
+    function validName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 12;
+    }
+
+    function validDayKey(key) {
+      return key is string && key.matches('^20[0-9]{6}$');
+    }
+
+    // A "YYYYMMDD" key (a UTC calendar day) as that day's midnight, UTC.
+    function dayStart(key) {
+      return timestamp.date(int(key[0:4]), int(key[4:6]), int(key[6:8]));
+    }
+
+    function runDoc(runId) {
+      return get(/databases/$(database)/documents/runs_yorijorirun/$(runId));
+    }
+
+    // Speed check: no run earns points faster than 250 a second (the best planner bot in
+    // tools/difficulty-planner.mjs makes about 115; the rest is room for a near-miss hunter) plus a small
+    // allowance. Both clocks are the server's: the run document gets the server time when the run starts
+    // and the score is checked at submit time, so a client can't claim a long run it didn't play.
+    function plausibleScore(score, run) {
+      return score is int && score >= 0 && score <= 1000000
+          && score * 1000 <= (request.time.toMillis() - run.data.startedAt.toMillis()) * 250 + 1000000;
+    }
+
+    // A score backed by a run started on the server: the document id is the run id (so a run scores at
+    // most once per board), the ride matches the run, and the score is reachable in the time played.
+    // day is the daily-challenge key the run was started for ('' for a normal run).
+    function validRunScore(runId, day) {
+      let data = request.resource.data;
+      let run = runDoc(runId);
+      return data.keys().hasOnly(['name', 'score', 'ride', 'at'])
+          && validName(data.name)
+          && validRide(data.ride)
+          && data.at == request.time
+          && run != null
+          && run.data.ride == data.ride
+          && run.data.day == day
+          && plausibleScore(data.score, run);
+    }
+
+    // ---- Runs: one per started run, written when it starts, never read by clients ----
+    match /runs_yorijorirun/{runId} {
+      allow create: if request.resource.data.keys().hasOnly(['startedAt', 'ride', 'day'])
+          && request.resource.data.startedAt == request.time
+          && validRide(request.resource.data.ride)
+          && (request.resource.data.day == ''
+              || (validDayKey(request.resource.data.day)
+                  && request.time >= dayStart(request.resource.data.day)
+                  && request.time < dayStart(request.resource.data.day) + duration.value(1, 'd')));
+      allow read, update, delete: if false;
+    }
+
+    // ---- All-time leaderboard (app and web) ----
     match /scores_yorijorirun/{scoreId} {
       allow get: if true;
       // Top-N queries only (the app asks for 10), so the whole collection can't be dumped.
       allow list: if request.query.limit <= 50;
-      allow create: if validEntry();
+      // Current clients send a run-backed score. App 1.1.1 and older send just {name, score}; that keeps
+      // working until 2027-03-01 so players have time to update, then only run-backed scores get in.
+      allow create: if validRunScore(scoreId, '')
+          || (request.resource.data.keys().hasOnly(['name', 'score'])
+              && validName(request.resource.data.name)
+              && request.resource.data.score is int
+              && request.resource.data.score >= 0
+              && request.resource.data.score <= 1000000
+              && request.time < timestamp.date(2027, 3, 1));
+      allow update, delete: if false;
+    }
+
+    // ---- This week's board: weekly_yorijorirun/{Monday as YYYYMMDD, UTC}/scores/{runId} ----
+    match /weekly_yorijorirun/{week}/scores/{scoreId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create: if validDayKey(week)
+          && request.time >= dayStart(week)
+          && request.time < dayStart(week) + duration.value(7, 'd')
+          && validRunScore(scoreId, '');
+      allow update, delete: if false;
+    }
+
+    // ---- Daily challenge: daily_yorijorirun/{day as YYYYMMDD, UTC}/scores/{runId} ----
+    // The run must have been started for that day's challenge; it may end a little after midnight.
+    match /daily_yorijorirun/{day}/scores/{scoreId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create: if validDayKey(day)
+          && request.time < dayStart(day) + duration.value(26, 'h')
+          && validRunScore(scoreId, day);
       allow update, delete: if false;
     }
 
