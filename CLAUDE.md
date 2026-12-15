@@ -10,7 +10,9 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - 엔진은 순수 로직이고 앱과 웹이 같은 값을 쓴다: `app/.../game/highway/HighwayEngine.kt`·`HighwayRoad.kt` ↔ `web/js/highway-engine.js`. **숫자를 바꾸면 양쪽을 같이 바꾼다.**
 - 렌더링: `ui/screens/HighwayScreen.kt`·`HighwayFx.kt` ↔ `web/js/highway-render.js`.
 - 체력·생수병·방어막·자석(코드에서는 Lane Dash 이름 그대로 `fuel`/`FUEL`. 화면 문구와 그림만 체력·생수로 바꿨다), 근접 회피 보너스, 후반 난이도 상승(`late`), 게이트(한 차선만 비운 장애물 줄).
-- 광고: 게임오버 전면광고(10판마다) + 보상형 이어하기 + 유럽·영국·스위스용 동의 화면(UMP, 일시정지 화면의 "광고 개인정보 설정"). 모두 Lane Dash와 같다. 순위표: Firestore `scores_yorijorirun`.
+- 광고: 게임오버 전면광고(10판마다) + 보상형 이어하기 + 유럽·영국·스위스용 동의 화면(UMP, 일시정지 화면의 "광고 개인정보 설정"). 모두 Lane Dash와 같다. 순위표: Firestore `scores_yorijorirun`(전체), `weekly_yorijorirun/{월요일}/scores`(이번 주), `daily_yorijorirun/{날짜}/scores`(오늘의 도전). 1.1.2부터 판을 시작할 때 `runs_yorijorirun`에 판 시작 기록을 남기고, 점수 문서 id가 그 판의 id다. `firestore.rules`가 서버 시각으로 "플레이한 시간에 비해 점수가 너무 빠른지"(초당 250점+1000)를 본다. 날짜·주는 UTC 기준(한국 오전 9시에 바뀜).
+- 오늘의 도전(1.1.2): 날짜(UTC)로 도시·캐릭터·장애물 주사위 씨앗을 정한다(앱 `game/DailyChallenge.kt` ↔ 웹 `web/js/daily.js`, FNV-1a + Mulberry32, 양쪽 테스트가 같은 값을 확인). 엔진은 `start(ride, seed)`로 씨앗을 받는다. 같은 플랫폼 안에서 같은 조작이면 같은 길이 나온다(앱 Float와 웹 double 차이로 두 플랫폼의 길이 똑같지는 않다).
+- 공유는 점수 카드 이미지(앱 `ShareCard.kt` ↔ 웹 `share-card.js`, 1080×1350) + 웹·Play 링크 글. 첫 판 전에는 한 번만 튜토리얼 카드가 나온다.
 
 ## 이 프로젝트에서 지켜야 할 것
 
@@ -31,7 +33,7 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - **그림은 애니메이션 영화풍 3D다(2026-12-02, 그 전은 레트로 픽셀아트).** 캐릭터·장애물·캐릭터 앞모습·도시 배경·타이틀·앱 아이콘 모두 `node design/art-3d/make-art-3d.cjs`(`--dry` 가능) 하나로 가공한다. 프롬프트 `design/art-3d/gemini-prompts.md`(시범판 기록 `pilot-prompts.md`, 비교 그림 `compare/`), 원본 `design/art-3d/originals/`(커밋 안 함). 크림색 테두리 없이 가장자리의 분홍 기운만 걷어 내고, 도시 배경과 앞모습은 WebP다. 장애물 그림 크기(`drawHalfWidth`·`heightFactor`)는 새 그림 비율에 맞춰 사람 키가 예전과 같게 했다(충돌 폭은 그대로). 캐릭터 선택 카드는 앞모습(`car_front_N`, 앱 `CarOption.frontSpriteName` ↔ 웹 `frontSprite`)을 보여 준다. **이름으로 불러오는 그림은 `res/raw/keep.xml`에 넣어야 한다.** 빠뜨리면 출시 빌드의 리소스 줄이기가 지워서 카드에 색 상자만 나온다(1.1.0에서 앞모습이 이렇게 빠졌다).
 - 픽셀아트 시절 가공 스크립트와 프롬프트(`design/sprites/`, `design/city-backdrops/`, `design/title-icon/`의 `gemini-prompts.md`, `make-sprites.cjs`)는 기록으로 남겨 둔다. `make-title-icon.cjs`는 3D 타이틀 가공에도 쓴다(`make-art-3d.cjs`가 부름).
 - 타이틀·앱 아이콘 가공: `node design/title-icon/make-title-icon.cjs` (`--dry` 가능), 프롬프트 `design/title-icon/gemini-prompts.md`. 원본 `home_portrait.*`·`app_icon.*`은 `design/title-icon/gemini-originals/`(커밋 안 함). 스토어 아이콘은 `design/icon/store_icon_512.png`. `design/icon/make_icon.mjs`와 svg들은 Lane Dash 시절 자동차 아이콘용이라 쓰지 않는다.
-- 소리 기본 음량은 배경음악·효과음 모두 50%다. 앱은 음량 설정이 없어 `SoundManager`의 `BGM_VOLUME`·`SFX_VOLUME`(0.5)으로 고정, 웹은 설정 슬라이더의 처음 값이 50%이고 사용자가 바꾼 값은 저장된다.
+- 소리 기본 음량은 배경음악·효과음 모두 50%다. 앱은 1.1.2부터 홈 화면 톱니바퀴와 일시정지 화면의 "사운드 설정"에서 바꾸고 `SoundSettings`에 저장한다. 웹은 설정 슬라이더의 처음 값이 50%이고 사용자가 바꾼 값은 저장된다.
 - 효과음 합성: `node design/sounds/synth-sounds.cjs` (`--dry` 가능). 지금 소리 7개는 이 스크립트가 만든 칩튠이다(외부 음원 없음). 소리를 바꾸면 웹 `audio.js`의 `SOUND_VERSION`을 올린다. 최대 음량은 자리별 Lane Dash 소리에 맞췄다.
 - 효과음 가공(무료 사이트 소리로 바꿀 때): `node design/sounds/make-sounds.cjs` (`--dry` 가능). 원본은 `design/sounds/originals/<파일 이름>.wav`(커밋 안 함), 출처·라이선스는 `design/sounds/SOURCES.md`, CC BY는 `NOTICE.md`에도 적는다. WAV는 바로 읽고 MP3·OGG는 ffmpeg가 필요한데 이 PC에는 없다. 음량은 자리별 Lane Dash 소리의 최대 음량(peak)에 맞춘다.
 

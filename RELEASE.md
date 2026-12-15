@@ -336,5 +336,37 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 2. 같은 트랙에 **Create new release**를 하고 출시 노트를 적습니다.
 3. 데이터 수집이나 광고를 바꿨으면 함께 고칩니다: 3-6 데이터 보안, `privacy-policy.md`, `store-listing.md`.
 
+### 1.1.2 (versionCode 8) 출시 노트 (2026-12-15 작성, 아직 안 올림)
+1.1.1 뒤의 광고 동의 화면(GDPR)·회사 도메인 작업과 2026-12-15 검토 반영분이 함께 나갑니다.
+**올리기 전에 `firestore.rules`를 Firebase 콘솔에 먼저 게시합니다.** 새 버전은 판 시작 기록(`runs_yorijorirun`)과 주간·오늘의 도전 순위표를 쓰는데, 옛 규칙에서는 이 쓰기·읽기가 막혀서 이번 주·오늘의 도전 탭이 "불러오지 못했어요"로 나옵니다(전체 순위는 옛 방식으로 계속 저장됨). 웹(master)을 합칠 때도 같습니다. 1.1.1 이하 앱의 {이름, 점수} 기록은 규칙에서 2027-03-01까지 받아 줍니다.
+AdMob: 개인정보 보호 및 메시지에서 이 앱의 **GDPR 동의 메시지를 만들어 게시**해야 유럽·영국에서 동의 화면이 뜹니다(앱 코드는 이미 들어 있음).
+Play Console 데이터 보안: 3-6 표의 "게임 점수·캐릭터, 판 시작 기록" 줄대로 "필수"로 고칩니다.
+
+한국어 (227자):
+```text
+<ko-KR>
+새 기능
+• 오늘의 도전: 매일 모두가 같은 도시·같은 캐릭터·같은 길을 달리고 오늘의 순위를 겨뤄요
+• 순위표에 '이번 주' 탭이 생기고, 기록마다 달린 캐릭터가 보여요
+• 점수를 카드 이미지로 공유할 수 있어요
+• 처음 시작할 때 조작법 안내, 배경음악·효과음 음량 설정
+• 유럽·영국 이용자를 위한 광고 동의 화면과 '광고 개인정보 설정'
+• 순위표 기록 검증 강화, 화면 읽기(TalkBack) 개선
+</ko-KR>
+```
+
+영어 (458자):
+```text
+<en-US>
+What's new
+• Daily Challenge: everyone runs the same city, character and road each day, with its own ranking
+• A 'This week' leaderboard tab, and each entry shows the character it was played with
+• Share your score as an image card
+• A quick how-to before your first run, plus music and sound effect volume settings
+• Ad consent message and 'Ad privacy settings' for players in the EEA and UK
+• Fairer leaderboards and better screen reader (TalkBack) support
+</en-US>
+```
+
 ### 다음 버전 때 함께 할 일
 - [x] (2026-12-07 프로덕션 출시 때 올림) **새 그래픽 이미지 업로드.** 1.1.1 뒤에 로고와 캐릭터를 좌우 100px 여백 안으로 옮겼습니다. 개발자 페이지의 16:9 카드에서 양 끝이 잘려서입니다. 1번 출시 자료를 만들 때 함께 들어갑니다. **기본 스토어 등록정보**에서 한국어 `feature_graphic.png`와 en-US `feature_graphic_en.png`를 바꿉니다.
