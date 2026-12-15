@@ -18,8 +18,8 @@
 | 종류 | 게임 · 아케이드, 무료, 인앱 결제 없음 |
 | 로그인 | 없음 (회원가입·계정 없음) |
 | 광고 | 있음: AdMob 전면광고(10판마다), 보상형 광고(이어하기). 웹 버전에는 광고 없음 |
-| 서버에 보내는 것 | 순위표에 올릴 때만, 사용자가 직접 입력한 닉네임(최대 12자)과 점수 → Firebase Firestore. 순위표에 공개됨 |
-| 기기에만 두는 것 | 최고 점수, 플레이 횟수, 진동·음량 설정 |
+| 서버에 보내는 것 | 순위표에 올릴 때만, 사용자가 직접 입력한 닉네임(최대 12자)·점수·캐릭터 → Firebase Firestore. 순위표(전체·이번 주·오늘의 도전)에 공개됨. 1.1.2부터 판을 시작할 때마다 판 시작 기록(캐릭터, 오늘의 도전 여부, 서버 시각)도 보냄(점수 조작 검증용, 식별 정보 없음) |
+| 기기에만 두는 것 | 최고 점수, 오늘의 도전 최고 점수, 플레이 횟수, 튜토리얼 본 여부, 진동·음량 설정 |
 | 권한 | 인터넷, 진동. 광고 SDK가 광고 ID·네트워크 상태 등 권한을 자동으로 추가함 |
 | 개인정보처리방침 | https://khcompany.app/YorijoriRun/privacy-policy |
 | 웹 게임 | https://khcompany.app/YorijoriRun/web/ |
@@ -139,7 +139,7 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 | 분류 > 데이터 유형 | 수집 | 공유 | 처리 방식 | 필수/선택 | 목적 | 어디서 |
 |---|---|---|---|---|---|---|
 | Personal info > **Name** (닉네임) | 예 | 아니요 | 일시적 처리 아님 | **선택** (TOP 10일 때만, 안 넣어도 됨) | App functionality | 순위표(Firestore) |
-| App activity > **Other actions** (게임 점수) | 예 | 아니요 | 일시적 처리 아님 | 선택 (순위표에 올릴 때만) | App functionality | 순위표(Firestore) |
+| App activity > **Other actions** (게임 점수·캐릭터, 판 시작 기록) | 예 | 아니요 | 일시적 처리 아님 | **필수** (1.1.2부터 판 시작 기록을 매 판 보냄. 점수는 순위표에 올릴 때만) | App functionality, Fraud prevention, security, and compliance | 순위표(Firestore) |
 | App activity > **App interactions** | 예 | **예** | 일시적 처리 아님 | 필수 | Advertising or marketing, Analytics, Fraud prevention, security, and compliance | AdMob SDK |
 | App info and performance > **Diagnostics** | 예 | **예** | 일시적 처리 아님 | 필수 | Analytics, Fraud prevention, security, and compliance | AdMob SDK |
 | Location > **Approximate location** (IP로 추정) | 예 | **예** | 일시적 처리 아님 | 필수 | Advertising or marketing, Analytics, Fraud prevention, security, and compliance | AdMob SDK |

@@ -1,6 +1,6 @@
 # 요리조리 런 개인정보처리방침
 
-**시행일자: 2026-11-20** (최초 시행) · 개정 2026-11-27 (1-5 추가) · 2026-12-01 (영문판 추가) · 2026-12-08 (1-2 광고 동의 화면 추가)
+**시행일자: 2026-11-20** (최초 시행) · 개정 2026-11-27 (1-5 추가) · 2026-12-01 (영문판 추가) · 2026-12-08 (1-2 광고 동의 화면 추가) · 2026-12-15 (1-1 판 시작 기록·캐릭터, 주간·오늘의 도전 순위표)
 
 *English version below — [Privacy Policy (English)](#yorijori-run-privacy-policy-english).*
 
@@ -11,9 +11,10 @@
 
 ### 1-1. 리더보드(순위표) 이용 시
 - 이용자가 직접 입력한 **닉네임**(최대 12자)
-- 게임 **점수**
+- 게임 **점수**, 그 판에서 고른 **캐릭터**, 등록 시각(서버 시각)
+- **판 시작 기록**: 판을 시작할 때마다 고른 캐릭터, 오늘의 도전 여부, 서버 시각을 보냅니다. 점수가 실제로 플레이한 시간 안에서 나올 수 있는지 확인해 순위표 조작을 막는 데만 쓰며, 기기나 이용자를 알아볼 수 있는 정보는 들어 있지 않습니다.
 
-본 앱은 별도의 회원가입이나 로그인 절차가 없으며, 실명·이메일·전화번호 등 개인 식별 정보를 수집하지 않습니다. 입력한 닉네임과 점수는 전 세계 이용자에게 공개되는 순위표에 표시됩니다.
+순위표는 전체, 이번 주, 오늘의 도전 세 가지이며 같은 방식으로 저장됩니다. 본 앱은 별도의 회원가입이나 로그인 절차가 없으며, 실명·이메일·전화번호 등 개인 식별 정보를 수집하지 않습니다. 입력한 닉네임, 점수, 캐릭터는 전 세계 이용자에게 공개되는 순위표에 표시됩니다.
 
 ### 1-2. 광고 서비스 이용 시
 본 앱은 **Google AdMob**(Google Mobile Ads SDK)을 통해 광고를 제공하며, 이 과정에서 다음 정보가 수집될 수 있습니다.
@@ -77,7 +78,7 @@
 
 # Yorijori Run Privacy Policy (English)
 
-**Effective date: 2026-11-20** · Revised 2026-11-27 (section 1-5) · 2026-12-01 (English version) · 2026-12-08 (ad consent message in section 1-2)
+**Effective date: 2026-11-20** · Revised 2026-11-27 (section 1-5) · 2026-12-01 (English version) · 2026-12-08 (ad consent message in section 1-2) · 2026-12-15 (section 1-1: run start records, character, weekly and daily-challenge boards)
 
 Yorijori Run ("the app") collects only the minimum information described below.
 This policy covers both the Android app and the web version. The web version shows no ads, so section 1-2 applies to the Android app only.
@@ -87,9 +88,10 @@ If the Korean and English versions differ, the Korean version prevails.
 
 ### 1-1. Leaderboard
 - The **nickname** you type in (up to 12 characters)
-- Your game **score**
+- Your game **score**, the **character** you played with, and when it was submitted (server time)
+- **Run start records**: each time a run starts, the app sends the chosen character, whether it is the daily challenge, and the server time. They are used only to check that a score could really be reached in the time played, to keep the leaderboard fair, and contain nothing that identifies you or your device.
 
-There is no sign-up or log-in, and the app does not collect your real name, email address, phone number or other identifying information. The nickname and score you submit are shown on a leaderboard visible to players worldwide.
+There are three boards (all time, this week, and the daily challenge), stored the same way. There is no sign-up or log-in, and the app does not collect your real name, email address, phone number or other identifying information. The nickname, score and character you submit are shown on a leaderboard visible to players worldwide.
 
 ### 1-2. Advertising
 The app shows ads through **Google AdMob** (Google Mobile Ads SDK), which may collect:
