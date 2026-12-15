@@ -80,6 +80,12 @@ import com.khcompany.yorijorirun.ui.components.MAGNET_ITEM_COLOR
 import com.khcompany.yorijorirun.game.ItemType
 import com.khcompany.yorijorirun.game.GameOverReason
 import com.khcompany.yorijorirun.game.LeaderboardRepository
+import com.khcompany.yorijorirun.game.Board
+import com.khcompany.yorijorirun.game.BoardKind
+import com.khcompany.yorijorirun.game.DailyChallenge
+import com.khcompany.yorijorirun.game.LeaderboardRules
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.khcompany.yorijorirun.game.highway.HW_DRAW_DISTANCE
 import com.khcompany.yorijorirun.game.highway.HW_HORIZON_FRACTION
 import com.khcompany.yorijorirun.game.highway.HW_PLAYER_T
@@ -140,13 +146,22 @@ private val CURB_LIGHT = Color(0xFFDCD5C8)
 fun HighwayScreen(
     city: CityTheme,
     car: CarOption,
+    /** The daily challenge being played (fixed city, character and dice), or null for a normal run. */
+    daily: DailyChallenge?,
+    /** The best to beat: the player's high score, or today's best in the daily challenge. */
     highScore: Int,
+    /** Called whenever a run starts or restarts (registers it for the leaderboard). */
+    onRunStarted: () -> Unit,
+    /** Whether the current run reached the server (only then can it go on the weekly or daily board). */
+    runIsRegistered: () -> Boolean,
+    /** The boards this run is ranked on. */
+    boards: List<Board>,
     playsToday: Int,
     adManager: AdManager,
     onScoreFinal: (Int) -> Unit,
     onGameOverAndShouldShowInterstitial: () -> Boolean,
     leaderboardRepository: LeaderboardRepository,
-    onSubmitScore: (name: String) -> Unit,
+    onSubmitScore: (name: String, boards: List<Board>) -> Unit,
     onViewLeaderboard: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -168,6 +183,14 @@ fun HighwayScreen(
     var playerSpriteB by remember { mutableStateOf<ImageBitmap?>(null) }
     var trafficSpritesB by remember { mutableStateOf<Map<TrafficKind, ImageBitmap?>>(emptyMap()) }
     var ready by remember { mutableStateOf(false) }
+    // First launch ever: explain the controls before the first run starts.
+    var showTutorial by remember { mutableStateOf(!FirstRunTutorial.seen(context)) }
+    var showSound by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val startRun = {
+        engine.start(car.id, daily?.seed)
+        onRunStarted()
+    }
 
     // Reused every frame: one batched path per color instead of hundreds of separate rects.
     val oddBands = remember { Path() }
@@ -199,7 +222,7 @@ fun HighwayScreen(
         playerSpriteB = SpriteCache.load(context, car.rearSpriteName + "_b")
         trafficSpritesB = TrafficKind.entries.associateWith { SpriteCache.load(context, it.spriteName + "_b") }
         ready = true
-        engine.start(car.id)
+        if (!showTutorial) startRun()
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             soundManager.startBgm()
         }
@@ -479,13 +502,22 @@ fun HighwayScreen(
                     ButtonLabel(GameIcon.PLAY, stringResource(R.string.resume))
                 }
                 Button(
-                    onClick = { engine.start(car.id) },
+                    onClick = { startRun() },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),
                 ) {
                     ButtonLabel(GameIcon.RETRY, stringResource(R.string.restart), MaterialTheme.colorScheme.onBackground)
+                }
+                Button(
+                    onClick = { showSound = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                ) {
+                    ButtonLabel(GameIcon.SPEAKER, stringResource(R.string.sound_settings), MaterialTheme.colorScheme.onBackground)
                 }
                 Button(
                     onClick = { haptics.toggle(!haptics.enabled) },
@@ -527,6 +559,16 @@ fun HighwayScreen(
         if (engine.status == GameStatus.GAME_OVER) {
             val relatedApps = rememberRelatedApps()
             HighwayDialog(title = "GAME OVER") {
+                if (daily != null) {
+                    HudIconText(
+                        icon = GameIcon.CALENDAR,
+                        text = stringResource(R.string.daily_challenge),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyLarge,
+                        iconSize = 18,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
                 Text(
                     text = if (engine.gameOverReason == GameOverReason.FUEL_EMPTY) stringResource(R.string.gameover_stamina) else stringResource(R.string.gameover_bumped),
                     style = MaterialTheme.typography.bodyLarge,
@@ -574,6 +616,8 @@ fun HighwayScreen(
                 }
                 HighwayRankSection(
                     score = engine.score,
+                    boards = boards,
+                    runIsRegistered = runIsRegistered,
                     leaderboardRepository = leaderboardRepository,
                     soundManager = soundManager,
                     onSubmitScore = onSubmitScore,
@@ -587,9 +631,11 @@ fun HighwayScreen(
                 ) {
                     ButtonLabel(GameIcon.RANKING, stringResource(R.string.leaderboard), MaterialTheme.colorScheme.onBackground)
                 }
-                val cityName = stringResource(city.nameRes)
                 Button(
-                    onClick = { shareScore(context, engine.score, maxOf(highScore, engine.score), cityName) },
+                    onClick = {
+                        val info = ShareCardInfo(engine.score, maxOf(highScore, engine.score), city, car, daily)
+                        scope.launch { shareScoreCard(context, info) }
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -597,7 +643,7 @@ fun HighwayScreen(
                 ) {
                     ButtonLabel(GameIcon.SHARE, stringResource(R.string.share), MaterialTheme.colorScheme.onBackground)
                 }
-                Button(onClick = { engine.start(car.id) }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { startRun() }, modifier = Modifier.fillMaxWidth()) {
                     ButtonLabel(GameIcon.RETRY, "RETRY")
                 }
                 Button(
@@ -612,6 +658,21 @@ fun HighwayScreen(
                 // One quiet line to the sibling racing game (no popup, no reward).
                 RelatedGameLink(apps = relatedApps, modifier = Modifier.padding(top = 4.dp))
             }
+        }
+
+        if (showTutorial && ready) {
+            TutorialOverlay(onStart = {
+                FirstRunTutorial.markSeen(context)
+                showTutorial = false
+                startRun()
+            })
+        }
+        if (showSound) {
+            SoundSettingsDialog(
+                onDismiss = { showSound = false },
+                onBgmChange = { soundManager.bgmVolume = it },
+                onSfxChange = { soundManager.sfxVolume = it },
+            )
         }
     }
 }
@@ -727,46 +788,62 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
     }
 }
 
-/** Checks the run against the highway TOP 10 and, if it makes it, asks for a name to submit. */
+/**
+ * Checks the run against its boards (all time and this week, or today's challenge) and, if it makes any TOP 10,
+ * asks for a name to submit. Weekly and daily entries need the run registered on the server.
+ */
 @Composable
 private fun HighwayRankSection(
     score: Int,
+    boards: List<Board>,
+    runIsRegistered: () -> Boolean,
     leaderboardRepository: LeaderboardRepository,
     soundManager: SoundManager,
-    onSubmitScore: (name: String) -> Unit,
+    onSubmitScore: (name: String, boards: List<Board>) -> Unit,
 ) {
-    var qualifies by remember(score) { mutableStateOf<Boolean?>(null) }
+    var qualifying by remember(score) { mutableStateOf<List<BoardKind>?>(null) }
     var pointsToTop by remember(score) { mutableStateOf<Int?>(null) }
     var submitted by remember(score) { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     LaunchedEffect(score) {
-        val top = try {
-            leaderboardRepository.fetchTopScores(10)
-        } catch (e: Exception) {
-            android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
-            null
+        val tops = boards.map { board ->
+            board to try {
+                leaderboardRepository.fetchTopScores(board, LeaderboardRules.TOP)
+            } catch (e: Exception) {
+                android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
+                null
+            }
         }
-        qualifies = top != null && score > 0 && (top.size < 10 || score > top.last().score)
-        pointsToTop = if (top != null && top.size >= 10 && score <= top.last().score) {
-            top.last().score - score + 1
-        } else {
-            null
-        }
-        if (qualifies == true) soundManager.playNewBest()
+        val registered = runIsRegistered()
+        val made = tops.filter { (board, top) ->
+            top != null && LeaderboardRules.qualifies(top, score) &&
+                (registered || board.kind == BoardKind.ALL_TIME)
+        }.map { it.first.kind }
+        qualifying = made
+        pointsToTop = if (made.isEmpty()) tops.firstOrNull()?.second?.let { LeaderboardRules.pointsToTop(it, score) } else null
+        if (made.isNotEmpty()) soundManager.playNewBest()
     }
 
+    val isDaily = boards.any { it.kind == BoardKind.DAILY }
     pointsToTop?.let {
         Text(
-            text = stringResource(R.string.top10_gap, it),
+            text = stringResource(if (isDaily) R.string.daily_top10_gap else R.string.top10_gap, it),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(bottom = 10.dp),
         )
     }
-    if (qualifies == true && !submitted) {
+    val made = qualifying.orEmpty()
+    if (made.isNotEmpty() && !submitted) {
         HudIconText(
             icon = GameIcon.TROPHY,
-            text = stringResource(R.string.top10_in),
+            text = stringResource(
+                when {
+                    BoardKind.DAILY in made -> R.string.daily_top10_in
+                    BoardKind.ALL_TIME in made -> R.string.top10_in
+                    else -> R.string.weekly_top10_in
+                },
+            ),
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.bodyLarge,
             iconSize = 20,
@@ -786,7 +863,8 @@ private fun HighwayRankSection(
         Button(
             onClick = {
                 submitted = true
-                onSubmitScore(name)
+                // Normal runs go on both all-time and weekly boards (each keeps its own TOP 10).
+                onSubmitScore(name, boards)
             },
             modifier = Modifier
                 .fillMaxWidth()

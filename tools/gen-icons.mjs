@@ -34,6 +34,10 @@ const ICONS = [
   // Related apps: a card row opens another app or its store page; the game-over link to the sibling racing game.
   ['OPEN_EXTERNAL', 'openExternal', 'arrow-square-out-fill'],
   ['FLAG_CHECKERED', 'flagCheckered', 'flag-checkered-fill'],
+  // Daily challenge button and board tab; sound settings; the first-run tutorial's hand.
+  ['CALENDAR', 'calendar', 'calendar-star-fill'],
+  ['SPEAKER', 'speaker', 'speaker-high-fill'],
+  ['HAND_TAP', 'handTap', 'hand-tap-fill'],
 ];
 
 const VIEWBOX = 256;

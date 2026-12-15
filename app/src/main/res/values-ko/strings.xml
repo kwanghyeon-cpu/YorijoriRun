@@ -63,5 +63,31 @@
     <string name="go_home">홈으로</string>
 
     <string name="related_title">함께 쓰면 좋은 앱</string>
+    <string name="related_open">열기</string>
     <string name="related_try">%s도 달려 보기</string>
+
+    <!-- Daily challenge, weekly board, share card, sound settings and the first-run tutorial (1.1.2). -->
+    <string name="daily_challenge">오늘의 도전</string>
+    <string name="daily_best">오늘 최고 %d점</string>
+    <string name="daily_board_subtitle">오늘은 모두 같은 길: %1$s · %2$s. 매일 오전 9시(한국 시간)에 바뀌어요.</string>
+    <string name="tab_all_time">전체</string>
+    <string name="tab_weekly">이번 주</string>
+    <string name="weekly_subtitle">매주 월요일 오전 9시(한국 시간)에 새로 시작해요.</string>
+    <string name="weekly_top10_in">이번 주 TOP 10 진입!</string>
+    <string name="daily_top10_in">오늘의 도전 TOP 10 진입!</string>
+    <string name="daily_top10_gap">오늘의 도전 TOP 10까지 %d점!</string>
+    <string name="leaderboard_row">%1$d위, %2$s, %3$d점</string>
+    <string name="leaderboard_row_ride">%1$d위, %2$s, %3$s, %4$d점</string>
+    <string name="share_text_daily">🏃💨 요리조리 런 오늘의 도전(%2$s) — %1$d점! 오늘은 모두 같은 길을 달려요. 이길 수 있나요?\n웹에서 바로 플레이 → %3$s\nGoogle Play → %4$s</string>
+    <string name="share_card_footer">Google Play와 웹에서 무료로 플레이</string>
+    <string name="sound_settings">사운드 설정</string>
+    <string name="bgm">배경음악</string>
+    <string name="sfx">효과음</string>
+    <string name="close">닫기</string>
+    <string name="tutorial_title">이렇게 달려요</string>
+    <string name="tutorial_move">양옆 버튼을 누르거나 옆으로 밀어 한 차선씩 옮겨요</string>
+    <string name="tutorial_stamina">체력이 계속 줄어요. 생수를 챙기세요</string>
+    <string name="tutorial_near">아슬아슬하게 비켜 가면 보너스 점수!</string>
+    <string name="tutorial_items">방어막은 부딪혀도 괜찮고, 자석은 생수를 끌어와요</string>
+    <string name="tutorial_start">알겠어요, 출발!</string>
 </resources>

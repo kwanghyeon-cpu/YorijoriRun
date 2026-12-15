@@ -3,13 +3,13 @@ package com.khcompany.yorijorirun.ui.screens
 import com.khcompany.yorijorirun.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,19 +31,86 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import com.khcompany.yorijorirun.ui.components.GameIcon
 import com.khcompany.yorijorirun.ui.components.vector
 
-private const val WEB_PLAY_URL = "https://khcompany.app/YorijoriRun/web/"
-private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun"
+// Share links — keep in sync with web/js/main.js.
+internal const val WEB_PLAY_URL = "https://khcompany.app/YorijoriRun/web/"
+internal const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun"
 
-internal fun shareScore(context: Context, score: Int, best: Int, cityName: String) {
-    val text = context.getString(R.string.share_text, score, cityName, best, WEB_PLAY_URL, STORE_URL)
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
+/** Whether the first-run tutorial (TutorialOverlay) has been shown on this device. */
+internal object FirstRunTutorial {
+    private const val PREFS_NAME = "yorijori_run_prefs"
+    private const val KEY_SEEN = "tutorial_seen"
+
+    fun seen(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SEEN, false)
+
+    fun markSeen(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_SEEN, true).apply()
     }
-    context.startActivity(Intent.createChooser(send, context.getString(R.string.share_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+/**
+ * Shown once, before the very first run: the controls and what keeps a run going. The run starts when
+ * the player taps the button (mirrors #tutorial-overlay in the web build).
+ */
+@Composable
+internal fun TutorialOverlay(onStart: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.72f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.86f)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.tutorial_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+            val tipColor = MaterialTheme.colorScheme.onSurface
+            TutorialTip(GameIcon.HAND_TAP, stringResource(R.string.tutorial_move), MaterialTheme.colorScheme.primary, tipColor)
+            TutorialTip(GameIcon.WATER_BOTTLE, stringResource(R.string.tutorial_stamina), Color(0xFF4FC3F7), tipColor)
+            TutorialTip(GameIcon.TROPHY, stringResource(R.string.tutorial_near), MaterialTheme.colorScheme.secondary, tipColor)
+            TutorialTip(GameIcon.SHIELD, stringResource(R.string.tutorial_items), Color(0xFF7FDBFF), tipColor)
+            Button(
+                onClick = onStart,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+            ) {
+                ButtonLabel(GameIcon.PLAY, stringResource(R.string.tutorial_start))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TutorialTip(icon: GameIcon, text: String, iconColor: Color, textColor: Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+    ) {
+        // Decorative: the text beside it says it all.
+        Icon(imageVector = icon.vector, contentDescription = null, tint = iconColor, modifier = Modifier.size(26.dp))
+        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = textColor)
+    }
 }
 
 @Composable
@@ -54,7 +121,15 @@ internal fun StaminaGauge(staminaFraction: () -> Float, modifier: Modifier = Mod
         fraction > 0.2f -> Color(0xFFFFC93C)
         else -> Color(0xFFE63946)
     }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+    // Screen readers hear it as one progress bar ("Stamina, 60 percent") rather than a label and two boxes.
+    val label = stringResource(R.string.hud_stamina)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.clearAndSetSemantics {
+            contentDescription = label
+            progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+        },
+    ) {
         HudIconText(
             icon = GameIcon.WATER_BOTTLE,
             text = stringResource(R.string.hud_stamina),
@@ -106,6 +181,7 @@ internal fun LaneButton(icon: GameIcon, description: String, onClick: () -> Unit
 internal fun ButtonLabel(icon: GameIcon, text: String, color: Color = Color.Unspecified) {
     val tint = if (color == Color.Unspecified) LocalContentColor.current else color
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Decorative: the label next to it names the button.
         Icon(imageVector = icon.vector, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Text(text = text, fontWeight = FontWeight.Bold, color = color)
     }
@@ -115,6 +191,7 @@ internal fun ButtonLabel(icon: GameIcon, text: String, color: Color = Color.Unsp
 @Composable
 internal fun HudIconText(icon: GameIcon, text: String, color: Color, style: androidx.compose.ui.text.TextStyle, iconSize: Int, modifier: Modifier = Modifier) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
+        // Decorative: the text next to it carries the meaning.
         Icon(imageVector = icon.vector, contentDescription = null, tint = color, modifier = Modifier.size(iconSize.dp))
         Text(text = text, style = style, color = color)
     }

@@ -31,16 +31,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khcompany.yorijorirun.R
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.khcompany.yorijorirun.game.DailyChallenge
+import com.khcompany.yorijorirun.game.GameCatalog
+import com.khcompany.yorijorirun.ui.components.GameIcon
+import com.khcompany.yorijorirun.ui.components.vector
 
 /** Dark translucent plate behind small text so it stays legible over the busy scene. */
 private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
 
 /**
- * Portrait title screen: the logo sits in the sky, a compact PLAY button sits at the bottom on the
- * near path, and the four riders in between stay in view (same layout as the web build).
+ * Portrait title screen: the logo sits in the sky, a compact PLAY button and the daily challenge sit at the
+ * bottom on the near path, and the four riders in between stay in view (same layout as the web build).
+ * The gear in the corner opens the sound settings.
  */
 @Composable
-fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
+fun HomeScreen(
+    highScore: Int,
+    daily: DailyChallenge,
+    dailyBest: Int,
+    onPlay: () -> Unit,
+    onDaily: () -> Unit,
+) {
+    var showSound by remember { mutableStateOf(false) }
+    if (showSound) SoundSettingsDialog(onDismiss = { showSound = false })
     Box(modifier = Modifier.fillMaxSize()) {
         // Anchored toward the top (the riders sit ~50-85% down, so they survive the crop even on
         // 16:9 screens) to keep the skyline behind the logo.
@@ -51,6 +71,7 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
             contentScale = ContentScale.Crop,
             alignment = BiasAlignment(horizontalBias = 0f, verticalBias = -0.6f),
         )
+        // (The backdrop is decoration: the logo below carries the title for screen readers.)
         // Darkens the sky behind the logo and the road behind the button; the middle of the
         // scene stays bright.
         Box(
@@ -124,7 +145,41 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
-            Spacer(modifier = Modifier.height(36.dp))
+            // Today's challenge: same city, character and road for everybody (see DailyChallenge).
+            val dailyCity = stringResource(GameCatalog.cityById(daily.cityId).nameRes)
+            val dailyRide = stringResource(GameCatalog.carById(daily.rideId).nameRes)
+            Button(
+                onClick = onDaily,
+                colors = ButtonDefaults.buttonColors(containerColor = PillBackground),
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth(0.72f),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    ButtonLabel(GameIcon.CALENDAR, stringResource(R.string.daily_challenge), MaterialTheme.colorScheme.secondary)
+                    Text(
+                        text = "$dailyCity · $dailyRide" + if (dailyBest > 0) "  ·  " + stringResource(R.string.daily_best, dailyBest) else "",
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+                        color = Color.White.copy(alpha = 0.85f),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(28.dp))
+        }
+        IconButton(
+            onClick = { showSound = true },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(8.dp),
+        ) {
+            Icon(
+                imageVector = GameIcon.GEAR.vector,
+                contentDescription = stringResource(R.string.sound_settings),
+                tint = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.size(26.dp),
+            )
         }
     }
 }

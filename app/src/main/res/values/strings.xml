@@ -64,5 +64,31 @@
     <string name="go_home">Home</string>
 
     <string name="related_title">More apps you might like</string>
+    <string name="related_open">Open</string>
     <string name="related_try">Also try %s</string>
+
+    <!-- Daily challenge, weekly board, share card, sound settings and the first-run tutorial (1.1.2). -->
+    <string name="daily_challenge">Daily Challenge</string>
+    <string name="daily_best">Today\'s best %d</string>
+    <string name="daily_board_subtitle">Same road for everyone today: %1$s · %2$s. New one every day at 00:00 UTC.</string>
+    <string name="tab_all_time">All time</string>
+    <string name="tab_weekly">This week</string>
+    <string name="weekly_subtitle">Starts over every Monday at 00:00 UTC.</string>
+    <string name="weekly_top10_in">You made this week\'s TOP 10!</string>
+    <string name="daily_top10_in">TOP 10 in today\'s challenge!</string>
+    <string name="daily_top10_gap">%d more points to today\'s TOP 10!</string>
+    <string name="leaderboard_row">Rank %1$d, %2$s, %3$d points</string>
+    <string name="leaderboard_row_ride">Rank %1$d, %2$s, %3$s, %4$d points</string>
+    <string name="share_text_daily">🏃💨 Yorijori Run Daily Challenge (%2$s) — %1$d points! Everyone runs the same road today. Can you beat me?\nPlay on the web → %3$s\nGoogle Play → %4$s</string>
+    <string name="share_card_footer">Free on Google Play and the web</string>
+    <string name="sound_settings">Sound settings</string>
+    <string name="bgm">Music</string>
+    <string name="sfx">Sound effects</string>
+    <string name="close">Close</string>
+    <string name="tutorial_title">How to play</string>
+    <string name="tutorial_move">Tap the side buttons or swipe to move one lane</string>
+    <string name="tutorial_stamina">Stamina keeps dropping: grab water bottles</string>
+    <string name="tutorial_near">Pass close by for a near-miss bonus</string>
+    <string name="tutorial_items">A shield lets you bump through, a magnet pulls in water</string>
+    <string name="tutorial_start">Got it, let\'s run!</string>
 </resources>

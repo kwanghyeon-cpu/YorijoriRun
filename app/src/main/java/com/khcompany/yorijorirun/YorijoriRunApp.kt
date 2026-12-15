@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.khcompany.yorijorirun.ads.AdManager
+import com.khcompany.yorijorirun.game.BoardKind
 import com.khcompany.yorijorirun.game.GameCatalog
 import com.khcompany.yorijorirun.game.GameSessionViewModel
 import com.khcompany.yorijorirun.ui.screens.CarSelectScreen
@@ -31,9 +32,19 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
 
     NavHost(navController = navController, startDestination = Routes.HOME, modifier = modifier) {
         composable(Routes.HOME) {
+            val today = session.todaysChallenge()
             HomeScreen(
                 highScore = session.highScore,
-                onPlay = { navController.navigate(Routes.CITIES) },
+                daily = today,
+                dailyBest = session.dailyBest(today.dayKey),
+                onPlay = {
+                    session.startNormal()
+                    navController.navigate(Routes.CITIES)
+                },
+                onDaily = {
+                    session.startDaily()
+                    navController.navigate(Routes.GAME)
+                },
             )
         }
         composable(Routes.CITIES) {
@@ -51,17 +62,22 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
             )
         }
         composable(Routes.GAME) {
+            val daily = session.daily
             HighwayScreen(
-                city = GameCatalog.cityById(session.selectedCityId),
-                car = GameCatalog.carById(session.selectedCarId),
-                highScore = session.highScore,
+                city = GameCatalog.cityById(daily?.cityId ?: session.selectedCityId),
+                car = GameCatalog.carById(daily?.rideId ?: session.selectedCarId),
+                daily = daily,
+                highScore = if (daily != null) session.dailyBest(daily.dayKey) else session.highScore,
+                onRunStarted = { session.onRunStarted() },
+                runIsRegistered = { session.runIsRegistered },
+                boards = session.boardsForCurrentRun(),
                 playsToday = session.playsToday,
                 adManager = adManager,
                 onScoreFinal = { session.reportScore(it) },
                 onGameOverAndShouldShowInterstitial = { session.onGameOverAndShouldShowInterstitial() },
                 leaderboardRepository = session.leaderboardRepository,
-                onSubmitScore = { name ->
-                    session.submitToLeaderboard(name) {
+                onSubmitScore = { name, boards ->
+                    session.submitToLeaderboard(name, boards) {
                         navController.navigate(Routes.LEADERBOARD)
                     }
                 },
@@ -77,6 +93,7 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
         composable(Routes.LEADERBOARD) {
             LeaderboardScreen(
                 repository = session.leaderboardRepository,
+                initialKind = if (session.daily != null) BoardKind.DAILY else BoardKind.ALL_TIME,
                 highlightName = session.justSubmittedName,
                 highlightScore = session.lastRunScore,
                 onHome = {

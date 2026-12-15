@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +55,7 @@ fun rememberRelatedApps(): List<RelatedApp> {
 fun RelatedAppsCard(apps: List<RelatedApp>, modifier: Modifier = Modifier) {
     if (apps.isEmpty()) return
     val context = LocalContext.current
+    val openLabel = stringResource(R.string.related_open)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -74,7 +76,8 @@ fun RelatedAppsCard(apps: List<RelatedApp>, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable { RelatedApps.open(context, app) }
+                    // The row is one button: TalkBack reads the name and pitch, then "open" (the icons are decoration).
+                    .clickable(onClickLabel = openLabel, role = Role.Button) { RelatedApps.open(context, app) }
                     .padding(vertical = 4.dp),
             ) {
                 RelatedAppIcon(app)
