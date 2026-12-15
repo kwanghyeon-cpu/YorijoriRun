@@ -340,7 +340,8 @@ class HighwayEngine {
   /** onSfx(eventName), random() -> [0,1) (inject a seeded one in tests). */
   constructor(onSfx = () => {}, random = Math.random) {
     this.onSfx = onSfx;
-    this.random = random;
+    this.baseRandom = random; // the dice for normal runs
+    this.random = random; // the dice for the current run (seeded for a daily challenge, see start)
     this.status = 'READY';
     this.paused = false;
     this.gameOverReason = null;
@@ -381,8 +382,12 @@ class HighwayEngine {
     this.pendingRoll = -1; // the spawn roll waiting for a fair spot (-1 = none)
   }
 
-  /** Starts a run with the given ride's traits (see RIDE_TRAITS); no id means plain values. */
-  start(rideId = null) {
+  /**
+   * Starts a run with the given ride's traits (see RIDE_TRAITS); no id means plain values. A seed (the
+   * daily challenge) makes the run's dice repeatable: the same moves meet the same road.
+   */
+  start(rideId = null, seed = null) {
+    this.random = seed === null || seed === undefined ? this.baseRandom : seededRandom(seed); // daily.js
     this.traits = rideTraits(rideId);
     this._reset();
     this.status = 'RUNNING';

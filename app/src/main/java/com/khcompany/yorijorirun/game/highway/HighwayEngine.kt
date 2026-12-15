@@ -108,8 +108,14 @@ class HighwayItem(
  */
 class HighwayEngine(
     private val onSfx: (SfxEvent) -> Unit = {},
-    private val random: Random = Random.Default,
+    random: Random = Random.Default,
 ) {
+    /** The dice for normal runs. */
+    private val baseRandom: Random = random
+
+    /** The dice for the current run: [baseRandom], or a seeded generator for a daily challenge (see [start]). */
+    private var random: Random = random
+
     var status by mutableStateOf(GameStatus.READY)
         private set
     var paused by mutableStateOf(false)
@@ -191,8 +197,12 @@ class HighwayEngine(
 
     private var pendingRoll = -1f
 
-    /** Starts a run with the given ride's traits (see [RideTraits.forRide]); null means plain values. */
-    fun start(rideId: String? = null) {
+    /**
+     * Starts a run with the given ride's traits (see [RideTraits.forRide]); null means plain values.
+     * A [seed] (the daily challenge) makes the run's dice repeatable: the same moves meet the same road.
+     */
+    fun start(rideId: String? = null, seed: Int? = null) {
+        random = if (seed != null) com.khcompany.yorijorirun.game.SeededRandom(seed) else baseRandom
         traits = RideTraits.forRide(rideId)
         traffic.clear()
         items.clear()

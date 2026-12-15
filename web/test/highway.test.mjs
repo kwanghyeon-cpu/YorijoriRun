@@ -11,16 +11,17 @@ import { fileURLToPath } from 'node:url';
 const jsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js');
 
 function loadApi() {
-  const src = fs.readFileSync(path.join(jsDir, 'highway-engine.js'), 'utf8');
+  // daily.js first: the engine's seeded runs use its seededRandom.
+  const src = fs.readFileSync(path.join(jsDir, 'daily.js'), 'utf8') + '\n' + fs.readFileSync(path.join(jsDir, 'highway-engine.js'), 'utf8');
   const ctx = vm.createContext({ Math, console });
   vm.runInContext(
-    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE };',
+    src + '\n;globalThis.__api = { utcDayKey, utcWeekKey, fnv1a, seededRandom, dailyChallenge, HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE };',
     ctx,
   );
   return ctx.__api;
 }
 
-const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE } = loadApi();
+const { utcDayKey, utcWeekKey, fnv1a, seededRandom, dailyChallenge, HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, tForDz, dzForT, roadHalfWidth, fadeForDz, patternBlur, HW_BLUR_START_HZ, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE } = loadApi();
 
 /** The lanes an obstacle blocks (a two-lane pothole sits on the line between two lanes). */
 function lanesOf(c) {
@@ -711,4 +712,67 @@ test('a slower player survives less, and nobody is immortal or doomed', () => {
   assert.ok(casual >= 8 && casual <= 60, `casual median ${casual}s`);
   assert.ok(average >= 10 && average <= 100, `average median ${average}s`);
   assert.ok(expert >= 12 && expert < 300, `expert median ${expert}s`);
+});
+
+// ---------- Daily challenge (mirrors DailyChallengeTest.kt; the pinned values must match there) ----------
+
+const SAMPLE_CITIES = ['seoul', 'tokyo', 'newyork', 'paris'];
+const SAMPLE_RIDES = ['jogging', 'bicycle', 'inline', 'kickboard'];
+
+test('day and week keys are UTC calendar days, weeks keyed by their Monday', () => {
+  assert.equal(utcDayKey(Date.UTC(2026, 11, 15, 23, 59)), '20261215');
+  assert.equal(utcWeekKey(Date.UTC(2026, 11, 15, 10)), '20261214'); // Tuesday
+  assert.equal(utcWeekKey(Date.UTC(2026, 11, 14, 0)), '20261214'); // Monday itself
+  assert.equal(utcWeekKey(Date.UTC(2026, 11, 13, 10)), '20261207'); // Sunday belongs to the week before
+  assert.equal(utcWeekKey(Date.UTC(2027, 0, 1)), '20261228'); // across the new year
+});
+
+test('the daily pick and the seeded dice match the app', () => {
+  assert.equal(fnv1a('20261215'), 2136891270);
+  assert.equal(fnv1a('20270101'), -1951959464);
+  const pick = dailyChallenge('20261215', SAMPLE_CITIES, SAMPLE_RIDES);
+  assert.equal(pick.cityId, 'newyork');
+  assert.equal(pick.rideId, 'kickboard');
+  assert.equal(pick.seed, 2136891270);
+  const next = dailyChallenge('20270101', SAMPLE_CITIES, SAMPLE_RIDES);
+  assert.equal(next.cityId, 'seoul');
+  assert.equal(next.rideId, 'inline');
+  const r = seededRandom(12345);
+  assert.ok(Math.abs(r() - 0.9797282677609473) < 1e-6);
+  assert.ok(Math.abs(r() - 0.3067522644996643) < 1e-6);
+  assert.ok(Math.abs(r() - 0.484205421525985) < 1e-6);
+});
+
+/** Plays 40 s with a fixed input pattern and returns the obstacles and pickups that appeared. */
+function seededLayout(seed, base = Math.random) {
+  const e = new HighwayEngine(() => {}, base);
+  e.start('kickboard', seed);
+  const seen = [];
+  for (let i = 0; i < 40 * 60 && e.status === 'RUNNING'; i++) {
+    if (i % 90 === 0) e.moveLane(i % 180 === 0 ? 1 : -1);
+    e.shieldTimeLeft = 1; // keep the run going so the whole layout gets generated
+    e.fuel = HW.MAX_FUEL;
+    e.tick(1 / 60);
+    for (const c of e.traffic) if (!seen.some((s) => s.id === c.id)) seen.push({ id: c.id, lx: c.lx, z: Math.round(c.z * 100), kind: c.kind.sprite });
+  }
+  return seen.map(({ lx, z, kind }) => `${kind}@${lx.toFixed(3)}:${z}`).join(' ');
+}
+
+test('a daily seed gives the same road every time, and a different day a different road', () => {
+  const a = seededLayout(2136891270);
+  assert.ok(a.split(' ').length > 30);
+  assert.equal(seededLayout(2136891270), a);
+  assert.notEqual(seededLayout(-1951959464), a);
+});
+
+test('a normal run after a daily one goes back to the engine\'s own dice', () => {
+  let calls = 0;
+  const base = () => { calls++; return 0.5; };
+  const e = new HighwayEngine(() => {}, base);
+  e.start('jogging', 99);
+  for (let i = 0; i < 120; i++) e.tick(1 / 60);
+  assert.equal(calls, 0);
+  e.start('jogging');
+  for (let i = 0; i < 120; i++) e.tick(1 / 60);
+  assert.ok(calls > 0);
 });
