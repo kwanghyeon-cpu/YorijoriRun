@@ -11,8 +11,13 @@ import androidx.lifecycle.viewModelScope
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 private const val TAG = "Leaderboard"
 
@@ -23,6 +28,11 @@ private const val KEY_PLAYS_DAY = "plays_day"
 private const val KEY_PLAYS_TODAY = "plays_today"
 private const val KEY_DAILY_DAY = "daily_day"
 private const val KEY_DAILY_BEST = "daily_best"
+private const val KEY_CITY = "last_city"
+private const val KEY_CAR = "last_car"
+
+/** Give up waiting for a leaderboard send after this long (offline, Firestore just queues it). */
+private const val SUBMIT_TIMEOUT_MS = 12_000L
 
 /** Show the game-over interstitial roughly this often, not on every single run. */
 private const val INTERSTITIAL_EVERY_N_GAMES = 10
@@ -33,8 +43,19 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
 
     val leaderboardRepository: LeaderboardRepository = FirestoreLeaderboardRepository()
 
-    var selectedCityId by mutableStateOf(GameCatalog.cities.first().id)
-    var selectedCarId by mutableStateOf(GameCatalog.cars.first().id)
+    // The last city and character are remembered, so after the first run PLAY goes straight to the path.
+    var selectedCityId by mutableStateOf(GameCatalog.cityById(prefs.getString(KEY_CITY, null)).id)
+    var selectedCarId by mutableStateOf(GameCatalog.carById(prefs.getString(KEY_CAR, null)).id)
+
+    /** True once the player has picked a city and character at least once (they're saved from then on). */
+    var hasSavedRide by mutableStateOf(prefs.contains(KEY_CITY) && prefs.contains(KEY_CAR))
+        private set
+
+    /** Call when a run starts from the character screen: remembers this city and character for next time. */
+    fun saveRide() {
+        prefs.edit().putString(KEY_CITY, selectedCityId).putString(KEY_CAR, selectedCarId).apply()
+        hasSavedRide = true
+    }
 
     var highScore by mutableIntStateOf(prefs.getInt(KEY_HIGH_SCORE, 0))
         private set
@@ -132,20 +153,44 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
         return if (challenge != null) listOf(Board.daily(challenge.dayKey)) else listOf(Board.ALL_TIME, Board.weekly())
     }
 
-    /** Submits [lastRunScore] to [boards]; [onDone] runs afterwards either way (the leaderboard screen opens). */
-    fun submitToLeaderboard(name: String, boards: List<Board>, onDone: () -> Unit) {
+    // A send that timed out is still queued by Firestore and goes through once the phone is back
+    // online. A retry of the same score and name waits for that send instead of sending it twice.
+    private var pendingSubmit: Deferred<Unit>? = null
+    private var pendingKey: Pair<String, Int>? = null
+
+    /**
+     * Submits [lastRunScore] to [boards]. [onDone] runs once it landed on at least one board (the
+     * leaderboard screen opens); [onFailed] runs when it landed nowhere, so the game-over screen can
+     * say why and offer a retry.
+     */
+    fun submitToLeaderboard(name: String, boards: List<Board>, onDone: () -> Unit, onFailed: (Throwable) -> Unit) {
         val score = lastRunScore
         val ride = currentRideId
-        viewModelScope.launch {
-            runStartJob?.join()
-            try {
-                // Shown highlighted even if one board refused it.
-                justSubmittedName = LeaderboardRules.cleanName(name)
+        val key = name to score
+        val send = pendingSubmit?.takeIf { it.isActive && pendingKey == key }
+            ?: viewModelScope.async {
+                runStartJob?.join()
                 leaderboardRepository.submitScore(name, score, ride, currentRunId, boards)
+            }.also {
+                pendingSubmit = it
+                pendingKey = key
+            }
+        viewModelScope.launch {
+            try {
+                withTimeout(SUBMIT_TIMEOUT_MS) { send.await() }
+                pendingSubmit = null
+                justSubmittedName = LeaderboardRules.cleanName(name)
+                onDone()
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "submitScore timed out", e)
+                onFailed(e)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "submitScore failed", e)
+                if (pendingSubmit === send) pendingSubmit = null
+                onFailed(e)
             }
-            onDone()
         }
     }
 

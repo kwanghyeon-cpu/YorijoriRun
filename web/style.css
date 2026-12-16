@@ -127,14 +127,14 @@ html, body {
 }
 .pick-card .thumb canvas { width: 100%; height: 100%; display: block; }
 .pick-card .name { margin: 6px 0 0; font-size: 14px; }
-.pick-card .name-en { margin: 0; font-size: 10px; opacity: 0.6; }
+.pick-card .name-en { margin: 0; font-size: 12px; opacity: 0.8; }
 .pick-card .stats { margin-top: 6px; display: grid; gap: 3px; }
-.pick-card .stat { display: flex; align-items: center; font-size: 10px; }
-.pick-card .stat > span:first-child { width: 40px; opacity: 0.75; }
+.pick-card .stat { display: flex; align-items: center; font-size: 12px; }
+.pick-card .stat > span:first-child { flex: 1; min-width: 40px; padding-right: 4px; opacity: 0.8; }
 .pick-card .pips { display: flex; gap: 3px; }
 .pick-card .pips i { width: 12px; height: 6px; border-radius: 2px; background: rgba(244,239,255,0.15); }
 .pick-card .pips i.on { background: var(--primary); }
-.pick-card .trait { margin: 0; font-size: 11px; }
+.pick-card .trait { margin: 0; font-size: 12px; }
 .pick-card .trait.plus { margin-top: 6px; color: #7BD88F; }
 .pick-card .trait.minus { color: #FF9F68; }
 
@@ -318,6 +318,7 @@ html, body {
 .leaderboard-score { font-size: 18px; font-weight: bold; }
 .leaderboard-status {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
@@ -484,3 +485,12 @@ html, body {
 .tip-water { color: #4FC3F7; }
 .tip-near { color: var(--secondary); }
 .tip-shield { color: #7FDBFF; }
+
+/* Home: back to the city and character pickers once a ride is saved. */
+.change-ride-btn { margin-top: 10px; padding: 8px 20px; min-height: 44px; font-size: 14px; letter-spacing: 0; background: rgba(18,11,34,0.62); }
+.change-ride-btn.hidden { display: none; }
+/* Network failures: a plain reason plus a way to try again. */
+.submit-error { margin: 6px 0 0; font-size: 13px; color: var(--secondary); white-space: pre-line; }
+.submit-error:empty { display: none; }
+.link-btn { background: none; border: 0; padding: 12px 8px; min-height: 48px; color: var(--secondary); font: inherit; text-decoration: underline; cursor: pointer; }
+.leaderboard-retry { margin-top: 16px; min-height: 48px; padding: 0 24px; }

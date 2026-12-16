@@ -82,6 +82,7 @@ async function startRun(ride, dayKey) {
 async function submitScore(name, score, ride, runId, boards = [BOARD_ALL_TIME]) {
   const cleanName = cleanScoreName(name);
   let firstError = null;
+  let landed = 0;
   for (const board of boards) {
     try {
       if (runId) {
@@ -89,19 +90,24 @@ async function submitScore(name, score, ride, runId, boards = [BOARD_ALL_TIME]) 
           await boardCollection(board).doc(runId).set({
             name: cleanName, score, ride, at: firebase.firestore.FieldValue.serverTimestamp(),
           });
+          landed++;
           continue;
         } catch (e) {
           if (board.kind !== 'ALL_TIME') throw e;
           console.warn('run-backed score refused, sending a plain one', e);
         }
       }
-      if (board.kind === 'ALL_TIME') await boardCollection(board).add({ name: cleanName, score });
+      if (board.kind === 'ALL_TIME') {
+        await boardCollection(board).add({ name: cleanName, score });
+        landed++;
+      }
     } catch (e) {
       console.error('submitScore to ' + board.kind + ' failed', e);
       firstError = firstError || e;
     }
   }
-  if (firstError) throw firstError;
+  // Only a score that landed nowhere is an error for the player (one board refusing is logged above).
+  if (firstError && landed === 0) throw firstError;
   return cleanName;
 }
 

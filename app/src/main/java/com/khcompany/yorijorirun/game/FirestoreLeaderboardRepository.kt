@@ -67,6 +67,7 @@ class FirestoreLeaderboardRepository : LeaderboardRepository {
     override suspend fun submitScore(name: String, score: Int, ride: String, runId: String?, boards: List<Board>) {
         val cleanName = LeaderboardRules.cleanName(name)
         var firstError: Exception? = null
+        var landed = 0
         for (board in boards) {
             try {
                 if (runId != null) {
@@ -78,6 +79,7 @@ class FirestoreLeaderboardRepository : LeaderboardRepository {
                             "at" to FieldValue.serverTimestamp(),
                         )
                         collectionFor(board).document(runId).set(data).await()
+                        landed++
                         continue
                     } catch (e: Exception) {
                         // Rules not updated yet, or the run never reached the server: fall back below.
@@ -87,13 +89,15 @@ class FirestoreLeaderboardRepository : LeaderboardRepository {
                 }
                 if (board.kind == BoardKind.ALL_TIME) {
                     collectionFor(board).add(hashMapOf("name" to cleanName, "score" to score)).await()
+                    landed++
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "submitScore to ${board.kind} failed", e)
                 if (firstError == null) firstError = e
             }
         }
-        firstError?.let { throw it }
+        // Only a score that landed nowhere is an error for the player (one board refusing is logged above).
+        if (landed == 0) firstError?.let { throw it }
     }
 }
 

@@ -37,9 +37,18 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 highScore = session.highScore,
                 daily = today,
                 dailyBest = session.dailyBest(today.dayKey),
+                // First time: pick a city and character. After that PLAY starts with the saved ones.
                 onPlay = {
                     session.startNormal()
-                    navController.navigate(Routes.CITIES)
+                    navController.navigate(if (session.hasSavedRide) Routes.GAME else Routes.CITIES)
+                },
+                onChangeRide = if (session.hasSavedRide) {
+                    {
+                        session.startNormal()
+                        navController.navigate(Routes.CITIES)
+                    }
+                } else {
+                    null
                 },
                 onDaily = {
                     session.startDaily()
@@ -58,7 +67,10 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
             CarSelectScreen(
                 selectedCarId = session.selectedCarId,
                 onSelect = { session.selectedCarId = it },
-                onStart = { navController.navigate(Routes.GAME) },
+                onStart = {
+                    session.saveRide()
+                    navController.navigate(Routes.GAME)
+                },
             )
         }
         composable(Routes.GAME) {
@@ -76,10 +88,13 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 onScoreFinal = { session.reportScore(it) },
                 onGameOverAndShouldShowInterstitial = { session.onGameOverAndShouldShowInterstitial() },
                 leaderboardRepository = session.leaderboardRepository,
-                onSubmitScore = { name, boards ->
-                    session.submitToLeaderboard(name, boards) {
-                        navController.navigate(Routes.LEADERBOARD)
-                    }
+                onSubmitScore = { name, boards, onFailed ->
+                    session.submitToLeaderboard(
+                        name,
+                        boards,
+                        onDone = { navController.navigate(Routes.LEADERBOARD) },
+                        onFailed = onFailed,
+                    )
                 },
                 onViewLeaderboard = {
                     session.clearJustSubmitted()

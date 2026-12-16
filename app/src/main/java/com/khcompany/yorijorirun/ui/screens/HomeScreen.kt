@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -58,6 +59,8 @@ fun HomeScreen(
     dailyBest: Int,
     onPlay: () -> Unit,
     onDaily: () -> Unit,
+    /** Shown once a city and character are saved: PLAY skips the pickers, this goes back to them. */
+    onChangeRide: (() -> Unit)? = null,
 ) {
     var showSound by remember { mutableStateOf(false) }
     if (showSound) SoundSettingsDialog(onDismiss = { showSound = false })
@@ -144,6 +147,20 @@ fun HomeScreen(
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
+            }
+            if (onChangeRide != null) {
+                TextButton(
+                    onClick = onChangeRide,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .background(PillBackground, RoundedCornerShape(50)),
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_change_ride),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
             }
             // Today's challenge: same city, character and road for everybody (see DailyChallenge).
             val dailyCity = stringResource(GameCatalog.cityById(daily.cityId).nameRes)

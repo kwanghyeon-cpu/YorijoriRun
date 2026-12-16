@@ -6,7 +6,8 @@ import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -28,6 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -60,13 +65,17 @@ fun CarSelectScreen(
             text = stringResource(R.string.select_character),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 10.dp),
+            modifier = Modifier
+                .semantics { heading() }
+                .padding(bottom = 10.dp),
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(if (portrait) 2 else 4),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .selectableGroup(),
         ) {
             items(GameCatalog.cars) { car ->
                 CarCard(
@@ -99,7 +108,8 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
                 shape = RoundedCornerShape(16.dp),
             )
-            .clickable(onClick = onClick)
+            // A radio choice for TalkBack: reads the name and "selected" / "not selected".
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(8.dp),
     ) {
         // The card shows the face (front view) where there is one; the game itself only ever sees backs.
@@ -138,8 +148,8 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
         if (!name.equals(car.englishName, ignoreCase = true)) {
             Text(
                 text = car.englishName,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
             )
         }
         // Strengths and weaknesses (the engine side is RideTraits.forRide).
@@ -150,13 +160,13 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
         }
         Text(
             text = "+ " + stringResource(car.stats.strength),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
             color = StrengthColor,
             modifier = Modifier.padding(top = 6.dp),
         )
         Text(
             text = "− " + stringResource(car.stats.weakness),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
             color = WeaknessColor,
         )
     }
@@ -165,15 +175,24 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
 private val StrengthColor = Color(0xFF7BD88F)
 private val WeaknessColor = Color(0xFFFF9F68)
 
-/** One 1..5 stat as a label and five pips. */
+/** One 1..5 stat as a label and five pips; TalkBack reads it as "Speed 3 of 5". */
 @Composable
 private fun StatRow(label: String, value: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    val description = stringResource(R.string.stat_value_desc, label, value)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        // The label takes the room it needs (longer words, larger font settings); the pips follow it.
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 10.sp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-            modifier = Modifier.width(40.dp),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 4.dp),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             repeat(5) { i ->

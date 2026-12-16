@@ -30,6 +30,7 @@ interface LeaderboardRepository {
     /**
      * Adds the score to each of [boards]. With a [runId] the entries are run-backed; without one only the
      * all-time board can take it (as a plain {name, score}, accepted for a while for older apps).
+     * Throws only when the score landed on none of the boards.
      */
     suspend fun submitScore(name: String, score: Int, ride: String, runId: String?, boards: List<Board>)
 }

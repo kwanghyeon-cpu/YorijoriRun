@@ -58,7 +58,6 @@
 
     <string name="leaderboard_title">전체 순위</string>
     <string name="loading">불러오는 중...</string>
-    <string name="leaderboard_error">순위표를 불러오지 못했어요.\n네트워크 연결을 확인해주세요.</string>
     <string name="leaderboard_empty">아직 기록이 없어요.\n첫 번째 기록을 남겨보세요!</string>
     <string name="go_home">홈으로</string>
 
@@ -90,4 +89,16 @@
     <string name="tutorial_near">아슬아슬하게 비켜 가면 보너스 점수!</string>
     <string name="tutorial_items">방어막은 부딪혀도 괜찮고, 자석은 생수를 끌어와요</string>
     <string name="tutorial_start">알겠어요, 출발!</string>
+
+    <!-- UX 2026-12: remembered ride, failures that say why, screen-reader stats -->
+    <string name="home_change_ride">도시·캐릭터 바꾸기</string>
+    <string name="stat_value_desc">%1$s %2$d/5</string>
+    <string name="submitting">등록 중...</string>
+    <string name="submit_failed">점수를 보내지 못했어요. %1$s</string>
+    <string name="rank_offline_retry">연결 안 됨 · 다시 시도</string>
+    <string name="leaderboard_failed_title">순위표를 불러오지 못했어요.</string>
+    <string name="retry">다시 시도</string>
+    <string name="error_offline">인터넷 연결을 확인해 주세요.</string>
+    <string name="error_timeout">연결 시간이 초과됐어요. 다시 시도해 주세요.</string>
+    <string name="error_server">일시적인 오류예요. 잠시 후 다시 시도해 주세요.</string>
 </resources>

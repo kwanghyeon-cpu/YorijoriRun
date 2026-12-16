@@ -3,6 +3,16 @@ package com.khcompany.yorijorirun.ui.screens
 import com.khcompany.yorijorirun.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableIntStateOf
+import com.khcompany.yorijorirun.game.classifyNetworkError
+import com.khcompany.yorijorirun.game.messageRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -57,6 +67,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -161,7 +173,7 @@ fun HighwayScreen(
     onScoreFinal: (Int) -> Unit,
     onGameOverAndShouldShowInterstitial: () -> Boolean,
     leaderboardRepository: LeaderboardRepository,
-    onSubmitScore: (name: String, boards: List<Board>) -> Unit,
+    onSubmitScore: (name: String, boards: List<Board>, onFailed: (Throwable) -> Unit) -> Unit,
     onViewLeaderboard: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -210,6 +222,12 @@ fun HighwayScreen(
         lifecycle?.addObserver(observer)
         onDispose { lifecycle?.removeObserver(observer) }
     }
+
+    // System back during a run pauses it; back again on the pause screen leaves the run.
+    BackHandler(enabled = engine.status == GameStatus.RUNNING) {
+        if (engine.paused) onExit() else engine.pause()
+    }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(engine.paused) {
         if (engine.paused) soundManager.pauseBgm() else soundManager.resumeBgm()
@@ -620,6 +638,7 @@ fun HighwayScreen(
                     runIsRegistered = runIsRegistered,
                     leaderboardRepository = leaderboardRepository,
                     soundManager = soundManager,
+                    snackbarHostState = snackbarHostState,
                     onSubmitScore = onSubmitScore,
                 )
                 Button(
@@ -674,6 +693,13 @@ fun HighwayScreen(
                 onSfxChange = { soundManager.sfxVolume = it },
             )
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars),
+        )
     }
 }
 
@@ -799,13 +825,18 @@ private fun HighwayRankSection(
     runIsRegistered: () -> Boolean,
     leaderboardRepository: LeaderboardRepository,
     soundManager: SoundManager,
-    onSubmitScore: (name: String, boards: List<Board>) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    onSubmitScore: (name: String, boards: List<Board>, onFailed: (Throwable) -> Unit) -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var qualifying by remember(score) { mutableStateOf<List<BoardKind>?>(null) }
     var pointsToTop by remember(score) { mutableStateOf<Int?>(null) }
-    var submitted by remember(score) { mutableStateOf(false) }
+    var fetchFailed by remember(score) { mutableStateOf(false) }
+    var fetchAttempt by remember(score) { mutableIntStateOf(0) }
+    var submitting by remember(score) { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
-    LaunchedEffect(score) {
+    LaunchedEffect(score, fetchAttempt) {
         val tops = boards.map { board ->
             board to try {
                 leaderboardRepository.fetchTopScores(board, LeaderboardRules.TOP)
@@ -819,11 +850,46 @@ private fun HighwayRankSection(
             top != null && LeaderboardRules.qualifies(top, score) &&
                 (registered || board.kind == BoardKind.ALL_TIME)
         }.map { it.first.kind }
+        fetchFailed = tops.all { it.second == null }
         qualifying = made
         pointsToTop = if (made.isEmpty()) tops.firstOrNull()?.second?.let { LeaderboardRules.pointsToTop(it, score) } else null
         if (made.isNotEmpty()) soundManager.playNewBest()
     }
 
+    // On failure the name stays in the field; the snackbar says why and can send it again.
+    fun submit() {
+        submitting = true
+        // Normal runs go on both all-time and weekly boards (each keeps its own TOP 10).
+        onSubmitScore(name, boards) { e ->
+            submitting = false
+            val reason = context.getString(classifyNetworkError(e).messageRes())
+            scope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.submit_failed, reason),
+                    actionLabel = context.getString(R.string.retry),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed && !submitting) submit()
+            }
+        }
+    }
+
+    // Without any TOP 10 list we can't tell if the run made it: say so instead of hiding the name field.
+    if (fetchFailed && score > 0) {
+        TextButton(
+            onClick = {
+                fetchFailed = false
+                fetchAttempt += 1
+            },
+            modifier = Modifier.padding(bottom = 6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.rank_offline_retry),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
     val isDaily = boards.any { it.kind == BoardKind.DAILY }
     pointsToTop?.let {
         Text(
@@ -834,7 +900,7 @@ private fun HighwayRankSection(
         )
     }
     val made = qualifying.orEmpty()
-    if (made.isNotEmpty() && !submitted) {
+    if (made.isNotEmpty()) {
         HudIconText(
             icon = GameIcon.TROPHY,
             text = stringResource(
@@ -853,6 +919,7 @@ private fun HighwayRankSection(
             value = name,
             onValueChange = { if (it.length <= 12) name = it },
             singleLine = true,
+            enabled = !submitting,
             placeholder = { Text(stringResource(R.string.name_hint)) },
             colors = TextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -861,16 +928,16 @@ private fun HighwayRankSection(
             modifier = Modifier.fillMaxWidth(),
         )
         Button(
-            onClick = {
-                submitted = true
-                // Normal runs go on both all-time and weekly boards (each keeps its own TOP 10).
-                onSubmitScore(name, boards)
-            },
+            onClick = { submit() },
+            enabled = !submitting,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp, bottom = 8.dp),
         ) {
-            Text(text = stringResource(R.string.submit), fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(if (submitting) R.string.submitting else R.string.submit),
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
@@ -896,7 +963,9 @@ private fun HighwayDialog(title: String, content: @Composable () -> Unit) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier
+                    .semantics { heading() }
+                    .padding(bottom = 12.dp),
             )
             content()
         }
