@@ -336,7 +336,31 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 2. 같은 트랙에 **Create new release**를 하고 출시 노트를 적습니다.
 3. 데이터 수집이나 광고를 바꿨으면 함께 고칩니다: 3-6 데이터 보안, `privacy-policy.md`, `store-listing.md`.
 
-### 1.1.2 (versionCode 8) 출시 노트 (2026-12-15 작성, 아직 안 올림)
+### 1.1.3 (versionCode 9) 출시 노트 (2026-12-16 UX 개선)
+
+한국어 (157자):
+```text
+<ko-KR>
+더 편하게 다듬었어요
+• 마지막에 고른 도시·캐릭터를 기억해 PLAY 한 번이면 출발해요
+• 게임 중 뒤로 가기를 누르면 바로 끝나지 않고 일시정지돼요
+• 순위 등록이 실패하면 이유를 알려 주고 다시 보낼 수 있어요
+• 화면 읽기(TalkBack)로 도시·캐릭터를 고르기 쉬워졌어요
+</ko-KR>
+```
+
+영어 (309자):
+```text
+<en-US>
+Small fixes for a smoother run
+• Your last city and character are remembered, so PLAY starts right away
+• Pressing Back during a run now pauses the game instead of ending it
+• If sending your score fails, you'll see why and can send it again
+• Easier city and character picking with a screen reader (TalkBack)
+</en-US>
+```
+
+### 1.1.2 (versionCode 8) 출시 노트 (2026-12-15 작성, 2026-12-15 게시됨)
 1.1.1 뒤의 광고 동의 화면(GDPR)·회사 도메인 작업과 2026-12-15 검토 반영분이 함께 나갑니다.
 **올리기 전에 `firestore.rules`를 Firebase 콘솔에 먼저 게시합니다.** 새 버전은 판 시작 기록(`runs_yorijorirun`)과 주간·오늘의 도전 순위표를 쓰는데, 옛 규칙에서는 이 쓰기·읽기가 막혀서 이번 주·오늘의 도전 탭이 "불러오지 못했어요"로 나옵니다(전체 순위는 옛 방식으로 계속 저장됨). 웹(master)을 합칠 때도 같습니다. 1.1.1 이하 앱의 {이름, 점수} 기록은 규칙에서 2027-03-01까지 받아 줍니다.
 AdMob: 개인정보 보호 및 메시지에서 이 앱의 **GDPR 동의 메시지를 만들어 게시**해야 유럽·영국에서 동의 화면이 뜹니다(앱 코드는 이미 들어 있음).
