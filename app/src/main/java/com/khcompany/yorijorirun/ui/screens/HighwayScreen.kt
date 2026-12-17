@@ -95,6 +95,7 @@ import com.khcompany.yorijorirun.game.LeaderboardRepository
 import com.khcompany.yorijorirun.game.Board
 import com.khcompany.yorijorirun.game.BoardKind
 import com.khcompany.yorijorirun.game.DailyChallenge
+import com.khcompany.yorijorirun.game.DailyView
 import com.khcompany.yorijorirun.game.LeaderboardRules
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -172,6 +173,10 @@ fun HighwayScreen(
     adManager: AdManager,
     onScoreFinal: (Int) -> Unit,
     onGameOverAndShouldShowInterstitial: () -> Boolean,
+    /** Counts the finished run toward today's goal and the streak (after the run is counted for today). */
+    onRecordRun: (score: Int, seconds: Int, nearMisses: Int, water: Int) -> Unit,
+    goals: DailyView,
+    goalJustDone: Boolean,
     leaderboardRepository: LeaderboardRepository,
     onSubmitScore: (name: String, boards: List<Board>, onFailed: (Throwable) -> Unit) -> Unit,
     onViewLeaderboard: () -> Unit,
@@ -264,6 +269,8 @@ fun HighwayScreen(
             if (!engine.usedContinue && onGameOverAndShouldShowInterstitial() && activity != null) {
                 adManager.showInterstitial(activity) {}
             }
+            // After the run is counted for today, so a "play 3 runs" goal sees this one.
+            onRecordRun(engine.score, engine.elapsedSeconds.toInt(), engine.nearMissCount, engine.fuelCollected)
         }
     }
 
@@ -614,7 +621,17 @@ fun HighwayScreen(
                     text = stringResource(R.string.plays_today, playsToday),
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
                     color = statColor,
-                    modifier = Modifier.padding(bottom = 14.dp),
+                )
+                // Today's goal: highlighted on the run that just met it.
+                DailyGoalLine(
+                    view = goals,
+                    color = statColor,
+                    doneColor = if (goalJustDone) MaterialTheme.colorScheme.primary else statColor,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = 13.sp,
+                        fontWeight = if (goalJustDone) FontWeight.Bold else FontWeight.Normal,
+                    ),
+                    modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
                 )
                 var continueRequested by remember { mutableStateOf(false) }
                 if (!engine.usedContinue && adManager.isRewardedReady && !continueRequested) {

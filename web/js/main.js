@@ -195,8 +195,62 @@ sfxVolumeInput.addEventListener('input', () => {
   audio.play('LANE_CHANGE'); // immediate preview so the change is audible
 });
 
+// ---------- TODAY'S GOAL AND STREAK (rules in goals.js, same as DailyGoals.kt) ----------
+const GOAL_STATE_KEY = 'yorijori_run_goals';
+
+function loadGoalState() {
+  try {
+    return { ...EMPTY_DAILY, ...JSON.parse(localStorage.getItem(GOAL_STATE_KEY) || '{}') };
+  } catch (e) {
+    return { ...EMPTY_DAILY };
+  }
+}
+let goalState = loadGoalState();
+
+/** Fills a goal line: "Today's goal: score 2000 in one run  320/2000", or "Today's goal complete!". */
+function renderGoalLine(el, view, justDone) {
+  const icon = document.createElement('span');
+  icon.dataset.icon = view.done ? 'checkCircle' : 'flag';
+  const text = document.createElement('span');
+  text.textContent = view.done
+    ? t('goal_done')
+    : `${t('daily_goal', t('goal_' + view.goal.kind.toLowerCase(), view.goal.target))}  ${Math.min(view.progress, view.goal.target)}/${view.goal.target}`;
+  el.replaceChildren(icon, text);
+  hydrateIcons(el);
+  el.classList.toggle('just-done', !!justDone);
+}
+
+function refreshHomeGoal() {
+  const view = dailyView(goalState, localEpochDay());
+  renderGoalLine(document.getElementById('home-goal'), view, false);
+  const streakEl = document.getElementById('home-streak');
+  if (view.streak >= 2) {
+    streakEl.innerHTML = '<span data-icon="flame"></span>';
+    streakEl.append(t('streak_days', view.streak));
+    hydrateIcons(streakEl);
+  } else {
+    streakEl.replaceChildren();
+  }
+}
+
+/** Call at every game over, after the run is counted for today. */
+function recordGoalRun(playsToday) {
+  const today = localEpochDay();
+  const r = recordDailyRun(goalState, today, {
+    score: engine.score,
+    seconds: Math.floor(engine.elapsedSeconds),
+    nearMisses: engine.nearMissCount,
+    fuel: engine.fuelCollected,
+    playsToday,
+  });
+  goalState = r.state;
+  localStorage.setItem(GOAL_STATE_KEY, JSON.stringify(goalState));
+  renderGoalLine(document.getElementById('gameover-goal'), dailyView(goalState, today), r.justDone);
+}
+
 // ---------- HOME ----------
 function refreshHomeBest() {
+  refreshHomeGoal();
   document.getElementById('home-best').textContent = state.highScore > 0 ? `BEST  ${state.highScore}` : '';
   const today = todaysChallenge();
   const best = dailyBest(today.dayKey);
@@ -466,7 +520,9 @@ function showGameOver() {
     engine.score >= bestBefore ? 'NEW BEST!' : `BEST ${bestBefore}`;
   document.getElementById('gameover-stats').textContent =
     t('gameover_stats', Math.floor(engine.elapsedSeconds), engine.nearMissCount, engine.fuelCollected);
-  document.getElementById('gameover-plays').textContent = t('plays_today', recordPlayAndGetToday());
+  const playsToday = recordPlayAndGetToday();
+  document.getElementById('gameover-plays').textContent = t('plays_today', playsToday);
+  recordGoalRun(playsToday);
   document.getElementById('gameover-top').textContent = '';
   document.getElementById('submit-error').textContent = '';
 

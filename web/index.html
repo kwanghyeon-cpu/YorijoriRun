@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://khcompany.app/YorijoriRun/web/assets/pwa/og_image.jpg" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.css" />
-<link rel="stylesheet" href="style.css?v=29" />
+<link rel="stylesheet" href="style.css?v=30" />
 </head>
 <body>
 
@@ -45,6 +45,11 @@
         <h1 class="title"><img class="title-logo" src="assets/ui/title_logo.png?v=1" data-src-en="assets/ui/title_logo_en.png?v=1" alt="요리조리 런" data-i18n-attr="alt:app_name"></h1>
         <p class="subtitle" data-i18n="home_subtitle">도시 산책로를 요리조리 달려요</p>
         <p id="home-best" class="best-text"></p>
+        <!-- Today's goal and the play streak (goals.js). -->
+        <div class="home-goal-box">
+          <p id="home-goal" class="goal-line"></p>
+          <p id="home-streak" class="goal-line streak-line"></p>
+        </div>
         <button id="btn-play" class="btn btn-primary btn-big">PLAY</button>
         <button id="btn-change-ride" class="btn btn-secondary change-ride-btn hidden" data-i18n="home_change_ride">도시·캐릭터 바꾸기</button>
         <!-- Today's challenge: same city, character and road for everybody (daily.js). -->
@@ -135,6 +140,7 @@
             <p id="gameover-best" class="gameover-best"></p>
             <p id="gameover-stats" class="gameover-stat"></p>
             <p id="gameover-plays" class="gameover-stat"></p>
+            <p id="gameover-goal" class="gameover-stat goal-line"></p>
             <p id="gameover-top" class="gameover-stat gameover-top"></p>
           </div>
           <div class="overlay-col overlay-col-actions">
@@ -200,11 +206,12 @@
 
   </div>
 
-  <script src="js/i18n.js?v=4"></script>
+  <script src="js/i18n.js?v=5"></script>
   <script src="js/catalog.js?v=22"></script>
   <script src="js/daily.js?v=1"></script>
+  <script src="js/goals.js?v=1"></script>
   <script src="js/sprite-frames.js?v=3"></script>
-  <script src="js/icons.js?v=5"></script>
+  <script src="js/icons.js?v=6"></script>
   <script src="js/related-apps.js?v=6"></script>
   <!-- Same Firebase project as the Android app (yorijori-run), so scores set here land
        in the same shared "scores_yorijorirun" collection / leaderboard. -->
@@ -216,6 +223,6 @@
   <script src="js/highway-engine.js?v=27"></script>
   <script src="js/highway-render.js?v=23"></script>
   <script src="js/share-card.js?v=1"></script>
-  <script src="js/main.js?v=34"></script>
+  <script src="js/main.js?v=35"></script>
 </body>
 </html>

@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.khcompany.yorijorirun.game.DailyChallenge
+import com.khcompany.yorijorirun.game.DailyView
 import com.khcompany.yorijorirun.game.GameCatalog
 import com.khcompany.yorijorirun.ui.components.GameIcon
 import com.khcompany.yorijorirun.ui.components.vector
@@ -54,6 +55,7 @@ private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
  */
 @Composable
 fun HomeScreen(
+    goals: DailyView,
     highScore: Int,
     daily: DailyChallenge,
     dailyBest: Int,
@@ -128,6 +130,23 @@ fun HomeScreen(
                         .background(PillBackground, RoundedCornerShape(16.dp))
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                 )
+            }
+            // Today's goal and the play streak (see DailyGoals), small, under BEST.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .padding(top = 10.dp)
+                    .background(PillBackground, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            ) {
+                val goalStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp)
+                DailyGoalLine(
+                    view = goals,
+                    color = Color.White.copy(alpha = 0.9f),
+                    doneColor = MaterialTheme.colorScheme.secondary,
+                    style = goalStyle,
+                )
+                StreakLine(goals.streak, MaterialTheme.colorScheme.secondary, goalStyle, Modifier.padding(top = 2.dp))
             }
             // The free space goes here, over the riders; a smaller PLAY sits at the bottom, on the
             // near path below their feet.

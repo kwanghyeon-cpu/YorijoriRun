@@ -38,6 +38,10 @@ const ICONS = [
   ['CALENDAR', 'calendar', 'calendar-star-fill'],
   ['SPEAKER', 'speaker', 'speaker-high-fill'],
   ['HAND_TAP', 'handTap', 'hand-tap-fill'],
+  ['FLAG', 'flag', 'flag-fill'],
+  ['FLAME', 'flame', 'fire-fill'],
+  ['CHECK_CIRCLE', 'checkCircle', 'check-circle-fill'],
+  ['BELL', 'bell', 'bell-ringing-fill'],
 ];
 
 const VIEWBOX = 256;

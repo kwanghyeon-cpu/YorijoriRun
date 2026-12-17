@@ -12,6 +12,7 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - 체력·생수병·방어막·자석(코드에서는 Lane Dash 이름 그대로 `fuel`/`FUEL`. 화면 문구와 그림만 체력·생수로 바꿨다), 근접 회피 보너스, 후반 난이도 상승(`late`), 게이트(한 차선만 비운 장애물 줄).
 - 광고: 게임오버 전면광고(10판마다) + 보상형 이어하기 + 유럽·영국·스위스용 동의 화면(UMP, 일시정지 화면의 "광고 개인정보 설정"). 모두 Lane Dash와 같다. 순위표: Firestore `scores_yorijorirun`(전체), `weekly_yorijorirun/{월요일}/scores`(이번 주), `daily_yorijorirun/{날짜}/scores`(오늘의 도전). 1.1.2부터 판을 시작할 때 `runs_yorijorirun`에 판 시작 기록을 남기고, 점수 문서 id가 그 판의 id다. `firestore.rules`가 서버 시각으로 "플레이한 시간에 비해 점수가 너무 빠른지"(초당 250점+1000)를 본다. 날짜·주는 UTC 기준(한국 오전 9시에 바뀜).
 - 오늘의 도전(1.1.2): 날짜(UTC)로 도시·캐릭터·장애물 주사위 씨앗을 정한다(앱 `game/DailyChallenge.kt` ↔ 웹 `web/js/daily.js`, FNV-1a + Mulberry32, 양쪽 테스트가 같은 값을 확인). 엔진은 `start(ride, seed)`로 씨앗을 받는다. 같은 플랫폼 안에서 같은 조작이면 같은 길이 나온다(앱 Float와 웹 double 차이로 두 플랫폼의 길이 똑같지는 않다).
+- 오늘의 목표·연속 출석(2026-12, Lane Dash에서 가져옴): 앱 `game/DailyGoals.kt`(저장 `DailyPrefs`, 키 `goal_*`·`streak*`) ↔ 웹 `web/js/goals.js`(localStorage `yorijori_run_goals`). 기기 현지 날짜마다 목표 5가지(2000점·45초·아슬아슬 5번·생수 3개·3판) 중 하나, 같은 날 앱·웹 같은 목표. 홈과 게임오버에 표시. 목표 수치를 바꾸면 양쪽 테스트를 같이 맞춘다.
 - 공유는 점수 카드 이미지(앱 `ShareCard.kt` ↔ 웹 `share-card.js`, 1080×1350) + 웹·Play 링크 글. 첫 판 전에는 한 번만 튜토리얼 카드가 나온다.
 
 ## 이 프로젝트에서 지켜야 할 것

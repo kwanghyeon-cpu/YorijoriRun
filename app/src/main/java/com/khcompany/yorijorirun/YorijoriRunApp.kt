@@ -1,6 +1,7 @@
 package com.khcompany.yorijorirun
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -33,7 +34,9 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
     NavHost(navController = navController, startDestination = Routes.HOME, modifier = modifier) {
         composable(Routes.HOME) {
             val today = session.todaysChallenge()
+            LaunchedEffect(Unit) { session.refreshGoals() }
             HomeScreen(
+                goals = session.goals,
                 highScore = session.highScore,
                 daily = today,
                 dailyBest = session.dailyBest(today.dayKey),
@@ -87,6 +90,9 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 adManager = adManager,
                 onScoreFinal = { session.reportScore(it) },
                 onGameOverAndShouldShowInterstitial = { session.onGameOverAndShouldShowInterstitial() },
+                onRecordRun = { score, seconds, nearMisses, water -> session.recordRun(score, seconds, nearMisses, water) },
+                goals = session.goals,
+                goalJustDone = session.goalJustDone,
                 leaderboardRepository = session.leaderboardRepository,
                 onSubmitScore = { name, boards, onFailed ->
                     session.submitToLeaderboard(

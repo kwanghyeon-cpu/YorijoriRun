@@ -102,4 +102,14 @@
     <string name="error_offline">Please check your internet connection.</string>
     <string name="error_timeout">The connection timed out. Please try again.</string>
     <string name="error_server">Something went wrong. Please try again in a moment.</string>
+
+    <!-- Today's goal and the play streak (web: same keys in i18n.js), from Lane Dash -->
+    <string name="daily_goal">Today\'s goal: %1$s</string>
+    <string name="goal_score">score %1$d in one run</string>
+    <string name="goal_survive">last %1$d seconds</string>
+    <string name="goal_near_miss">%1$d near misses in one run</string>
+    <string name="goal_fuel">%1$d water bottles in one run</string>
+    <string name="goal_plays">play %1$d runs</string>
+    <string name="goal_done">Today\'s goal complete!</string>
+    <string name="streak_days">%1$d days in a row</string>
 </resources>

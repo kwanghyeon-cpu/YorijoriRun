@@ -776,3 +776,67 @@ test('a normal run after a daily one goes back to the engine\'s own dice', () =>
   for (let i = 0; i < 120; i++) e.tick(1 / 60);
   assert.ok(calls > 0);
 });
+
+// ---------- daily goals (web/js/goals.js; same cases as DailyGoalsTest.kt) ----------
+function loadGoals() {
+  const src = fs.readFileSync(path.join(jsDir, 'goals.js'), 'utf8');
+  const ctx = vm.createContext({ Math, Date });
+  vm.runInContext(src + '\n;globalThis.__api = { DAILY_GOALS, bestStreakOf, localEpochDay, goalForDay, dailyView, recordDailyRun, EMPTY_DAILY };', ctx);
+  return ctx.__api;
+}
+const goals = loadGoals();
+const DAY = 20437; // 2025-12-15
+const goalRun = (o = {}) => ({ score: 0, seconds: 0, nearMisses: 0, fuel: 0, playsToday: 1, ...o });
+
+test('daily goals take turns by day', () => {
+  assert.deepEqual({ ...goals.goalForDay(0) }, { kind: 'SCORE', target: 2000 });
+  assert.deepEqual({ ...goals.goalForDay(4) }, { kind: 'PLAYS', target: 3 });
+  assert.equal(goals.goalForDay(DAY), goals.goalForDay(DAY + goals.DAILY_GOALS.length));
+  assert.equal(goals.goalForDay(-1), goals.goalForDay(4));
+  assert.equal(goals.localEpochDay(new Date(2025, 11, 15, 23, 59)), DAY);
+});
+
+test('the best run counts and completes the goal once', () => {
+  let r = goals.recordDailyRun(goals.EMPTY_DAILY, 0, goalRun({ score: 400 }));
+  assert.equal(r.justDone, false);
+  assert.equal(goals.dailyView(r.state, 0).progress, 400);
+  r = goals.recordDailyRun(r.state, 0, goalRun({ score: 200 }));
+  assert.equal(r.state.best, 400);
+  r = goals.recordDailyRun(r.state, 0, goalRun({ score: 2100 }));
+  assert.equal(r.justDone, true);
+  assert.equal(goals.dailyView(r.state, 0).done, true);
+  r = goals.recordDailyRun(r.state, 0, goalRun({ score: 3000 }));
+  assert.equal(r.justDone, false);
+});
+
+test('the plays goal uses runs today; progress resets on a new day', () => {
+  const r = goals.recordDailyRun(goals.EMPTY_DAILY, 4, goalRun({ playsToday: 3 }));
+  assert.equal(r.justDone, true);
+  const big = goals.recordDailyRun(goals.EMPTY_DAILY, DAY, goalRun({ score: 5000, seconds: 99, nearMisses: 9, fuel: 9, playsToday: 9 }));
+  const tomorrow = goals.dailyView(big.state, DAY + 1);
+  assert.equal(tomorrow.progress, 0);
+  assert.equal(tomorrow.done, false);
+});
+
+test('the streak counts days in a row', () => {
+  let s = goals.recordDailyRun(goals.EMPTY_DAILY, DAY, goalRun()).state;
+  assert.equal(goals.dailyView(s, DAY).streak, 1);
+  s = goals.recordDailyRun(s, DAY, goalRun()).state;
+  assert.equal(s.streak, 1);
+  s = goals.recordDailyRun(s, DAY + 1, goalRun()).state;
+  assert.equal(s.streak, 2);
+  assert.equal(goals.dailyView(s, DAY + 2).streak, 2);
+  assert.equal(goals.dailyView(s, DAY + 3).streak, 0);
+  s = goals.recordDailyRun(s, DAY + 3, goalRun()).state;
+  assert.equal(s.streak, 1);
+});
+
+
+test('the best streak outlives a broken streak', () => {
+  let s = goals.recordDailyRun(goals.EMPTY_DAILY, DAY, goalRun()).state;
+  s = goals.recordDailyRun(s, DAY + 1, goalRun()).state;
+  s = goals.recordDailyRun(s, DAY + 5, goalRun()).state;
+  assert.equal(s.streak, 1);
+  assert.equal(s.bestStreak, 2);
+  assert.equal(goals.bestStreakOf(s), 2);
+});

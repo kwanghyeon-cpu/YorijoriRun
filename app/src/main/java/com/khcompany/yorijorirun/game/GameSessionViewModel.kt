@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
@@ -21,7 +22,6 @@ import kotlinx.coroutines.withTimeout
 
 private const val TAG = "Leaderboard"
 
-private const val PREFS_NAME = "yorijori_run_prefs"
 private const val KEY_HIGH_SCORE = "highway_high_score"
 private const val KEY_GAMES_PLAYED = "games_played"
 private const val KEY_PLAYS_DAY = "plays_day"
@@ -39,7 +39,7 @@ private const val INTERSTITIAL_EVERY_N_GAMES = 10
 
 class GameSessionViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val prefs = application.getSharedPreferences(PREFS_NAME, Application.MODE_PRIVATE)
+    private val prefs = DailyPrefs.prefs(application)
 
     val leaderboardRepository: LeaderboardRepository = FirestoreLeaderboardRepository()
 
@@ -138,6 +138,8 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     /** Call once per completed run. Returns true on every [INTERSTITIAL_EVERY_N_GAMES]th game. */
     fun onGameOverAndShouldShowInterstitial(): Boolean {
         gamesPlayed += 1
+        // The app can stay open past midnight: start a new day's count then.
+        if (prefs.getString(KEY_PLAYS_DAY, null) != todayKey()) playsToday = 0
         playsToday += 1
         prefs.edit()
             .putInt(KEY_GAMES_PLAYED, gamesPlayed)
@@ -145,6 +147,31 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
             .putInt(KEY_PLAYS_TODAY, playsToday)
             .apply()
         return gamesPlayed % INTERSTITIAL_EVERY_N_GAMES == 0
+    }
+
+    private var goalState = DailyPrefs.read(prefs)
+
+    /** Today's goal, progress toward it and the play streak (see DailyGoals). */
+    var goals by mutableStateOf(DailyGoals.view(goalState, LocalDate.now().toEpochDay()))
+        private set
+
+    /** True right after the run that met today's goal, for the game-over line. */
+    var goalJustDone by mutableStateOf(false)
+        private set
+
+    /** Re-reads the day (the home screen can stay open past midnight). */
+    fun refreshGoals() {
+        goals = DailyGoals.view(goalState, LocalDate.now().toEpochDay())
+    }
+
+    /** Call at every game over, after [onGameOverAndShouldShowInterstitial] has counted the run. */
+    fun recordRun(score: Int, seconds: Int, nearMisses: Int, water: Int) {
+        val today = LocalDate.now().toEpochDay()
+        val (state, justDone) = DailyGoals.record(goalState, today, RunStats(score, seconds, nearMisses, water, playsToday))
+        goalState = state
+        DailyPrefs.write(prefs, state)
+        goals = DailyGoals.view(state, today)
+        goalJustDone = justDone
     }
 
     /** The boards a finished run is ranked on: today's challenge, or all time plus this week. */

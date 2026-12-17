@@ -445,7 +445,15 @@ html, body {
 .daily-btn-detail { font-size: 12px; font-weight: normal; letter-spacing: 0; color: rgba(255,255,255,0.85); }
 .daily-btn-detail:empty { display: none; }
 #btn-play { margin-top: auto; }
-#screen-home .best-text { margin-bottom: auto; }
+#screen-home .best-text { margin-bottom: 0; }
+
+/* ---------- TODAY'S GOAL AND STREAK (goals.js) ---------- */
+.home-goal-box { margin: 10px 0 auto; padding: 6px 14px; border-radius: 14px; background: rgba(18,11,34,0.62); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.goal-line { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: rgba(255,255,255,0.9); }
+.goal-line:empty { display: none; }
+.goal-line .ico { width: 16px; height: 16px; }
+.streak-line { color: var(--secondary); }
+.goal-line.just-done { color: var(--primary); font-weight: bold; }
 .gameover-daily { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: bold; margin: 0 0 4px; font-size: 14px; }
 .gameover-daily.hidden { display: none; }
 .gameover-daily .ico { width: 16px; height: 16px; }
