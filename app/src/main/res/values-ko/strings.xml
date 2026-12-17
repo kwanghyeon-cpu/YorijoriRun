@@ -77,7 +77,7 @@
     <string name="daily_top10_gap">오늘의 도전 TOP 10까지 %d점!</string>
     <string name="leaderboard_row">%1$d위, %2$s, %3$d점</string>
     <string name="leaderboard_row_ride">%1$d위, %2$s, %3$s, %4$d점</string>
-    <string name="share_text_daily">🏃💨 요리조리 런 오늘의 도전(%2$s) — %1$d점! 오늘은 모두 같은 길을 달려요. 이길 수 있나요?\n웹에서 바로 플레이 → %3$s\nGoogle Play → %4$s</string>
+    <string name="share_text_daily">🏃💨 요리조리 런 오늘의 도전(%2$s) — %1$d점! 오늘은 모두 같은 길을 달려요. 이길 수 있나요?\n웹에서 같은 길 바로 도전 → %3$s\nGoogle Play → %4$s</string>
     <string name="share_card_footer">Google Play와 웹에서 무료로 플레이</string>
     <string name="sound_settings">사운드 설정</string>
     <string name="bgm">배경음악</string>

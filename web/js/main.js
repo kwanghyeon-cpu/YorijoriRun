@@ -115,6 +115,8 @@ function vibrateFor(event) {
 
 // Share links — keep in sync with GameUi.kt.
 const WEB_PLAY_URL = 'https://khcompany.app/YorijoriRun/web/';
+/** Opens straight into today's challenge (see the boot code at the bottom); the daily share text links here. */
+const DAILY_PLAY_URL = WEB_PLAY_URL + '?daily=1';
 const STORE_URL = 'https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun';
 
 // Completed runs today (resets at local midnight), shown on the game-over card.
@@ -599,7 +601,7 @@ document.getElementById('btn-share').addEventListener('click', async () => {
   const car = carById(currentRideId());
   const cityName = t('city_' + currentCityId());
   const text = state.daily
-    ? t('share_text_daily', lastRunScore, cityName, WEB_PLAY_URL, STORE_URL)
+    ? t('share_text_daily', lastRunScore, cityName, DAILY_PLAY_URL, STORE_URL)
     : t('share_text', lastRunScore, cityName, best, WEB_PLAY_URL, STORE_URL);
   const label = document.getElementById('btn-share').querySelector('.btn-label');
   try {
@@ -830,3 +832,16 @@ buildCityGrid();
 buildCarGrid();
 syncSettingsUI();
 showScreen('screen-home');
+
+// ?daily=1 (the link in a shared daily-challenge score) opens today's challenge straight away. A page load
+// is no tap, so the browser keeps the sound off until one: a first-time player gets the tutorial card
+// (its start button is the tap), anyone else the pause card (resume is the tap).
+if (new URLSearchParams(location.search).get('daily') === '1') {
+  const params = new URLSearchParams(location.search);
+  params.delete('daily');
+  const query = params.toString();
+  history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+  state.daily = todaysChallenge();
+  startGame();
+  pauseGame();
+}

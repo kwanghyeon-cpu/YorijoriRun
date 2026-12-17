@@ -78,7 +78,7 @@
     <string name="daily_top10_gap">%d more points to today\'s TOP 10!</string>
     <string name="leaderboard_row">Rank %1$d, %2$s, %3$d points</string>
     <string name="leaderboard_row_ride">Rank %1$d, %2$s, %3$s, %4$d points</string>
-    <string name="share_text_daily">🏃💨 Yorijori Run Daily Challenge (%2$s) — %1$d points! Everyone runs the same road today. Can you beat me?\nPlay on the web → %3$s\nGoogle Play → %4$s</string>
+    <string name="share_text_daily">🏃💨 Yorijori Run Daily Challenge (%2$s) — %1$d points! Everyone runs the same road today. Can you beat me?\nRun the same road on the web → %3$s\nGoogle Play → %4$s</string>
     <string name="share_card_footer">Free on Google Play and the web</string>
     <string name="sound_settings">Sound settings</string>
     <string name="bgm">Music</string>

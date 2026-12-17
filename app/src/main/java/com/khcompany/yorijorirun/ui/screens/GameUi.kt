@@ -40,6 +40,9 @@ import com.khcompany.yorijorirun.ui.components.vector
 
 // Share links — keep in sync with web/js/main.js.
 internal const val WEB_PLAY_URL = "https://khcompany.app/YorijoriRun/web/"
+
+/** The web game opened straight into today's challenge (web main.js reads ?daily=1); the daily share text links here. */
+internal const val DAILY_PLAY_URL = WEB_PLAY_URL + "?daily=1"
 internal const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.yorijorirun"
 
 /** Whether the first-run tutorial (TutorialOverlay) has been shown on this device. */

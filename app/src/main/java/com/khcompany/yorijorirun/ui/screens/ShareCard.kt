@@ -43,7 +43,7 @@ private const val CARD_H = 1350
 internal suspend fun shareScoreCard(context: Context, info: ShareCardInfo) {
     val cityName = context.getString(info.city.nameRes)
     val text = if (info.daily != null) {
-        context.getString(R.string.share_text_daily, info.score, cityName, WEB_PLAY_URL, STORE_URL)
+        context.getString(R.string.share_text_daily, info.score, cityName, DAILY_PLAY_URL, STORE_URL)
     } else {
         context.getString(R.string.share_text, info.score, cityName, info.best, WEB_PLAY_URL, STORE_URL)
     }
