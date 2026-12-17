@@ -121,4 +121,13 @@
     <string name="ride_best">Best %1$d</string>
     <string name="home_ride_best">%1$s best %2$d</string>
     <string name="ride_new_best">New %1$s best!</string>
+
+    <!-- Daily challenge reminder (app only; opt-in) -->
+    <string name="reminder_setting">Daily challenge reminder</string>
+    <string name="reminder_setting_hint">Around 7 pm, if you haven\'t run today\'s challenge</string>
+    <string name="reminder_denied">Notifications are off for this app. Turn them on in the phone\'s settings.</string>
+    <string name="reminder_channel">Daily challenge</string>
+    <string name="reminder_channel_description">A daily reminder of today\'s challenge (off unless you turn it on in the game)</string>
+    <string name="reminder_title">Today\'s challenge is waiting</string>
+    <string name="reminder_text">%1$s · %2$s. Everyone runs the same road today!</string>
 </resources>

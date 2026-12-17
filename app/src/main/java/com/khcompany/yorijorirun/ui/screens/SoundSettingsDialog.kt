@@ -1,6 +1,16 @@
 package com.khcompany.yorijorirun.ui.screens
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.sp
+import com.khcompany.yorijorirun.reminder.DailyReminder
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -34,6 +44,8 @@ import kotlin.math.roundToInt
 @Composable
 fun SoundSettingsDialog(
     onDismiss: () -> Unit,
+    /** Home only: also shows the daily challenge reminder switch (DailyReminder). */
+    showReminder: Boolean = false,
     onBgmChange: (Float) -> Unit = {},
     onSfxChange: (Float) -> Unit = {},
 ) {
@@ -58,6 +70,7 @@ fun SoundSettingsDialog(
                     SoundSettings.setSfxVolume(context, it)
                     onSfxChange(it)
                 }
+                if (showReminder) ReminderRow()
             }
         },
         confirmButton = {
@@ -66,6 +79,55 @@ fun SoundSettingsDialog(
             }
         },
     )
+}
+
+/**
+ * The daily challenge reminder switch (off by default). Turning it on asks for the notification permission
+ * on Android 13+; if the player says no, it stays off and says where to turn notifications on.
+ */
+@Composable
+private fun ReminderRow() {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(DailyReminder.isEnabled(context) && DailyReminder.canPost(context)) }
+    var denied by remember { mutableStateOf(false) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        denied = !granted
+        enabled = granted
+        DailyReminder.setEnabled(context, granted)
+    }
+    val onChange: (Boolean) -> Unit = { on ->
+        denied = false
+        if (on && !DailyReminder.canPost(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            enabled = on
+            DailyReminder.setEnabled(context, on)
+        }
+    }
+    Column(modifier = Modifier.padding(top = 8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.toggleable(value = enabled, role = Role.Switch, onValueChange = onChange),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                ButtonLabel(GameIcon.BELL, stringResource(R.string.reminder_setting), MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = stringResource(R.string.reminder_setting_hint),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                )
+            }
+            Switch(checked = enabled, onCheckedChange = null, modifier = Modifier.padding(start = 8.dp))
+        }
+        if (denied) {
+            Text(
+                text = stringResource(R.string.reminder_denied),
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
 }
 
 @Composable

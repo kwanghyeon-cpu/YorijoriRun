@@ -68,7 +68,7 @@ fun HomeScreen(
     onChangeRide: (() -> Unit)? = null,
 ) {
     var showSound by remember { mutableStateOf(false) }
-    if (showSound) SoundSettingsDialog(onDismiss = { showSound = false })
+    if (showSound) SoundSettingsDialog(onDismiss = { showSound = false }, showReminder = true)
     Box(modifier = Modifier.fillMaxSize()) {
         // Anchored toward the top (the riders sit ~50-85% down, so they survive the crop even on
         // 16:9 screens) to keep the skyline behind the logo.

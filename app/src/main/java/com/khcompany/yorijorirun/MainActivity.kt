@@ -1,5 +1,6 @@
 package com.khcompany.yorijorirun
 
+import com.khcompany.yorijorirun.reminder.DailyReminder
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,6 +24,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         hideSystemBars()
         adManager.init(this)
+        // The daily challenge reminder's alarm doesn't survive a phone restart: put it back (if it's on).
+        DailyReminder.restore(this)
         setContent {
             YorijoriRunTheme {
                 Surface(

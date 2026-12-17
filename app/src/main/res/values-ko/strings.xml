@@ -120,4 +120,13 @@
     <string name="ride_best">최고 %1$d점</string>
     <string name="home_ride_best">%1$s 최고 %2$d점</string>
     <string name="ride_new_best">%1$s 신기록!</string>
+
+    <!-- Daily challenge reminder (app only; opt-in) -->
+    <string name="reminder_setting">오늘의 도전 알림</string>
+    <string name="reminder_setting_hint">오후 7시쯤, 오늘의 도전을 아직 안 했을 때만</string>
+    <string name="reminder_denied">이 앱의 알림이 꺼져 있어요. 휴대폰 설정에서 켜 주세요.</string>
+    <string name="reminder_channel">오늘의 도전</string>
+    <string name="reminder_channel_description">하루 한 번 오늘의 도전을 알려 줘요(게임에서 켰을 때만)</string>
+    <string name="reminder_title">오늘의 도전이 기다려요</string>
+    <string name="reminder_text">%1$s · %2$s. 오늘은 모두 같은 길을 달려요!</string>
 </resources>

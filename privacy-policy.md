@@ -1,6 +1,6 @@
 # 요리조리 런 개인정보처리방침
 
-**시행일자: 2026-11-20** (최초 시행) · 개정 2026-11-27 (1-5 추가) · 2026-12-01 (영문판 추가) · 2026-12-08 (1-2 광고 동의 화면 추가) · 2026-12-15 (1-1 판 시작 기록·캐릭터, 주간·오늘의 도전 순위표)
+**시행일자: 2026-11-20** (최초 시행) · 개정 2026-11-27 (1-5 추가) · 2026-12-01 (영문판 추가) · 2026-12-08 (1-2 광고 동의 화면 추가) · 2026-12-15 (1-1 판 시작 기록·캐릭터, 주간·오늘의 도전 순위표) · 2026-12-17 (1-3 오늘의 목표·캐릭터별 기록, 1-4 알림 권한)
 
 *English version below — [Privacy Policy (English)](#yorijori-run-privacy-policy-english).*
 
@@ -33,15 +33,19 @@
 
 ### 1-3. 기기 안에만 저장되는 정보
 다음 정보는 이용자의 기기(웹 버전은 브라우저 저장소)에만 저장되며, 서버로 보내지 않습니다.
-- 내 최고 점수
+- 내 최고 점수(전체·이번 주·오늘의 도전·캐릭터별)
 - 플레이 횟수(광고를 몇 판마다 보여 줄지 정하는 데만 씁니다)
-- 진동, 배경음악·효과음 음량 설정
+- 오늘의 목표 진행과 연속 출석 일수
+- 진동, 배경음악·효과음 음량, 오늘의 도전 알림 설정
+
+순위표 화면의 "내 순위"는 기기에 저장된 내 최고 점수보다 높은 기록이 몇 개인지 서버에 세어 달라고 묻는 방식이며, 이 요청은 순위표에 저장되지 않습니다.
 
 이 정보는 앱을 삭제하거나 브라우저의 사이트 데이터를 지우면 함께 지워집니다.
 
 ### 1-4. 앱 권한
 - **인터넷**: 순위표와 광고, 아래 1-5의 "함께 쓰면 좋은 앱" 목록을 불러오는 데 씁니다.
 - **진동**: 장애물에 부딪히거나 아이템을 주울 때 진동을 줍니다. 설정에서 끌 수 있습니다.
+- **알림**(Android 앱): 이용자가 설정에서 "오늘의 도전 알림"을 켤 때만 요청합니다. 하루 한 번 오늘의 도전을 기기 안에서 알려 줄 뿐, 알림을 위해 서버로 보내는 정보는 없습니다. 기본값은 꺼짐이며 언제든 끌 수 있습니다.
 
 본 앱은 위치, 연락처, 사진, 카메라, 마이크 등 다른 권한을 요청하지 않습니다.
 
@@ -78,7 +82,7 @@
 
 # Yorijori Run Privacy Policy (English)
 
-**Effective date: 2026-11-20** · Revised 2026-11-27 (section 1-5) · 2026-12-01 (English version) · 2026-12-08 (ad consent message in section 1-2) · 2026-12-15 (section 1-1: run start records, character, weekly and daily-challenge boards)
+**Effective date: 2026-11-20** · Revised 2026-11-27 (section 1-5) · 2026-12-01 (English version) · 2026-12-08 (ad consent message in section 1-2) · 2026-12-15 (section 1-1: run start records, character, weekly and daily-challenge boards) · 2026-12-17 (section 1-3: today's goal and per-character bests; section 1-4: notifications)
 
 Yorijori Run ("the app") collects only the minimum information described below.
 This policy covers both the Android app and the web version. The web version shows no ads, so section 1-2 applies to the Android app only.
@@ -110,15 +114,19 @@ Players in the European Economic Area, the UK and Switzerland are first asked fo
 
 ### 1-3. Information kept only on your device
 The following stays on your device (in browser storage for the web version) and is never sent to a server:
-- Your best score
+- Your best scores (all time, this week, today's challenge and per character)
 - Number of runs played (used only to decide how often to show an ad)
-- Vibration and music / sound effect volume settings
+- Today's goal progress and your play streak
+- Vibration, music / sound effect volume and daily challenge reminder settings
+
+"Your rank" on the leaderboard screen asks the server how many entries beat the best score saved on your device; that request is not stored on any leaderboard.
 
 It is deleted when you uninstall the app or clear the site data in your browser.
 
 ### 1-4. App permissions
 - **Internet**: to load the leaderboard, ads, and the "More apps you might like" list in section 1-5.
 - **Vibration**: to vibrate when you bump into an obstacle or pick up an item. You can turn it off in the settings.
+- **Notifications** (Android app): asked only when you turn on "Daily challenge reminder" in the settings. It shows a once-a-day reminder of today's challenge from your device; nothing is sent to a server for it. It is off by default and can be turned off at any time.
 
 The app does not request location, contacts, photos, camera, microphone or any other permission.
 
