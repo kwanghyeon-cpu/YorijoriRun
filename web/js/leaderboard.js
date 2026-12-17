@@ -23,12 +23,21 @@ const RUNS_COLLECTION = 'runs_yorijorirun';
 const WEEKLY_COLLECTION = 'weekly_yorijorirun';
 const DAILY_COLLECTION = 'daily_yorijorirun';
 const LEADERBOARD_TOP = 10;
+/** Rank counts stop here (firestore.rules rankCap(), LeaderboardRules.RANK_COUNT_CAP). */
+const RANK_COUNT_CAP = 10000;
 const START_RUN_TIMEOUT_MS = 10000;
 
 /** Boards: { kind: 'ALL_TIME' } | { kind: 'WEEKLY', key: monday } | { kind: 'DAILY', key: day }. */
 const BOARD_ALL_TIME = { kind: 'ALL_TIME', key: '' };
 function weeklyBoard(now = Date.now()) { return { kind: 'WEEKLY', key: utcWeekKey(now) }; }
 function dailyBoard(dayKey) { return { kind: 'DAILY', key: dayKey }; }
+
+/** The board's collection path (for the REST count below). */
+function boardPath(board) {
+  if (board.kind === 'WEEKLY') return `${WEEKLY_COLLECTION}/${board.key}/scores`;
+  if (board.kind === 'DAILY') return `${DAILY_COLLECTION}/${board.key}/scores`;
+  return SCORES_COLLECTION;
+}
 
 function boardCollection(board) {
   if (board.kind === 'WEEKLY') return leaderboardDb.collection(WEEKLY_COLLECTION).doc(board.key).collection('scores');
@@ -119,4 +128,49 @@ function qualifiesForTop(top, score, limit = LEADERBOARD_TOP) {
 /** Points missing to enter a full top, or null — mirrors LeaderboardRules.pointsToTop. */
 function pointsToTop(top, score, limit = LEADERBOARD_TOP) {
   return top.length >= limit && score <= top[top.length - 1].score ? top[top.length - 1].score - score + 1 : null;
+}
+
+/** Rank from the count of strictly higher scores and the board size (LeaderboardRules.rankFrom). */
+function rankFrom(above, total) {
+  const rank = above + 1;
+  return { rank, total: Math.max(total, rank), capped: above >= RANK_COUNT_CAP };
+}
+
+/** "Top x%": rank as a share of the board, rounded up, 1..100 (LeaderboardRules.topPercent). */
+function topPercent(r) {
+  return Math.min(100, Math.max(1, Math.ceil((r.rank * 100) / r.total)));
+}
+
+/** True when the "my rank" line should show: a best the top list doesn't show (LeaderboardRules.showsMyRank). */
+function showsMyRank(top, myBest, limit = LEADERBOARD_TOP) {
+  return myBest > 0 && top.length >= limit && myBest < top[top.length - 1].score;
+}
+
+// The compat SDK has no count(): the rank count goes through Firestore's REST API (the same rules
+// apply, with the RANK_COUNT_CAP limit they ask for).
+async function countOnBoard(board, above) {
+  const path = boardPath(board);
+  const cut = path.lastIndexOf('/');
+  const parent = cut < 0 ? '' : '/' + path.slice(0, cut);
+  const collectionId = path.slice(cut + 1);
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents${parent}:runAggregationQuery?key=${FIREBASE_CONFIG.apiKey}`;
+  const structuredQuery = { from: [{ collectionId }], limit: RANK_COUNT_CAP };
+  if (above != null) {
+    structuredQuery.where = { fieldFilter: { field: { fieldPath: 'score' }, op: 'GREATER_THAN', value: { integerValue: String(above) } } };
+  }
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredAggregationQuery: { structuredQuery, aggregations: [{ alias: 'n', count: {} }] } }),
+  });
+  if (!res.ok) throw new Error('count failed ' + res.status);
+  const rows = await res.json();
+  const row = rows.find((r) => r.result);
+  return Number((row && row.result.aggregateFields && row.result.aggregateFields.n && row.result.aggregateFields.n.integerValue) || 0);
+}
+
+/** Where score would rank on the board: { rank, total, capped }. */
+async function rankOnBoard(board, score) {
+  const [above, total] = await Promise.all([countOnBoard(board, score), countOnBoard(board, null)]);
+  return rankFrom(above, total);
 }

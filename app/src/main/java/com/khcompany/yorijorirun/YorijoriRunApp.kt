@@ -117,6 +117,7 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 initialKind = if (session.daily != null) BoardKind.DAILY else BoardKind.ALL_TIME,
                 highlightName = session.justSubmittedName,
                 highlightScore = session.lastRunScore,
+                myBest = { session.myBest(it) },
                 onHome = {
                     navController.popBackStack(Routes.HOME, inclusive = false)
                 },

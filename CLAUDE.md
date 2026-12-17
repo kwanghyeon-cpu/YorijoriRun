@@ -27,6 +27,7 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 
 - 앱 테스트: `JAVA_HOME="C:\Program Files\Android\Android Studio\jbr" ./gradlew.bat :app:testDebugUnitTest`
 - 웹 테스트: `node --test web/test/highway.test.mjs`
+- 순위표 규칙 테스트(로컬 에뮬레이터, 배포 아님): `firebase emulators:exec --only firestore --project demo-yorijori "node tools/rules-test/test.mjs"` (JAVA_HOME은 Android Studio jbr, `firebase.json`은 에뮬레이터·규칙 경로용). 순위표 화면의 "내 순위"(TOP 10 밖일 때 기기의 내 최고 점수로 "전체 n위 · 상위 x%")는 count 집계를 쓰고, 규칙은 count를 목록처럼 보므로 `limit`이 정확히 10,000(`rankCap()`)일 때만 허락한다. 웹은 compat SDK에 count가 없어 REST `:runAggregationQuery`를 쓴다.
 - 난이도 측정: `node tools/difficulty-planner.mjs` (앞을 내다보는 봇으로 생존 시간 측정)
 - 스토어 스크린샷 생성: `node tools/store-screenshots/serve.mjs` 후 `http://127.0.0.1:8145/shots.html?save=1` → `store-assets/screenshots-1.0/`(커밋 안 함). 스토어 문구 초안은 `store-listing.md`. 영어 스크린샷은 `shots.html?save=1&lang=en`(`en_` 붙여 저장). 피처 그래픽(1024×500)은 `node design/title-icon/make-feature-graphic.cjs` → `design/icon/feature_graphic.png`·영어 `feature_graphic_en.png`(타이틀 그림·탈것 그림·로고로 조합, 셋 중 하나가 바뀌면 다시 만든다). 기능을 바꾸면 문구와 `privacy-policy.md`도 맞춘다.
 - 출시 자료: `:app:bundleRelease`와 스크린샷 뒤 `node tools/make-release-assets.cjs` → `store-assets/release-<버전>/`(커밋 안 함, 스크린샷은 Play 규격대로 투명 채널 없는 24비트 PNG로 바꿈). Play Console 올리는 순서는 `RELEASE.md`.

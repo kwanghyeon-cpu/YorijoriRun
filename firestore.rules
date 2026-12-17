@@ -13,6 +13,17 @@ service cloud.firestore {
       return name is string && name.size() >= 1 && name.size() <= 12;
     }
 
+    // The "my rank" line outside the TOP 10 counts the scores above the player's best. A count is
+    // evaluated like a list, so it may ask for exactly this many (LeaderboardRules.RANK_COUNT_CAP,
+    // RANK_COUNT_CAP in web/js/leaderboard.js); plain lists stay at 50 or fewer.
+    function rankCap() {
+      return 10000;
+    }
+
+    function readableList() {
+      return request.query.limit <= 50 || request.query.limit == rankCap();
+    }
+
     function validDayKey(key) {
       return key is string && key.matches('^20[0-9]{6}$');
     }
@@ -66,8 +77,8 @@ service cloud.firestore {
     // ---- All-time leaderboard (app and web) ----
     match /scores_yorijorirun/{scoreId} {
       allow get: if true;
-      // Top-N queries only (the app asks for 10), so the whole collection can't be dumped.
-      allow list: if request.query.limit <= 50;
+      // Top-N queries only (the app asks for 10), so the whole collection can't be dumped; plus the rank count.
+      allow list: if readableList();
       // Current clients send a run-backed score. App 1.1.1 and older send just {name, score}; that keeps
       // working until 2027-03-01 so players have time to update, then only run-backed scores get in.
       allow create: if validRunScore(scoreId, '')
@@ -83,7 +94,7 @@ service cloud.firestore {
     // ---- This week's board: weekly_yorijorirun/{Monday as YYYYMMDD, UTC}/scores/{runId} ----
     match /weekly_yorijorirun/{week}/scores/{scoreId} {
       allow get: if true;
-      allow list: if request.query.limit <= 50;
+      allow list: if readableList();
       allow create: if validDayKey(week)
           && request.time >= dayStart(week)
           && request.time < dayStart(week) + duration.value(7, 'd')
@@ -95,7 +106,7 @@ service cloud.firestore {
     // The run must have been started for that day's challenge; it may end a little after midnight.
     match /daily_yorijorirun/{day}/scores/{scoreId} {
       allow get: if true;
-      allow list: if request.query.limit <= 50;
+      allow list: if readableList();
       allow create: if validDayKey(day)
           && request.time < dayStart(day) + duration.value(26, 'h')
           && validRunScore(scoreId, day);

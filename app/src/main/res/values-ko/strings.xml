@@ -111,4 +111,8 @@
     <string name="goal_plays">%1$d판 달리기</string>
     <string name="goal_done">오늘의 목표 달성!</string>
     <string name="streak_days">%1$d일 연속 출석</string>
+
+    <!-- Leaderboard: my rank outside the TOP 10 (web: same keys in i18n.js) -->
+    <string name="my_rank">내 최고 %1$d점 · 전체 %2$d위 · 상위 %3$d%%</string>
+    <string name="my_rank_capped">내 최고 %1$d점 · %2$d위 밖</string>
 </resources>

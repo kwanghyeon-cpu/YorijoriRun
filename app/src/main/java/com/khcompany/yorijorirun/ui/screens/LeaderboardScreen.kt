@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khcompany.yorijorirun.game.Board
 import com.khcompany.yorijorirun.game.BoardKind
+import com.khcompany.yorijorirun.game.BoardRank
+import com.khcompany.yorijorirun.game.LeaderboardRules
 import com.khcompany.yorijorirun.game.DailyChallenge
 import com.khcompany.yorijorirun.game.GameCatalog
 import com.khcompany.yorijorirun.game.LeaderboardEntry
@@ -65,6 +67,8 @@ fun LeaderboardScreen(
     initialKind: BoardKind,
     highlightName: String?,
     highlightScore: Int?,
+    /** The player's best on a board on this device (0 = none), for the rank line outside the TOP 10. */
+    myBest: (Board) -> Int,
     onHome: () -> Unit,
 ) {
     var kind by rememberSaveable { mutableStateOf(initialKind) }
@@ -78,15 +82,28 @@ fun LeaderboardScreen(
     var entries by remember(board) { mutableStateOf<List<LeaderboardEntry>?>(null) }
     var loadError by remember(board) { mutableStateOf<NetworkErrorKind?>(null) }
     var attempt by remember(board) { mutableIntStateOf(0) }
+    val best = myBest(board)
+    var myRank by remember(board) { mutableStateOf<BoardRank?>(null) }
     LaunchedEffect(board, attempt) {
         entries = null
         loadError = null
-        entries = try {
-            repository.fetchTopScores(board, 10)
+        myRank = null
+        val top = try {
+            repository.fetchTopScores(board, LeaderboardRules.TOP)
         } catch (e: Exception) {
             android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
             loadError = classifyNetworkError(e)
             emptyList()
+        }
+        entries = top
+        // Outside the TOP 10: where the player's best on this board stands ("#57 · top 12%").
+        if (LeaderboardRules.showsMyRank(top, best)) {
+            myRank = try {
+                repository.rankOf(board, best)
+            } catch (e: Exception) {
+                android.util.Log.w("Leaderboard", "rankOf failed", e)
+                null
+            }
         }
     }
 
@@ -181,6 +198,26 @@ fun LeaderboardScreen(
                     LeaderboardRow(rank = index + 1, entry = entry, highlighted = isHighlighted)
                 }
             }
+        }
+
+        myRank?.let { rank ->
+            Text(
+                text = if (rank.capped) {
+                    stringResource(R.string.my_rank_capped, best, LeaderboardRules.RANK_COUNT_CAP)
+                } else {
+                    stringResource(R.string.my_rank, best, rank.rank, LeaderboardRules.topPercent(rank))
+                },
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            )
         }
 
         // KH Company's sibling apps (Lane Dash for this game), below the scores.

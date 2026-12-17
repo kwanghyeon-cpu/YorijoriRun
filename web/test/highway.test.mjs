@@ -840,3 +840,41 @@ test('the best streak outlives a broken streak', () => {
   assert.equal(s.bestStreak, 2);
   assert.equal(goals.bestStreakOf(s), 2);
 });
+
+// ---------- my rank outside the TOP 10 (web/js/leaderboard.js; same cases as LeaderboardTest.kt) ----------
+function loadBoardRules() {
+  const src = fs.readFileSync(path.join(jsDir, 'daily.js'), 'utf8') + '\n' + fs.readFileSync(path.join(jsDir, 'leaderboard.js'), 'utf8');
+  const firebase = { initializeApp() {}, firestore: () => ({}) };
+  const ctx = vm.createContext({ Math, Date, console, firebase });
+  vm.runInContext(src + '\n;globalThis.__api = { RANK_COUNT_CAP, rankFrom, topPercent, showsMyRank, boardPath, weeklyBoard, dailyBoard, BOARD_ALL_TIME };', ctx);
+  return ctx.__api;
+}
+const boards = loadBoardRules();
+const topOf = (...scores) => scores.map((score) => ({ name: 'A', score }));
+
+test('rank comes from the scores above; the percent rounds up', () => {
+  const r = boards.rankFrom(56, 470);
+  assert.equal(r.rank, 57);
+  assert.equal(r.total, 470);
+  assert.equal(r.capped, false);
+  assert.equal(boards.topPercent(r), 13);
+  assert.equal(boards.topPercent(boards.rankFrom(0, 1000)), 1);
+  // The player's own entry may not be on the board yet: total is at least the rank.
+  assert.equal(boards.rankFrom(9, 5).total, 10);
+  assert.equal(boards.topPercent(boards.rankFrom(9, 5)), 100);
+  assert.equal(boards.rankFrom(boards.RANK_COUNT_CAP, boards.RANK_COUNT_CAP).capped, true);
+});
+
+test('the my-rank line shows only for a best below a full TOP 10', () => {
+  const full = topOf(1000, 900, 800, 700, 600, 500, 400, 300, 200, 100);
+  assert.equal(boards.showsMyRank(full, 50), true);
+  assert.equal(boards.showsMyRank(full, 100), false);
+  assert.equal(boards.showsMyRank(full, 0), false);
+  assert.equal(boards.showsMyRank(topOf(1000, 900), 50), false);
+});
+
+test('board paths match the app and firestore.rules', () => {
+  assert.equal(boards.boardPath(boards.BOARD_ALL_TIME), 'scores_yorijorirun');
+  assert.equal(boards.boardPath(boards.dailyBoard('20261217')), 'daily_yorijorirun/20261217/scores');
+  assert.equal(boards.boardPath(boards.weeklyBoard(Date.UTC(2026, 11, 17))), 'weekly_yorijorirun/20261214/scores');
+});

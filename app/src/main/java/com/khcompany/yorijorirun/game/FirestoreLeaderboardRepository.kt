@@ -2,6 +2,7 @@ package com.khcompany.yorijorirun.game
 
 import android.util.Log
 import com.google.android.gms.tasks.Task
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -98,6 +99,15 @@ class FirestoreLeaderboardRepository : LeaderboardRepository {
         }
         // Only a score that landed nowhere is an error for the player (one board refusing is logged above).
         if (landed == 0) firstError?.let { throw it }
+    }
+
+    override suspend fun rankOf(board: Board, score: Int): BoardRank {
+        // firestore.rules lets a count through only with the RANK_COUNT_CAP limit.
+        val cap = LeaderboardRules.RANK_COUNT_CAP.toLong()
+        val coll = collectionFor(board)
+        val above = coll.whereGreaterThan("score", score).limit(cap).count().get(AggregateSource.SERVER).await().count
+        val total = coll.limit(cap).count().get(AggregateSource.SERVER).await().count
+        return LeaderboardRules.rankFrom(above.toInt(), total.toInt())
     }
 }
 

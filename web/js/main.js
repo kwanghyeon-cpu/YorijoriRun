@@ -141,6 +141,20 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
 }
 
+// Best normal run this week (the weekly board's UTC week), for the "my rank" line.
+const WEEK_KEY = 'yorijori_run_week';
+const WEEK_BEST_KEY = 'yorijori_run_week_best';
+function weeklyBest() {
+  return localStorage.getItem(WEEK_KEY) === utcWeekKey(Date.now()) ? Number(localStorage.getItem(WEEK_BEST_KEY) || 0) : 0;
+}
+
+/** The player's best on a board on this device (0 = none); mirrors GameSessionViewModel.myBest. */
+function myBestOn(board) {
+  if (board.kind === 'WEEKLY') return board.key === utcWeekKey(Date.now()) ? weeklyBest() : 0;
+  if (board.kind === 'DAILY') return dailyBest(board.key);
+  return state.highScore;
+}
+
 function reportScore(score) {
   if (state.daily) {
     if (score > dailyBest(state.daily.dayKey)) {
@@ -148,6 +162,10 @@ function reportScore(score) {
       localStorage.setItem(DAILY_BEST_KEY, String(score));
     }
     return;
+  }
+  if (score > weeklyBest()) {
+    localStorage.setItem(WEEK_KEY, utcWeekKey(Date.now()));
+    localStorage.setItem(WEEK_BEST_KEY, String(score));
   }
   if (score > state.highScore) {
     state.highScore = score;
@@ -722,6 +740,7 @@ function goHome() {
 // ---------- LEADERBOARD ----------
 // Three tabs (all time, this week, today's challenge); rows show the character's face. Mirrors LeaderboardScreen.kt.
 let leaderboardKind = 'ALL_TIME';
+let leaderboardRequest = 0;
 let leaderboardHighlight = { name: null, score: null, kind: null };
 
 function showLeaderboardScreen(highlightName, highlightScore) {
@@ -743,10 +762,24 @@ function renderLeaderboard(kind) {
   const board = kind === 'WEEKLY' ? weeklyBoard() : kind === 'DAILY' ? dailyBoard(today.dayKey) : BOARD_ALL_TIME;
   const list = document.getElementById('leaderboard-list');
   list.innerHTML = '<div class="leaderboard-status">' + t('loading') + '</div>';
+  const myRankLine = document.getElementById('leaderboard-myrank');
+  myRankLine.classList.add('hidden');
+  const request = ++leaderboardRequest;
 
   fetchTopScores(board)
     .then(entries => {
-      if (leaderboardKind !== kind) return; // another tab was picked meanwhile
+      if (request !== leaderboardRequest) return; // another tab was picked meanwhile
+      // Outside the TOP 10: where the player's best on this board stands ("#57 overall · top 12%").
+      const best = myBestOn(board);
+      if (showsMyRank(entries, best)) {
+        rankOnBoard(board, best)
+          .then((r) => {
+            if (request !== leaderboardRequest) return;
+            myRankLine.textContent = r.capped ? t('my_rank_capped', best, RANK_COUNT_CAP) : t('my_rank', best, r.rank, topPercent(r));
+            myRankLine.classList.remove('hidden');
+          })
+          .catch((e) => console.warn('rank count failed', e));
+      }
       if (entries.length === 0) {
         list.innerHTML = '<div class="leaderboard-status">' + t('leaderboard_empty') + '</div>';
         return;
@@ -777,7 +810,7 @@ function renderLeaderboard(kind) {
       });
     })
     .catch(e => {
-      if (leaderboardKind !== kind) return;
+      if (request !== leaderboardRequest) return;
       console.error('fetchTopScores failed', e);
       const status = document.createElement('div');
       status.className = 'leaderboard-status';

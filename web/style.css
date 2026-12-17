@@ -474,6 +474,9 @@ html, body {
 }
 .board-tab[aria-selected="true"] { background: var(--primary); color: #1D1233; border-color: var(--primary); }
 .leaderboard-subtitle { margin-top: 8px; font-size: 13px; }
+/* "Your best 1234 · #57 overall · top 12%" under the list, when the best is outside the TOP 10. */
+.leaderboard-myrank { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--surface, rgba(255,255,255,0.08)); color: var(--secondary); font-weight: bold; font-size: 14px; text-align: center; }
+.leaderboard-myrank.hidden { display: none; }
 .leaderboard-list { height: calc(100% - 290px); }
 #screen-leaderboard:has(#leaderboard-related:not(.hidden)) .leaderboard-list { height: calc(100% - 390px); }
 .leaderboard-face {

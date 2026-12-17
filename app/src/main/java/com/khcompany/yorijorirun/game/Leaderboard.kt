@@ -18,6 +18,9 @@ data class Board(val kind: BoardKind, val key: String = "") {
     }
 }
 
+/** Where a score stands on a board: [rank] 1 = first. [capped] when RANK_COUNT_CAP or more scores are above. */
+data class BoardRank(val rank: Int, val total: Int, val capped: Boolean)
+
 interface LeaderboardRepository {
     suspend fun fetchTopScores(board: Board, limit: Int = 10): List<LeaderboardEntry>
 
@@ -33,10 +36,19 @@ interface LeaderboardRepository {
      * Throws only when the score landed on none of the boards.
      */
     suspend fun submitScore(name: String, score: Int, ride: String, runId: String?, boards: List<Board>)
+
+    /** Where [score] would rank on [board] (count of higher scores + 1) and how many scores the board has. */
+    suspend fun rankOf(board: Board, score: Int): BoardRank
 }
 
 object LeaderboardRules {
     const val TOP = 10
+
+    /**
+     * Rank counts stop at this many entries (firestore.rules rankCap(), web/js/leaderboard.js): past it the
+     * screen says "outside the top 10000". A count costs one read per 1,000 entries, so it stays bounded.
+     */
+    const val RANK_COUNT_CAP = 10_000
 
     /** The name as it is stored: trimmed, at most 12 characters, "PLAYER" when blank. */
     fun cleanName(name: String): String = name.trim().take(12).ifBlank { "PLAYER" }
@@ -48,4 +60,18 @@ object LeaderboardRules {
     /** Points still missing to enter a full top [limit], or null when it already qualifies or the board isn't full. */
     fun pointsToTop(top: List<LeaderboardEntry>, score: Int, limit: Int = TOP): Int? =
         if (top.size >= limit && score <= top.last().score) top.last().score - score + 1 else null
+
+    /** Rank from the count of strictly higher scores and the board size (the player's own entry may not be on it). */
+    fun rankFrom(above: Int, total: Int): BoardRank {
+        val rank = above + 1
+        return BoardRank(rank = rank, total = maxOf(total, rank), capped = above >= RANK_COUNT_CAP)
+    }
+
+    /** "Top x%": the rank as a share of the board, rounded up, 1..100. */
+    fun topPercent(rank: BoardRank): Int =
+        ((rank.rank.toLong() * 100 + rank.total - 1) / rank.total).toInt().coerceIn(1, 100)
+
+    /** True when the "my rank" line should show: the player has a best there that the top list doesn't show. */
+    fun showsMyRank(top: List<LeaderboardEntry>, myBest: Int, limit: Int = TOP): Boolean =
+        myBest > 0 && top.size >= limit && myBest < top.last().score
 }

@@ -28,6 +28,8 @@ private const val KEY_PLAYS_DAY = "plays_day"
 private const val KEY_PLAYS_TODAY = "plays_today"
 private const val KEY_DAILY_DAY = "daily_day"
 private const val KEY_DAILY_BEST = "daily_best"
+private const val KEY_WEEK = "week_key"
+private const val KEY_WEEK_BEST = "week_best"
 private const val KEY_CITY = "last_city"
 private const val KEY_CAR = "last_car"
 
@@ -111,10 +113,24 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
             }
             return
         }
+        if (score > weeklyBest()) {
+            prefs.edit().putString(KEY_WEEK, ChallengeCalendar.weekKey(System.currentTimeMillis())).putInt(KEY_WEEK_BEST, score).apply()
+        }
         if (score > highScore) {
             highScore = score
             prefs.edit().putInt(KEY_HIGH_SCORE, score).apply()
         }
+    }
+
+    /** Best normal run this week (UTC, the weekly board's week) on this device. */
+    private fun weeklyBest(): Int =
+        if (prefs.getString(KEY_WEEK, null) == ChallengeCalendar.weekKey(System.currentTimeMillis())) prefs.getInt(KEY_WEEK_BEST, 0) else 0
+
+    /** The player's best on [board] on this device, for the "my rank" line outside the TOP 10. */
+    fun myBest(board: Board): Int = when (board.kind) {
+        BoardKind.ALL_TIME -> highScore
+        BoardKind.WEEKLY -> if (board.key == ChallengeCalendar.weekKey(System.currentTimeMillis())) weeklyBest() else 0
+        BoardKind.DAILY -> dailyBest(board.key)
     }
 
     /** Score from the run that just ended, so the leaderboard flow can reference it after nav. */
