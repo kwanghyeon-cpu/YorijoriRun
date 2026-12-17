@@ -50,6 +50,8 @@ import com.khcompany.yorijorirun.ui.components.rememberOptionalSprite
 @Composable
 fun CarSelectScreen(
     selectedCarId: String,
+    /** Best normal run per character (0 = none yet). */
+    rideBests: Map<String, Int>,
     onSelect: (String) -> Unit,
     onStart: () -> Unit,
 ) {
@@ -80,6 +82,7 @@ fun CarSelectScreen(
             items(GameCatalog.cars) { car ->
                 CarCard(
                     car = car,
+                    best = rideBests[car.id] ?: 0,
                     selected = car.id == selectedCarId,
                     onClick = { onSelect(car.id) },
                 )
@@ -98,7 +101,7 @@ fun CarSelectScreen(
 }
 
 @Composable
-private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
+private fun CarCard(car: CarOption, best: Int, selected: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
@@ -169,6 +172,15 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
             color = WeaknessColor,
         )
+        if (best > 0) {
+            Text(
+                text = stringResource(R.string.ride_best, best),
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 

@@ -116,4 +116,9 @@
     <!-- Leaderboard: my rank outside the TOP 10 (web: same keys in i18n.js) -->
     <string name="my_rank">Your best %1$d · #%2$d overall · top %3$d%%</string>
     <string name="my_rank_capped">Your best %1$d · outside the top %2$d</string>
+
+    <!-- Best score per character (web: same keys in i18n.js) -->
+    <string name="ride_best">Best %1$d</string>
+    <string name="home_ride_best">%1$s best %2$d</string>
+    <string name="ride_new_best">New %1$s best!</string>
 </resources>

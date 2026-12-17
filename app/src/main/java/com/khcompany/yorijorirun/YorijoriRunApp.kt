@@ -37,6 +37,8 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
             LaunchedEffect(Unit) { session.refreshGoals() }
             HomeScreen(
                 goals = session.goals,
+                savedRideId = if (session.hasSavedRide) session.selectedCarId else null,
+                rideBests = session.rideBests,
                 highScore = session.highScore,
                 daily = today,
                 dailyBest = session.dailyBest(today.dayKey),
@@ -69,6 +71,7 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
         composable(Routes.CARS) {
             CarSelectScreen(
                 selectedCarId = session.selectedCarId,
+                rideBests = session.rideBests,
                 onSelect = { session.selectedCarId = it },
                 onStart = {
                     session.saveRide()
@@ -83,6 +86,7 @@ fun YorijoriRunApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 car = GameCatalog.carById(daily?.rideId ?: session.selectedCarId),
                 daily = daily,
                 highScore = if (daily != null) session.dailyBest(daily.dayKey) else session.highScore,
+                rideBest = if (daily != null) null else session.rideBests[session.selectedCarId] ?: 0,
                 onRunStarted = { session.onRunStarted() },
                 runIsRegistered = { session.runIsRegistered },
                 boards = session.boardsForCurrentRun(),

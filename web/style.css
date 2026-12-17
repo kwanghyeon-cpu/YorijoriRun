@@ -137,6 +137,11 @@ html, body {
 .pick-card .trait { margin: 0; font-size: 12px; }
 .pick-card .trait.plus { margin-top: 6px; color: #7BD88F; }
 .pick-card .trait.minus { color: #FF9F68; }
+.pick-card .ride-best { margin: 4px 0 0; font-size: 12px; font-weight: bold; color: var(--secondary); }
+/* The saved character's own best, under BEST on home; "New Jogging best!" on the game-over card. */
+.ride-best-text { margin: 6px 0 0; padding: 4px 14px; border-radius: 999px; background: rgba(18,11,34,0.62); color: rgba(255,255,255,0.9); font-size: 13px; }
+.ride-best-text:empty, .gameover-ride-best:empty { display: none; }
+.gameover-ride-best { margin: 0 0 4px; color: var(--secondary); font-weight: bold; font-size: 14px; }
 
 /* ---------- GAME ---------- */
 #screen-game { background: #000; }

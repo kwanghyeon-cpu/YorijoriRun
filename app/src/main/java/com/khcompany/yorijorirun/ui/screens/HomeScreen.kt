@@ -56,6 +56,9 @@ private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
 @Composable
 fun HomeScreen(
     goals: DailyView,
+    /** The character PLAY starts with (null before the first pick), and the best per character. */
+    savedRideId: String?,
+    rideBests: Map<String, Int>,
     highScore: Int,
     daily: DailyChallenge,
     dailyBest: Int,
@@ -129,6 +132,19 @@ fun HomeScreen(
                         .padding(top = 12.dp)
                         .background(PillBackground, RoundedCornerShape(16.dp))
                         .padding(horizontal = 20.dp, vertical = 8.dp),
+                )
+            }
+            // The saved character's own best (each one has its strengths, so each keeps a record).
+            val rideBest = savedRideId?.let { rideBests[it] } ?: 0
+            if (savedRideId != null && rideBest > 0) {
+                Text(
+                    text = stringResource(R.string.home_ride_best, stringResource(GameCatalog.carById(savedRideId).nameRes), rideBest),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
+                    color = Color.White.copy(alpha = 0.9f),
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .background(PillBackground, RoundedCornerShape(50))
+                        .padding(horizontal = 14.dp, vertical = 4.dp),
                 )
             }
             // Today's goal and the play streak (see DailyGoals), small, under BEST.

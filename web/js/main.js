@@ -141,6 +141,19 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
 }
 
+// Best normal run per character (each one has its strengths, so each keeps a record); mirrors rideBests
+// in GameSessionViewModel.kt. Runs from before this existed aren't split by character.
+const RIDE_BESTS_KEY = 'yorijori_run_ride_bests';
+function loadRideBests() {
+  try {
+    return JSON.parse(localStorage.getItem(RIDE_BESTS_KEY) || '{}') || {};
+  } catch (e) {
+    return {};
+  }
+}
+let rideBests = loadRideBests();
+function rideBest(rideId) { return Number(rideBests[rideId] || 0); }
+
 // Best normal run this week (the weekly board's UTC week), for the "my rank" line.
 const WEEK_KEY = 'yorijori_run_week';
 const WEEK_BEST_KEY = 'yorijori_run_week_best';
@@ -162,6 +175,11 @@ function reportScore(score) {
       localStorage.setItem(DAILY_BEST_KEY, String(score));
     }
     return;
+  }
+  const ride = currentRideId();
+  if (score > rideBest(ride)) {
+    rideBests = { ...rideBests, [ride]: score };
+    localStorage.setItem(RIDE_BESTS_KEY, JSON.stringify(rideBests));
   }
   if (score > weeklyBest()) {
     localStorage.setItem(WEEK_KEY, utcWeekKey(Date.now()));
@@ -272,6 +290,9 @@ function recordGoalRun(playsToday) {
 function refreshHomeBest() {
   refreshHomeGoal();
   document.getElementById('home-best').textContent = state.highScore > 0 ? `BEST  ${state.highScore}` : '';
+  const savedBest = state.hasSavedRide ? rideBest(state.selectedCarId) : 0;
+  document.getElementById('home-ride-best').textContent =
+    savedBest > 0 ? t('home_ride_best', t('ride_' + state.selectedCarId), savedBest) : '';
   const today = todaysChallenge();
   const best = dailyBest(today.dayKey);
   document.getElementById('daily-detail').textContent =
@@ -393,6 +414,7 @@ function buildCarGrid() {
       <div class="stats">${statRow(t('stat_speed'), car.stats.speed)}${statRow(t('stat_agility'), car.stats.agility)}${statRow(t('stat_stamina'), car.stats.stamina)}</div>
       <p class="trait plus">+ ${t('ride_' + car.id + '_strength')}</p>
       <p class="trait minus">− ${t('ride_' + car.id + '_weakness')}</p>
+      ${rideBest(car.id) > 0 ? `<p class="ride-best">${t('ride_best', rideBest(car.id))}</p>` : ''}
     `;
     card.addEventListener('click', () => {
       state.selectedCarId = car.id;
@@ -531,7 +553,11 @@ function showGameOver() {
   lastRunScore = engine.score;
   justSubmittedName = null;
   const bestBefore = bestToBeat();
+  const rideBestBefore = state.daily ? null : rideBest(currentRideId());
   reportScore(engine.score);
+  // Not an overall record, but this character's best.
+  document.getElementById('gameover-ride-best').textContent =
+    rideBestBefore != null && engine.score > rideBestBefore && engine.score < bestBefore ? t('ride_new_best', t('ride_' + currentRideId())) : '';
   document.getElementById('gameover-daily').classList.toggle('hidden', !state.daily);
   document.getElementById('gameover-reason').textContent =
     engine.gameOverReason === 'FUEL_EMPTY' ? t('gameover_stamina') : t('gameover_bumped');

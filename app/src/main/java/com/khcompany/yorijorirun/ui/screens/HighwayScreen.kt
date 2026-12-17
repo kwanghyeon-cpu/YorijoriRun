@@ -163,6 +163,8 @@ fun HighwayScreen(
     daily: DailyChallenge?,
     /** The best to beat: the player's high score, or today's best in the daily challenge. */
     highScore: Int,
+    /** The character's own best (normal runs; null in the daily challenge). */
+    rideBest: Int?,
     /** Called whenever a run starts or restarts (registers it for the leaderboard). */
     onRunStarted: () -> Unit,
     /** Whether the current run reached the server (only then can it go on the weekly or daily board). */
@@ -605,12 +607,23 @@ fun HighwayScreen(
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                // Not an overall record, but this character's best (each character keeps its own).
+                val rideRecord = rideBest != null && engine.score > 0 && engine.score >= rideBest && engine.score < highScore
                 Text(
                     text = if (engine.score >= highScore) "NEW BEST!" else "BEST $highScore",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(top = 4.dp, bottom = if (rideRecord) 0.dp else 8.dp),
                 )
+                if (rideRecord) {
+                    Text(
+                        text = stringResource(R.string.ride_new_best, stringResource(car.nameRes)),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
                 val statColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                 Text(
                     text = stringResource(R.string.gameover_stats, engine.elapsedSeconds.toInt(), engine.nearMissCount, engine.fuelCollected),

@@ -62,6 +62,12 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     var highScore by mutableIntStateOf(prefs.getInt(KEY_HIGH_SCORE, 0))
         private set
 
+    /** Best normal run per character on this device (0 = none yet; runs before this existed aren't split). */
+    var rideBests by mutableStateOf(GameCatalog.cars.associate { it.id to prefs.getInt(rideBestKey(it.id), 0) })
+        private set
+
+    private fun rideBestKey(rideId: String) = "best_ride_$rideId"
+
     /**
      * The daily challenge being played, or null for a normal run (city and character from the select
      * screens). Set by [startDaily] / [startNormal].
@@ -112,6 +118,11 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
                 prefs.edit().putString(KEY_DAILY_DAY, challenge.dayKey).putInt(KEY_DAILY_BEST, score).apply()
             }
             return
+        }
+        val ride = currentRideId
+        if (score > (rideBests[ride] ?: 0)) {
+            rideBests = rideBests + (ride to score)
+            prefs.edit().putInt(rideBestKey(ride), score).apply()
         }
         if (score > weeklyBest()) {
             prefs.edit().putString(KEY_WEEK, ChallengeCalendar.weekKey(System.currentTimeMillis())).putInt(KEY_WEEK_BEST, score).apply()
