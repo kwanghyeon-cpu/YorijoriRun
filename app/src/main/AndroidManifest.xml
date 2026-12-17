@@ -53,6 +53,18 @@
         <receiver
             android:name=".reminder.DailyReminderReceiver"
             android:exported="false" />
+        <!-- "Today's goal · n days in a row" home-screen widget (widget/DailyGoalWidget.kt). -->
+        <receiver
+            android:name=".widget.DailyGoalWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily_info" />
+        </receiver>
     </application>
 
 </manifest>

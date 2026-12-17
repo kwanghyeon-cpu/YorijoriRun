@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.text.SimpleDateFormat
 import java.time.LocalDate
+import com.khcompany.yorijorirun.widget.DailyGoalWidget
 import java.util.Date
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
@@ -199,6 +200,7 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
         DailyPrefs.write(prefs, state)
         goals = DailyGoals.view(state, today)
         goalJustDone = justDone
+        DailyGoalWidget.refresh(getApplication())
     }
 
     /** The boards a finished run is ranked on: today's challenge, or all time plus this week. */

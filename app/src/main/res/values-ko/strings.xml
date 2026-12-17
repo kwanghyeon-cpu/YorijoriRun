@@ -129,4 +129,9 @@
     <string name="reminder_channel_description">하루 한 번 오늘의 도전을 알려 줘요(게임에서 켰을 때만)</string>
     <string name="reminder_title">오늘의 도전이 기다려요</string>
     <string name="reminder_text">%1$s · %2$s. 오늘은 모두 같은 길을 달려요!</string>
+
+    <!-- Home-screen widget (app only) -->
+    <string name="widget_name">요리조리 런 오늘의 목표</string>
+    <string name="widget_description">오늘의 목표와 연속 출석을 한눈에</string>
+    <string name="widget_streak_start">오늘 달리면 연속 출석 시작</string>
 </resources>

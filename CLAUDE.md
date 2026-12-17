@@ -13,6 +13,9 @@ Lane Dash 3.0.5(`C:\Users\innocean\AndroidStudioProjects\LaneDash`, 별도로 �
 - 광고: 게임오버 전면광고(10판마다) + 보상형 이어하기 + 유럽·영국·스위스용 동의 화면(UMP, 일시정지 화면의 "광고 개인정보 설정"). 모두 Lane Dash와 같다. 순위표: Firestore `scores_yorijorirun`(전체), `weekly_yorijorirun/{월요일}/scores`(이번 주), `daily_yorijorirun/{날짜}/scores`(오늘의 도전). 1.1.2부터 판을 시작할 때 `runs_yorijorirun`에 판 시작 기록을 남기고, 점수 문서 id가 그 판의 id다. `firestore.rules`가 서버 시각으로 "플레이한 시간에 비해 점수가 너무 빠른지"(초당 250점+1000)를 본다. 날짜·주는 UTC 기준(한국 오전 9시에 바뀜).
 - 오늘의 도전(1.1.2): 날짜(UTC)로 도시·캐릭터·장애물 주사위 씨앗을 정한다(앱 `game/DailyChallenge.kt` ↔ 웹 `web/js/daily.js`, FNV-1a + Mulberry32, 양쪽 테스트가 같은 값을 확인). 엔진은 `start(ride, seed)`로 씨앗을 받는다. 같은 플랫폼 안에서 같은 조작이면 같은 길이 나온다(앱 Float와 웹 double 차이로 두 플랫폼의 길이 똑같지는 않다).
 - 오늘의 목표·연속 출석(2026-12, Lane Dash에서 가져옴): 앱 `game/DailyGoals.kt`(저장 `DailyPrefs`, 키 `goal_*`·`streak*`) ↔ 웹 `web/js/goals.js`(localStorage `yorijori_run_goals`). 기기 현지 날짜마다 목표 5가지(2000점·45초·아슬아슬 5번·생수 3개·3판) 중 하나, 같은 날 앱·웹 같은 목표. 홈과 게임오버에 표시. 목표 수치를 바꾸면 양쪽 테스트를 같이 맞춘다.
+- 캐릭터별 최고 기록(2026-12): 일반 판만, 기기에 저장(앱 prefs `best_ride_<id>` ↔ 웹 `yorijori_run_ride_bests`). 캐릭터 카드·홈(저장된 캐릭터)·게임오버("조깅 신기록!")에 표시. 전체 BEST와 순위표는 그대로.
+- 웹 `?daily=1`은 오늘의 도전으로 바로 들어간다(소리 때문에 튜토리얼 카드나 일시정지 카드에서 한 번 눌러 시작). 오늘의 도전 공유 글의 웹 링크가 이 주소다(앱 `DAILY_PLAY_URL` ↔ 웹 `DAILY_PLAY_URL`).
+- 앱 전용: 오늘의 도전 알림(`reminder/DailyReminder.kt`, 홈 설정에서 켜야 동작, 기본 꺼짐, 켤 때 알림 권한 요청, 오후 7시쯤 부정확 알람, 오늘 도전을 했으면 안 울림, 앱을 켤 때마다 다시 예약)과 홈 화면 위젯 "오늘의 목표 · n일 연속"(`widget/DailyGoalWidget.kt`, RemoteViews, 판이 끝날 때와 자정 직후 갱신).
 - 공유는 점수 카드 이미지(앱 `ShareCard.kt` ↔ 웹 `share-card.js`, 1080×1350) + 웹·Play 링크 글. 첫 판 전에는 한 번만 튜토리얼 카드가 나온다.
 
 ## 이 프로젝트에서 지켜야 할 것
