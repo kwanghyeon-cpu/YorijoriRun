@@ -801,7 +801,7 @@ function renderLeaderboard(kind) {
         rankOnBoard(board, best)
           .then((r) => {
             if (request !== leaderboardRequest) return;
-            myRankLine.textContent = r.capped ? t('my_rank_capped', best, RANK_COUNT_CAP) : t('my_rank', best, r.rank, topPercent(r));
+            myRankLine.textContent = r.capped ? t('my_rank_capped', best, RANK_COUNT_CAP.toLocaleString('en-US')) : t('my_rank', best, r.rank, topPercent(r));
             myRankLine.classList.remove('hidden');
           })
           .catch((e) => console.warn('rank count failed', e));

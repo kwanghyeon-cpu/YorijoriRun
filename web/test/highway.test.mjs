@@ -863,6 +863,8 @@ test('rank comes from the scores above; the percent rounds up', () => {
   assert.equal(boards.rankFrom(9, 5).total, 10);
   assert.equal(boards.topPercent(boards.rankFrom(9, 5)), 100);
   assert.equal(boards.rankFrom(boards.RANK_COUNT_CAP, boards.RANK_COUNT_CAP).capped, true);
+  assert.equal(boards.rankFrom(boards.RANK_COUNT_CAP - 1, 5000).capped, false);
+  assert.equal(boards.RANK_COUNT_CAP, 1000);
 });
 
 test('the my-rank line shows only for a best below a full TOP 10', () => {

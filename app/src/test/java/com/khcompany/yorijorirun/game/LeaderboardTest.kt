@@ -50,6 +50,8 @@ class LeaderboardTest {
         assertEquals(10, LeaderboardRules.rankFrom(9, 5).total)
         assertEquals(100, LeaderboardRules.topPercent(LeaderboardRules.rankFrom(9, 5)))
         assertTrue(LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP, LeaderboardRules.RANK_COUNT_CAP).capped)
+        assertTrue(!LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP - 1, 5_000).capped)
+        assertEquals(1_000, LeaderboardRules.RANK_COUNT_CAP)
     }
 
     @Test

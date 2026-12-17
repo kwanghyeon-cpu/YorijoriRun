@@ -114,7 +114,7 @@
 
     <!-- Leaderboard: my rank outside the TOP 10 (web: same keys in i18n.js) -->
     <string name="my_rank">내 최고 %1$d점 · 전체 %2$d위 · 상위 %3$d%%</string>
-    <string name="my_rank_capped">내 최고 %1$d점 · %2$d위 밖</string>
+    <string name="my_rank_capped">내 최고 %1$d점 · %2$,d위 밖</string>
 
     <!-- Best score per character (web: same keys in i18n.js) -->
     <string name="ride_best">최고 %1$d점</string>

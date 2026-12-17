@@ -17,7 +17,7 @@ service cloud.firestore {
     // evaluated like a list, so it may ask for exactly this many (LeaderboardRules.RANK_COUNT_CAP,
     // RANK_COUNT_CAP in web/js/leaderboard.js); plain lists stay at 50 or fewer.
     function rankCap() {
-      return 10000;
+      return 1000;
     }
 
     function readableList() {

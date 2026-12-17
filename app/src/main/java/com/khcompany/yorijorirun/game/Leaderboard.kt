@@ -46,9 +46,9 @@ object LeaderboardRules {
 
     /**
      * Rank counts stop at this many entries (firestore.rules rankCap(), web/js/leaderboard.js): past it the
-     * screen says "outside the top 10000". A count costs one read per 1,000 entries, so it stays bounded.
+     * screen says "outside the top 1,000". A count costs one read per 1,000 entries, so it stays bounded.
      */
-    const val RANK_COUNT_CAP = 10_000
+    const val RANK_COUNT_CAP = 1_000
 
     /** The name as it is stored: trimmed, at most 12 characters, "PLAYER" when blank. */
     fun cleanName(name: String): String = name.trim().take(12).ifBlank { "PLAYER" }

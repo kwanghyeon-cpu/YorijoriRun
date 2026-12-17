@@ -49,7 +49,7 @@ check('daily run start', await commitRun('run2', today), true);
 check('daily score', await commitScore(`daily_yorijorirun/${today}/scores/run2`, 500), true);
 check('daily score for a normal run', await commitScore(`daily_yorijorirun/${today}/scores/run1`, 500), false);
 
-// Reads: top lists up to 50; counts only with the rank cap (10000) as their limit.
+// Reads: top lists up to 50; counts only with the rank cap (1000) as their limit.
 const parentOf = (coll) => (coll.includes('/') ? '/' + coll.slice(0, coll.lastIndexOf('/')) : '');
 const idOf = (coll) => coll.slice(coll.lastIndexOf('/') + 1);
 const list = async (coll, limit) => (await post(`${base}${parentOf(coll)}:runQuery`, {
@@ -68,10 +68,11 @@ for (const coll of ['scores_yorijorirun', `weekly_yorijorirun/${monday}/scores`,
   check(`${coll} list 10`, await list(coll, 10), true);
   check(`${coll} list 100`, await list(coll, 100), false);
   check(`${coll} list without limit`, await list(coll, 0), false);
-  check(`${coll} count with cap`, await count(coll, 10000, 100), 1);
-  check(`${coll} total with cap`, await count(coll, 10000, null), 1);
+  check(`${coll} count with cap`, await count(coll, 1000, 100), 1);
+  check(`${coll} total with cap`, await count(coll, 1000, null), 1);
   check(`${coll} count without cap`, await count(coll, 0, 100), null);
-  check(`${coll} count above cap`, await count(coll, 20000, 100), null);
+  check(`${coll} count above cap`, await count(coll, 2000, 100), null);
+  check(`${coll} count at the old 10,000 cap`, await count(coll, 10000, 100), null);
 }
 check('runs are not readable', await list('runs_yorijorirun', 10), false);
 

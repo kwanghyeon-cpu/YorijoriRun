@@ -24,7 +24,7 @@ const WEEKLY_COLLECTION = 'weekly_yorijorirun';
 const DAILY_COLLECTION = 'daily_yorijorirun';
 const LEADERBOARD_TOP = 10;
 /** Rank counts stop here (firestore.rules rankCap(), LeaderboardRules.RANK_COUNT_CAP). */
-const RANK_COUNT_CAP = 10000;
+const RANK_COUNT_CAP = 1000;
 const START_RUN_TIMEOUT_MS = 10000;
 
 /** Boards: { kind: 'ALL_TIME' } | { kind: 'WEEKLY', key: monday } | { kind: 'DAILY', key: day }. */
