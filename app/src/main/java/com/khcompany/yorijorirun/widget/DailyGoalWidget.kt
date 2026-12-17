@@ -72,6 +72,9 @@ class DailyGoalWidget : AppWidgetProvider() {
                 setTextViewText(R.id.widget_goal, goalText)
                 setImageViewResource(R.id.widget_goal_icon, if (view.done) R.drawable.ic_widget_check else R.drawable.ic_widget_flag)
                 setTextViewText(R.id.widget_streak, streakText)
+                // Set from the app context, not the layout: the launcher inflates the layout in the system
+                // language, so a per-app language (Settings > Apps > Language) would otherwise mix languages.
+                setTextViewText(R.id.widget_app_name, context.getString(R.string.app_name))
                 setOnClickPendingIntent(R.id.widget_root, open)
             }
         }
