@@ -67,9 +67,13 @@ object LeaderboardRules {
         return BoardRank(rank = rank, total = maxOf(total, rank), capped = above >= RANK_COUNT_CAP)
     }
 
-    /** "Top x%": the rank as a share of the board, rounded up, 1..100. */
-    fun topPercent(rank: BoardRank): Int =
-        ((rank.rank.toLong() * 100 + rank.total - 1) / rank.total).toInt().coerceIn(1, 100)
+    /**
+     * "Top x%": the rank as a share of the board, rounded up, 1..100. Null when the board size reached
+     * RANK_COUNT_CAP: the count stopped there, so the real board may be far bigger and the share would be inflated.
+     */
+    fun topPercent(rank: BoardRank): Int? =
+        if (rank.total >= RANK_COUNT_CAP) null
+        else ((rank.rank.toLong() * 100 + rank.total - 1) / rank.total).toInt().coerceIn(1, 100)
 
     /** True when the "my rank" line should show: the player has a best there that the top list doesn't show. */
     fun showsMyRank(top: List<LeaderboardEntry>, myBest: Int, limit: Int = TOP): Boolean =

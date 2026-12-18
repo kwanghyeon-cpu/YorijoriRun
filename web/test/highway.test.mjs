@@ -858,7 +858,10 @@ test('rank comes from the scores above; the percent rounds up', () => {
   assert.equal(r.total, 470);
   assert.equal(r.capped, false);
   assert.equal(boards.topPercent(r), 13);
-  assert.equal(boards.topPercent(boards.rankFrom(0, 1000)), 1);
+  assert.equal(boards.topPercent(boards.rankFrom(0, 999)), 1);
+  // The board count stops at the cap: no share then, it would be inflated.
+  assert.equal(boards.topPercent(boards.rankFrom(0, 1000)), null);
+  assert.equal(boards.topPercent(boards.rankFrom(499, 1000)), null);
   // The player's own entry may not be on the board yet: total is at least the rank.
   assert.equal(boards.rankFrom(9, 5).total, 10);
   assert.equal(boards.topPercent(boards.rankFrom(9, 5)), 100);

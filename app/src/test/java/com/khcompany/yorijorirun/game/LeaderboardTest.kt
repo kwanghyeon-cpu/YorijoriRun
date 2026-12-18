@@ -45,7 +45,10 @@ class LeaderboardTest {
         val r = LeaderboardRules.rankFrom(56, 470)
         assertEquals(BoardRank(57, 470, false), r)
         assertEquals(13, LeaderboardRules.topPercent(r))
-        assertEquals(1, LeaderboardRules.topPercent(LeaderboardRules.rankFrom(0, 1000)))
+        assertEquals(1, LeaderboardRules.topPercent(LeaderboardRules.rankFrom(0, 999)))
+        // The board count stops at the cap: no share then, it would be inflated (500th of 5,000 is not "top 50%").
+        assertNull(LeaderboardRules.topPercent(LeaderboardRules.rankFrom(0, 1000)))
+        assertNull(LeaderboardRules.topPercent(LeaderboardRules.rankFrom(499, 1000)))
         // The player's own entry may not be on the board yet: total is at least the rank.
         assertEquals(10, LeaderboardRules.rankFrom(9, 5).total)
         assertEquals(100, LeaderboardRules.topPercent(LeaderboardRules.rankFrom(9, 5)))

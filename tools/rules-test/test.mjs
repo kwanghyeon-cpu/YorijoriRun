@@ -44,6 +44,13 @@ check('plain run doc without server time', (await startRun()).status === 200, fa
 check('run start', await commitRun('run1'), true);
 check('all-time score', await commitScore('scores_yorijorirun/run1', 500), true);
 check('weekly score', await commitScore(`weekly_yorijorirun/${monday}/scores/run1`, 500), true);
+// Last week's board stays open 170 h from its Monday: 2 h of grace into this week, then closed.
+const mondayMs = Date.parse(monday.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'));
+const lastMonday = utcDay(mondayMs - 7 * 864e5);
+const inGrace = Date.now() < mondayMs - 7 * 864e5 + 170 * 3600e3;
+check(`weekly last week (grace ${inGrace ? 'open' : 'over'})`, await commitScore(`weekly_yorijorirun/${lastMonday}/scores/run1`, 500), inGrace);
+check('weekly two weeks ago', await commitScore(`weekly_yorijorirun/${utcDay(mondayMs - 14 * 864e5)}/scores/run1`, 500), false);
+check('weekly next week', await commitScore(`weekly_yorijorirun/${utcDay(mondayMs + 7 * 864e5)}/scores/run1`, 500), false);
 check('too fast score', await commitScore('scores_yorijorirun/run1x', 5000), false);
 check('daily run start', await commitRun('run2', today), true);
 check('daily score', await commitScore(`daily_yorijorirun/${today}/scores/run2`, 500), true);

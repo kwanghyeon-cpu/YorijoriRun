@@ -92,12 +92,13 @@ service cloud.firestore {
     }
 
     // ---- This week's board: weekly_yorijorirun/{Monday as YYYYMMDD, UTC}/scores/{runId} ----
+    // Open for 170 hours (a week + 2 h, like Lane Dash): a run started Sunday night may end after Monday 00:00 UTC.
     match /weekly_yorijorirun/{week}/scores/{scoreId} {
       allow get: if true;
       allow list: if readableList();
       allow create: if validDayKey(week)
           && request.time >= dayStart(week)
-          && request.time < dayStart(week) + duration.value(7, 'd')
+          && request.time < dayStart(week) + duration.value(170, 'h')
           && validRunScore(scoreId, '');
       allow update, delete: if false;
     }
