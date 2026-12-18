@@ -336,6 +336,37 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 2. 같은 트랙에 **Create new release**를 하고 출시 노트를 적습니다.
 3. 데이터 수집이나 광고를 바꿨으면 함께 고칩니다: 3-6 데이터 보안, `privacy-policy.md`, `store-listing.md`.
 
+### 1.2.1 (versionCode 11) 출시 노트 (2026-12-18 점검 수정)
+점검 수정(순위표 참가자가 상한 1,000명에 닿으면 상위 % 없이 순위만, 주가 바뀔 무렵 끝낸 판도 이번 주 순위에 등록 — 규칙은 12-18 게시됨). 1.2.0이 아직 검토 중이면 이 버전으로 바꾸므로 1.2.0 내용을 합쳤다.
+
+한국어 (274자):
+```text
+<ko-KR>
+새 기능이 가득한 업데이트예요
+• 오늘의 목표와 연속 출석: 매일 바뀌는 목표를 깨고 연속 기록을 이어 가요
+• TOP 10 밖이어도 순위표에서 내 순위와 상위 몇 %인지 보여요
+• 캐릭터마다 최고 기록을 따로 남겨요
+• 오늘의 도전 알림(원할 때만 켜기)
+• 홈 화면 위젯으로 오늘의 목표와 연속 출석을 확인해요
+• 마지막에 고른 도시·캐릭터 기억, 게임 중 뒤로 가기는 일시정지, 순위 등록 실패 땐 다시 보내기
+• 참가자가 아주 많은 순위표에서는 상위 % 대신 순위만 정확히 보여 줘요
+</ko-KR>
+```
+
+영어 (483자):
+```text
+<en-US>
+A big update full of new features
+• Daily goals and play streak: beat a new goal every day and keep your streak going
+• See your rank and top % on the leaderboard even outside the TOP 10
+• A best score for each character
+• Daily Challenge reminder (off unless you turn it on)
+• Home-screen widget with today's goal and your streak
+• Remembers your last city and character; Back pauses a run; resend a score if it fails
+• On very busy boards you see your rank without an inexact top %
+</en-US>
+```
+
 ### 1.2.0 (versionCode 10) 출시 노트 (2026-12-17 새 기능)
 검토 중일 수 있는 1.1.3 내용(도시·캐릭터 기억, 뒤로 가기 일시정지, 순위 등록 다시 보내기)을 마지막 줄에 합쳤다. **올리기 전에 `firestore.rules`(내 순위 count 상한 1,000)를 먼저 배포한다.**
 
