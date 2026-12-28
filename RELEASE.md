@@ -336,6 +336,25 @@ AdMob이 자동으로 모으는 4종은 Google 공식 문서([AdMob Play data di
 2. 같은 트랙에 **Create new release**를 하고 출시 노트를 적습니다.
 3. 데이터 수집이나 광고를 바꿨으면 함께 고칩니다: 3-6 데이터 보안, `privacy-policy.md`, `store-listing.md`.
 
+### 1.3.0 (versionCode 12) 출시 노트 (2026-12-28 태블릿·큰 화면)
+태블릿·큰 화면(5fecf99): targetSdk 37이라 Android 16 이상 큰 화면에서 세로 고정이 무시되므로, 화면이 10:16보다 넓으면 그 비율의 게임 화면을 가운데에 두고 양옆을 도시 색으로 채움(길이 넓어지지 않음). 메뉴·선택·순위표 가운데 최대 720dp, 선택 카드 2·4열, 팝업 최대 480dp. 함께 나가는 것: 형제 앱 목록에서 Lane Dash·화해하기 뺌(e775794). 스토어 등록정보 문구 개정(12c743e)은 앱과 별개로 콘솔에 넣는다. 1.2.1은 게시됨. 번들 `releases/yorijorirun-1.3.0-12.aab`.
+
+한국어 (105자):
+```text
+<ko-KR>
+• 태블릿·폴더블에서도 게임 화면이 늘어나지 않고 가운데에 반듯하게 보여요
+• 큰 화면에서는 메뉴와 선택 화면을 보기 좋게 가운데로 모았어요
+</ko-KR>
+```
+
+영어 (170자):
+```text
+<en-US>
+• On tablets and foldables the game keeps its shape, centered on screen
+• Menus and pickers are neatly centered on large screens
+</en-US>
+```
+
 ### 1.2.1 (versionCode 11) 출시 노트 (2026-12-18 점검 수정)
 점검 수정(순위표 참가자가 상한 1,000명에 닿으면 상위 % 없이 순위만, 주가 바뀔 무렵 끝낸 판도 이번 주 순위에 등록 — 규칙은 12-18 게시됨). 1.2.0이 아직 검토 중이면 이 버전으로 바꾸므로 1.2.0 내용을 합쳤다.
 
