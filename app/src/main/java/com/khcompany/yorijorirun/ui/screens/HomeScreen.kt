@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -38,6 +39,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.widthIn
+import com.khcompany.yorijorirun.ui.AdaptiveLayout
+import com.khcompany.yorijorirun.ui.components.PlayFieldFrame
+import com.khcompany.yorijorirun.ui.components.fillMaxWidthCapped
 import androidx.compose.runtime.setValue
 import com.khcompany.yorijorirun.game.DailyChallenge
 import com.khcompany.yorijorirun.game.DailyView
@@ -67,9 +73,22 @@ fun HomeScreen(
     /** Shown once a city and character are saved: PLAY skips the pickers, this goes back to them. */
     onChangeRide: (() -> Unit)? = null,
 ) {
-    var showSound by remember { mutableStateOf(false) }
+    var showSound by rememberSaveable { mutableStateOf(false) }
     if (showSound) SoundSettingsDialog(onDismiss = { showSound = false }, showReminder = true)
-    Box(modifier = Modifier.fillMaxSize()) {
+    // Wider than a portrait tablet: the portrait scene keeps its shape in the middle (cropping it to a wide
+    // window would cut off the riders); the sides show the same picture, dimmed.
+    PlayFieldFrame(
+        sideFill = {
+            Image(
+                painter = painterResource(R.drawable.home_portrait),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                // Soft focus keeps the sides from competing with the scene (no blur before Android 12).
+                modifier = Modifier.fillMaxSize().blur(24.dp),
+            )
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+        },
+    ) {
         // Anchored toward the top (the riders sit ~50-85% down, so they survive the crop even on
         // 16:9 screens) to keep the skyline behind the logo.
         Image(
@@ -111,7 +130,9 @@ fun HomeScreen(
                 painter = painterResource(R.drawable.title_logo),
                 contentDescription = stringResource(R.string.app_name),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .widthIn(max = AdaptiveLayout.LOGO_MAX_WIDTH_DP.dp)
+                    .fillMaxWidth(),
             )
             Text(
                 text = stringResource(R.string.home_subtitle),
@@ -172,7 +193,7 @@ fun HomeScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(32.dp),
                 modifier = Modifier
-                    .fillMaxWidth(0.5f)
+                    .fillMaxWidthCapped(0.5f, maxDp = 320f)
                     .height(52.dp),
             ) {
                 Text(
@@ -206,7 +227,7 @@ fun HomeScreen(
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .padding(top = 12.dp)
-                    .fillMaxWidth(0.72f),
+                    .fillMaxWidthCapped(0.72f, maxDp = 440f),
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     ButtonLabel(GameIcon.CALENDAR, stringResource(R.string.daily_challenge), MaterialTheme.colorScheme.secondary)

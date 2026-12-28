@@ -2,7 +2,6 @@ package com.khcompany.yorijorirun.ui.screens
 
 import com.khcompany.yorijorirun.R
 import androidx.compose.ui.res.stringResource
-import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +9,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.khcompany.yorijorirun.ui.AdaptiveLayout
+import com.khcompany.yorijorirun.ui.components.CenteredContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,13 +26,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,46 +49,61 @@ fun CitySelectScreen(
     onSelect: (String) -> Unit,
     onNext: () -> Unit,
 ) {
-    // The pickers follow the chosen mode's orientation (see YorijoriRunApp): two columns when tall.
-    val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.select_city),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .semantics { heading() }
-                .padding(bottom = 10.dp),
-        )
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(if (portrait) 2 else 4),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .weight(1f)
-                .selectableGroup(),
-        ) {
-            items(GameCatalog.cities) { city ->
-                CityCard(
-                    city = city,
-                    selected = city.id == selectedCityId,
-                    onClick = { onSelect(city.id) },
+    // Two columns on phones; tablets and other wide windows get more, up to one row, and the content stops
+    // growing at a readable width in the middle (see AdaptiveLayout).
+    CenteredContent(background = MaterialTheme.colorScheme.background) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val fontScale = LocalDensity.current.fontScale
+            val largeWidth = AdaptiveLayout.isLargeWidth(maxWidth.value)
+            val columns = AdaptiveLayout.gridColumns(
+                availableWidthDp = maxWidth.value - 32f,
+                availableHeightDp = maxHeight.value - AdaptiveLayout.PICKER_CHROME_DP * fontScale,
+                itemCount = GameCatalog.cities.size,
+                textHeightDp = AdaptiveLayout.CITY_CARD_TEXT_DP * fontScale,
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.select_city),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .semantics { heading() }
+                        .padding(bottom = 10.dp),
                 )
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    // Tablets: cards that don't fill the height sit in the middle of it (phones keep them at the top).
+                    verticalArrangement = Arrangement.spacedBy(
+                        12.dp,
+                        if (largeWidth) Alignment.CenterVertically else Alignment.Top,
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .selectableGroup(),
+                ) {
+                    items(GameCatalog.cities) { city ->
+                        CityCard(
+                            city = city,
+                            selected = city.id == selectedCityId,
+                            onClick = { onSelect(city.id) },
+                        )
+                    }
+                }
+                Button(
+                    onClick = onNext,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                        .height(52.dp),
+                ) {
+                    Text(text = stringResource(R.string.next_select_character), fontWeight = FontWeight.Bold)
+                }
             }
-        }
-        Button(
-            onClick = onNext,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp)
-                .height(52.dp),
-        ) {
-            Text(text = stringResource(R.string.next_select_character), fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import com.khcompany.yorijorirun.ui.components.fillMaxWidthCapped
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.khcompany.yorijorirun.ui.AdaptiveLayout
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -72,8 +76,10 @@ internal fun TutorialOverlay(onStart: () -> Unit) {
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.86f)
+                .fillMaxWidthCapped(0.86f, AdaptiveLayout.DIALOG_MAX_WIDTH_DP)
                 .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+                // Large font settings on a short window: the card scrolls instead of losing its button.
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
