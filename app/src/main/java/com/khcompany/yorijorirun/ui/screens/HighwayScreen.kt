@@ -112,6 +112,10 @@ import com.khcompany.yorijorirun.game.highway.TrafficKind
 import com.khcompany.yorijorirun.game.highway.skylineScroll
 import com.khcompany.yorijorirun.haptics.HapticsManager
 import com.khcompany.yorijorirun.ui.components.GameIcon
+import com.khcompany.yorijorirun.ui.components.PlayFieldFrame
+import com.khcompany.yorijorirun.ui.components.fillMaxWidthCapped
+import com.khcompany.yorijorirun.ui.AdaptiveLayout
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.khcompany.yorijorirun.ui.components.SpriteCache
 import com.khcompany.yorijorirun.ui.components.drawCitySkylineSprite
 import com.khcompany.yorijorirun.ui.components.drawGroundShadow
@@ -204,7 +208,7 @@ fun HighwayScreen(
     var ready by remember { mutableStateOf(false) }
     // First launch ever: explain the controls before the first run starts.
     var showTutorial by remember { mutableStateOf(!FirstRunTutorial.seen(context)) }
-    var showSound by remember { mutableStateOf(false) }
+    var showSound by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val startRun = {
         engine.start(car.id, daily?.seed)
@@ -276,7 +280,25 @@ fun HighwayScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    // Wider than a portrait tablet (landscape tablets, unfolded foldables): the field keeps its shape in the
+    // middle, so the art isn't stretched and no one sees more road; the sides get the city's colors, dimmed.
+    PlayFieldFrame(
+        sideFill = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to city.skyTop,
+                            HW_HORIZON_FRACTION to city.skyBottom,
+                            HW_HORIZON_FRACTION + 0.001f to lerp(ROAD_GRASS, city.haze, 0.2f),
+                            1f to Color(0xFF1B4D1E),
+                        ),
+                    )
+                    .background(Color.Black.copy(alpha = 0.55f)),
+            )
+        },
+    ) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -865,7 +887,7 @@ private fun HighwayRankSection(
     var fetchFailed by remember(score) { mutableStateOf(false) }
     var fetchAttempt by remember(score) { mutableIntStateOf(0) }
     var submitting by remember(score) { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(score, fetchAttempt) {
         val tops = boards.map { board ->
             board to try {
@@ -982,7 +1004,7 @@ private fun HighwayDialog(title: String, content: @Composable () -> Unit) {
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.84f)
+                .fillMaxWidthCapped(0.84f, AdaptiveLayout.DIALOG_MAX_WIDTH_DP)
                 .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),

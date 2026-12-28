@@ -5,18 +5,16 @@
   "developerPage": "https://play.google.com/store/apps/dev?id=5023880941396464177",
   "portfolio": "https://khcompany.app/",
   "groups": [
-    { "id": "racing", "title": "레이싱 게임", "apps": ["lanedash", "yorijorirun"] },
     { "id": "ip", "title": "IP 비즈니스", "apps": ["ipscout", "ipspark"] },
     { "id": "temple", "title": "불교·사찰", "apps": ["sutra", "jeolttara"] },
     { "id": "family", "title": "가족의 기록", "apps": ["naite", "jaramalbum", "onepagelife"] },
     { "id": "birthday", "title": "날짜·운세", "apps": ["birthdaytwin", "trifortune", "dreamtarot"] },
     { "id": "walk", "title": "걷기·지도", "apps": ["footprintmap", "jeolttara"] },
-    { "id": "fun", "title": "직장인·관계 유머", "apps": ["hanmadi", "survivalkit", "uselessdamoa", "miyong", "wheretomeet"] },
+    { "id": "fun", "title": "직장인·관계 유머", "apps": ["hanmadi", "survivalkit", "uselessdamoa", "wheretomeet"] },
     { "id": "journal", "title": "기록 습관", "apps": ["fivelines", "onepagelife"] },
     { "id": "relation", "title": "직장인·관계", "apps": ["geonneo", "gyeongjo"] }
   ],
   "apps": {
-    "lanedash": { "name": "Lane Dash", "tagline": "레트로 픽셀아트 도시를 달리며 전 세계 랭킹에 도전해요.", "name_en": "Lane Dash", "tagline_en": "Dodge traffic through retro pixel cities and race for the worldwide top 10.", "package": "com.khcompany.lanedash", "public": true, "web": "https://khcompany.app/LaneDash/web/", "icon": "https://khcompany.app/icons/lanedash.png" },
     "yorijorirun": { "name": "요리조리 런", "tagline": "도시 산책로를 좌우로 요리조리 달리며 자전거와 강아지를 피해요.", "name_en": "Yorijori Run", "tagline_en": "Dodge bikes and dogs as you weave down a city trail.", "package": "com.khcompany.yorijorirun", "public": true, "web": "https://khcompany.app/YorijoriRun/web/", "icon": "https://khcompany.app/icons/yorijorirun.png" },
     "ipscout": { "name": "IP Scout", "tagline": "급상승 원작 IP와 콜라보·굿즈·공시 딜을 매일 아침 한눈에 정리해 줘요.", "package": "com.khcompany.ipscout", "public": true, "web": "https://ipscout-753254765631.asia-northeast3.run.app/", "icon": "https://khcompany.app/icons/ipscout.png" },
     "ipspark": { "name": "IP Spark", "tagline": "IP Scout가 찾은 IP로 부가사업 아이디어 카드와 기획서를 만들어 줘요.", "package": "com.khcompany.ipspark", "public": false, "web": "https://ip-spark-848458054369.asia-northeast3.run.app/", "icon": "https://khcompany.app/icons/ipspark.png" },
@@ -31,7 +29,6 @@
     "hanmadi": { "name": "오늘의 한마디", "tagline": "퇴근·월급날 D-day와 직장인 응원 한마디를 홈 화면 위젯으로 보여 줘요.", "package": "com.khcompany.hanmadi", "public": true, "web": null, "icon": "https://khcompany.app/icons/hanmadi.png" },
     "survivalkit": { "name": "생존키트", "tagline": "아내·팀장님·애인에게 쓸 그럴듯한 변명과 핑계를 AI가 써 주고 생존 확률까지 계산해 줘요.", "name_en": "K-Excuse", "tagline_en": "Korean-style AI excuses with approval stamps, apology letters and survival odds.", "package": "com.khcompany.survivalkit", "public": true, "web": "https://survivalkit-f00fa.web.app/", "icon": "https://khcompany.app/icons/survivalkit.png" },
     "uselessdamoa": { "name": "쓸모없음 다모아", "tagline": "돌 키우기처럼 쓸모없지만 자꾸 열게 되는 기능 10가지를 모았어요.", "name_en": "Useless Collection", "tagline_en": "Pet a rock or press a button that does nothing: 10 useless things in one app.", "package": "com.khcompany.uselessdamoa", "public": true, "web": "https://khcompany.app/uselessdamoa/", "icon": "https://khcompany.app/icons/uselessdamoa.png" },
-    "miyong": { "name": "그만 삐지고 화해하기", "tagline": "싸우고 서먹할 때 사과 문구부터 화해 미션까지 함께 챙겨 줘요.", "package": "com.khcompany.miyong", "public": true, "web": null, "icon": "https://khcompany.app/miyong-icon.png" },
     "fivelines": { "name": "30자기록", "tagline": "하루 30자와 사진 한 장으로 인증샷 일기를 남기고, 사진을 AI 스타일로 바꿔 봐요.", "name_en": "THIRTY LOG", "tagline_en": "One line and one photo a day, turned into a card and restyled with AI.", "package": "com.khcompany.fivelines", "public": true, "web": null, "icon": "https://khcompany.app/icons/fivelines.png" },
     "bookfinder": { "name": "책길", "tagline": "읽고 싶은 책의 도서관 대출 가능 여부와 서점 가격을 한 번에 알려 줘요.", "package": "com.khcompany.bookfinder", "public": true, "web": null, "icon": "https://khcompany.app/icons/bookfinder.png" },
     "geonneo": { "name": "건너건너", "tagline": "연락처만 허용하면 누가 누구와 아는 사이인지 인맥 지도로 그려 줘요.", "name_en": "Geonneo", "tagline_en": "Allow contacts and see who knows whom on a relationship map.", "package": "com.khcompany.geonneo", "public": false, "web": null, "icon": "https://khcompany.app/icons/geonneo.png" },
